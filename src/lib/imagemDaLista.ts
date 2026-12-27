@@ -130,10 +130,10 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
   ctx.fillStyle = COR.texto;
   ctx.font = fonte(800, 40);
   ctx.textBaseline = 'middle';
-  ctx.fillText('Time', PAD + 104, y + 42);
-  const larguraTime = ctx.measureText('Time').width;
+  ctx.fillText('Busca', PAD + 104, y + 42);
+  const larguraTime = ctx.measureText('Busca').width;
   ctx.fillStyle = COR.marca;
-  ctx.fillText('Fácil', PAD + 104 + larguraTime, y + 42);
+  ctx.fillText('Time', PAD + 104 + larguraTime, y + 42);
 
   const gx = W - PAD - 96;
   ctx.save();
@@ -286,7 +286,7 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
   const agora = new Date();
   ctx.textAlign = 'right';
   ctx.fillText(
-    `Lista do Time Fácil · ${p2(agora.getDate())}/${p2(agora.getMonth() + 1)} às ${p2(agora.getHours())}:${p2(agora.getMinutes())}`,
+    `Lista do BuscaTime · ${p2(agora.getDate())}/${p2(agora.getMonth() + 1)} às ${p2(agora.getHours())}:${p2(agora.getMinutes())}`,
     W - PAD,
     y + 30,
   );
@@ -294,7 +294,7 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
   ctx.fillStyle = COR.suave;
   ctx.font = fonte(600, 30);
   ctx.fillText(cheia ? 'Entre na lista de espera pelo link da mensagem' : 'Confirme sua presença pelo link da mensagem', PAD, y + 90);
-  // O endereço do Time Fácil no rodapé (pedido do Guilherme, 22/12/2026)
+  // O endereço do BuscaTime no rodapé (pedido do Guilherme, 22/12/2026)
   ctx.fillStyle = COR.marcaClara;
   ctx.font = fonte(700, 30);
   ctx.fillText(location.host || 'timecerto-theta.vercel.app', PAD, y + 146);

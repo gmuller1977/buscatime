@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 /**
- * O símbolo do Time Fácil: bola de vôlei laranja com traços de movimento, no
+ * O símbolo do BuscaTime: bola de vôlei laranja com traços de movimento, no
  * azul (opção B "Bola rápida", escolhida pelo Guilherme em 25/12/2026). Sem o quadrado nas telas (pedido do Guilherme, 25/12/2026: "a bola não
  * precisa de fundo quadrado"): public/logo.svg. Os ícones do app instalado
  * (icon-192, icon-512, maskable, apple-touch) seguem com o fundo azul, que o

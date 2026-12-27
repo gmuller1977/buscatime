@@ -89,7 +89,7 @@ export function TopoDaRede({ voltar }: { voltar?: string | (() => void) }) {
           <Link to="/buscar" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink-50">
             <LogoIcon className="size-7" />
             <span>
-              Time<span className="text-brand-400">Fácil</span>
+              Busca<span className="text-brand-400">Time</span>
             </span>
           </Link>
           {/* Área do atleta (Guilherme, 26/12/2026); no app do grupo a etiqueta é "Administrador" */}

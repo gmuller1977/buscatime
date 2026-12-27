@@ -1,6 +1,6 @@
 {
-  "name": "Time Fácil — Vôlei organizado",
-  "short_name": "Time Fácil",
+  "name": "BuscaTime — Vôlei organizado",
+  "short_name": "BuscaTime",
   "description": "Lista, times equilibrados, placar, scout e caixa da sua turma de vôlei.",
   "start_url": "/",
   "scope": "/",

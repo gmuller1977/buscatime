@@ -1,4 +1,4 @@
-# Time Fácil ⚡
+# BuscaTime ⚡
 
 Sorteio de times equilibrados para **futebol, vôlei e basquete** — PWA mobile-first, em português, com compartilhamento direto no WhatsApp.
 

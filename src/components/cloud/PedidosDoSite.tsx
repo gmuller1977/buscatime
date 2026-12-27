@@ -141,8 +141,8 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
     const nome = p.atleta.apelido || p.atleta.nome.split(' ')[0];
     abrirWhatsappComTexto(
       p.situacao === 'contato'
-        ? `Oi, ${nome}! Vi sua inscrição pelo Time Fácil no jogo. `
-        : `Oi, ${nome}! Sobre o seu pedido de vaga no jogo pelo Time Fácil: `,
+        ? `Oi, ${nome}! Vi sua inscrição pelo BuscaTime no jogo. `
+        : `Oi, ${nome}! Sobre o seu pedido de vaga no jogo pelo BuscaTime: `,
       undefined,
       p.atleta.whatsapp,
     );

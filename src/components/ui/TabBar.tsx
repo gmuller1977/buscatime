@@ -166,7 +166,7 @@ export function TabBar({ active, current, mode }: { active: TabId | null; curren
     >
       <div className="hidden items-center gap-2 px-5 pt-6 pb-4 md:flex">
         <LogoIcon className="size-8" />
-        <span className="text-lg font-bold tracking-tight text-ink-50">Time Fácil</span>
+        <span className="text-lg font-bold tracking-tight text-ink-50">Busca<span className="text-brand-400">Time</span></span>
       </div>
       <div className="mx-5 mb-3 hidden md:block">
         <EtiquetaDeArea area="admin" />

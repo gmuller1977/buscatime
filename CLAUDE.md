@@ -1,16 +1,19 @@
-# Time Fácil (antes TimeCerto) — contexto do projeto
+# BuscaTime (antes Time Fácil e TimeCerto) — contexto do projeto
 
 PWA mobile-first de sorteio de times e scout ao vivo, em português do Brasil.
 Esportes: futebol, vôlei, basquete. O vôlei é o mais desenvolvido.
 
-**Nome: Time Fácil** (decisão do Guilherme, 25/12/2026, no lugar de TimeCerto).
-Nas telas, mensagens, PDF, imagens e app instalado é "Time Fácil" (logo em
-duas cores, junto: "Time" claro e "Fácil" em `brand-400`, sem espaço; nos
-textos corridos segue "Time Fácil"). Ficaram como estavam, de
+**Nome: BuscaTime** (decisão do Guilherme, 27/12/2026, no lugar de Time Fácil,
+que já existia no Google Play; antes, TimeCerto). Grafia: tudo junto, B e T
+maiúsculos. Nas telas, mensagens, PDF, imagens e app instalado é "BuscaTime"
+(logo em duas cores: "Busca" claro e "Time" em `brand-400`; nos textos
+corridos, "BuscaTime" numa cor só). Ficaram como estavam, de
 propósito: as chaves do aparelho (`timecerto:*`, mudar apagaria dados e
 sessão), `timecerto.via_link` do banco, o repositório, o endereço da Vercel
-(`timecerto-theta.vercel.app`, o domínio novo ainda não existe) e o texto
-reserva 'TimeCerto' dos avisos no banco (só aparece em grupo sem nome).
+(`timecerto-theta.vercel.app`, o domínio buscatime.com.br ainda não foi
+comprado) e o texto reserva 'TimeCerto' dos avisos no banco (só aparece em
+grupo sem nome). Fora do código, só o Guilherme muda: nome na tela de
+consentimento do Google, no Supabase e o remetente do Brevo.
 
 ## Congelado — vôlei
 
@@ -71,10 +74,10 @@ seguem funcionando. Para voltar, recoloque os esportes ali. Cores: azul-marinho
 (`ink-*`) e laranja terracota, fosco (`brand-*`, 500 #d17c52; o laranja vivo cansava a leitura) em `index.css`, inspiradas na bola de vôlei.
 Logo: bola laranja (#d17c52) com costuras brancas e três traços de movimento
 à esquerda, no quadrado azul ("Bola rápida", opção B escolhida pelo Guilherme
-em 25/12/2026 com o nome Time Fácil). Nas telas e nas imagens da lista e de
+em 25/12/2026 com o nome Time Fácil, mantida no BuscaTime). Nas telas e nas imagens da lista e de
 divulgação a bola vai SEM o quadrado (`public/logo.svg`, `logo-192.png`,
-também o favicon) e o nome escrito junto, "Time" + "Fácil" laranja, sem espaço
-(pedido do Guilherme: "Time fácil junto e a bola não precisa de fundo
+também o favicon) e o nome escrito junto, "Busca" + "Time" laranja
+(pedido do Guilherme, na época do Time Fácil: "junto e a bola não precisa de fundo
 quadrado"); só os ícones do app instalado (icon-192/512, maskable,
 apple-touch) têm o quadrado azul, que Android e iPhone pedem;
 `components/ui/Logo.tsx`; opções em mockups/logo-time-facil no projeto). O PDF do scout manteve as cores dele.
