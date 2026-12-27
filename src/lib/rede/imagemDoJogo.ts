@@ -238,7 +238,7 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
   ctx.font = fonte(600, 30);
   ctx.fillText('Quero jogar? Inscreva-se em', PAD, H - 90);
   ctx.font = fonte(800, 42);
-  ctx.fillText(caber(ctx, location.host || 'timecerto-theta.vercel.app', W - PAD * 2), PAD, H - 44);
+  ctx.fillText(caber(ctx, location.host || 'buscatime.vercel.app', W - PAD * 2), PAD, H - 44);
   ctx.textBaseline = 'alphabetic';
 
   return new Promise((ok, erro) =>

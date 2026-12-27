@@ -10,7 +10,7 @@ maiúsculos. Nas telas, mensagens, PDF, imagens e app instalado é "BuscaTime"
 corridos, "BuscaTime" numa cor só). Ficaram como estavam, de
 propósito: as chaves do aparelho (`timecerto:*`, mudar apagaria dados e
 sessão), `timecerto.via_link` do banco, o repositório, o endereço da Vercel
-(`timecerto-theta.vercel.app`, o domínio buscatime.com.br ainda não foi
+(`buscatime.vercel.app` desde 27/12/2026, com o antigo `timecerto-theta.vercel.app` ainda no ar; o domínio buscatime.com.br ainda não foi
 comprado) e o texto reserva 'TimeCerto' dos avisos no banco (só aparece em
 grupo sem nome). Fora do código, só o Guilherme muda: nome na tela de
 consentimento do Google, no Supabase e o remetente do Brevo.
@@ -2025,7 +2025,7 @@ Apague os scripts de teste avulsos antes de commitar.
 ## Deploy
 
 GitHub `gmuller1977/timecerto` → Vercel, build automático no push para `main`.
-Produção: https://timecerto-theta.vercel.app
+Produção: https://buscatime.vercel.app (desde 27/12/2026; o antigo timecerto-theta.vercel.app segue no ar, porque links já enviados, apps instalados, avisos no celular e dados do aparelho são daquele endereço)
 
 `vercel.json` define build, headers do manifest e cache dos assets.
 
