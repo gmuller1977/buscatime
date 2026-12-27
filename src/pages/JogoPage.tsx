@@ -77,6 +77,7 @@ import { LocalComMapa } from '@/components/jogo/CampoLocal';
 import { SeloDaNota } from '@/components/jogo/NotaDoConvidado';
 import { comecarComEscalacao, escalacaoValida } from '@/lib/escalacaoDoJogo';
 import { useProStore } from '@/store/useProStore';
+import { useVindosDoSite } from '@/store/useVindosDoSite';
 
 // A parte dos links traz o Supabase: só para quem tem sessão salva
 const DivulgacaoDoGratis = lazy(() =>
@@ -1242,6 +1243,10 @@ function Confirmados({
   const editavel = jogo.status === 'aberto';
 
   const sit = (p: Player) => dist.situacao.get(p.id);
+  // Quem entrou por pedido do site (pedido do Guilherme, 27/12/2026): a
+  // lista diz "Convidado · site" em vez de "Convidado · grupo"
+  const vindosIds = useVindosDoSite((s) => (jogo.remoteId ? s.porJogo[jogo.remoteId] : undefined));
+  const doSite = useMemo(() => new Set(vindosIds ?? []), [vindosIds]);
   // Marcados = disseram que vão, com vaga ou na fila
   const confirmados = players.filter((p) => ['confirmado', 'vaga', 'fila'].includes(sit(p)?.tipo ?? '')).length;
 
@@ -1514,7 +1519,7 @@ function Confirmados({
         </>
       ) : secao === 'ausentes' ? null : (
         <>
-          <Grupo sport={jogo.sport} titulo="Confirmados" players={grupos.vao} sit={sit} onToggle={onToggle} dividas={dividas} />
+          <Grupo sport={jogo.sport} titulo="Confirmados" players={grupos.vao} sit={sit} onToggle={onToggle} dividas={dividas} doSite={doSite} />
           {/* Amador (Guilherme, 22/12/2026): quem espera mostra nível, "Aprovar"
               (entra na hora, fora da ordem) e WhatsApp */}
           {!pro && editavel ? (
@@ -1881,6 +1886,7 @@ function Grupo({
   filtro,
   vazio,
   soLeitura,
+  doSite,
 }: {
   sport: SportId;
   titulo: string;
@@ -1896,6 +1902,9 @@ function Grupo({
   vazio?: string;
   /** Só os nomes, sem toque (resumo da Lista de presença) */
   soLeitura?: boolean;
+  /** Confirmados do amador: ids na nuvem de quem entrou pelo site; com ele, a
+   *  linha diz a origem por extenso (Mensalista, Convidado · grupo ou · site) */
+  doSite?: Set<string>;
 }) {
   if (players.length === 0 && !filtro) return null;
   if (soLeitura)
@@ -1924,7 +1933,15 @@ function Grupo({
       {players.length === 0 && vazio && <p className="py-2 text-sm text-ink-500">{vazio}</p>}
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">
         {players.map((p) => (
-          <PresenceRow key={p.id} player={p} sport={sport} situacao={sit(p)} onToggle={() => onToggle(p.id)} divida={dividas.get(p.id)} />
+          <PresenceRow
+            key={p.id}
+            player={p}
+            sport={sport}
+            situacao={sit(p)}
+            onToggle={() => onToggle(p.id)}
+            divida={dividas.get(p.id)}
+            origem={doSite ? (p.kind !== 'convidado' ? 'mensalista' : p.remoteId && doSite.has(p.remoteId) ? 'site' : 'grupo') : undefined}
+          />
         ))}
       </div>
     </section>
@@ -1938,6 +1955,7 @@ function PresenceRow({
   situacao,
   onToggle,
   divida,
+  origem,
 }: {
   player: Player;
   sport: SportId;
@@ -1945,6 +1963,8 @@ function PresenceRow({
   onToggle: () => void;
   /** Em centavos, quando deve algo */
   divida?: number;
+  /** Confirmados do amador: o selo por extenso no lugar do ícone */
+  origem?: 'mensalista' | 'grupo' | 'site';
 }) {
   const convidado = player.kind === 'convidado';
   // Profissional: todos são convocados; o ícone de mensalista/convidado não diz nada
@@ -1997,7 +2017,20 @@ function PresenceRow({
         )}
         {chamado && <span className="block text-xs font-normal text-amber-300">{haQuantoChamado(situacao.desde)}</span>}
       </span>
-      {!pro && (
+      {!pro && origem ? (
+        <span
+          className={cn(
+            'shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+            origem === 'mensalista'
+              ? 'bg-ink-800 text-ink-300'
+              : origem === 'site'
+                ? 'bg-brand-500/15 text-brand-300'
+                : 'bg-amber-400/15 text-amber-200',
+          )}
+        >
+          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Convidado · site' : 'Convidado · grupo'}
+        </span>
+      ) : !pro && (
       <span
         role="img"
         aria-label={convidado ? 'Convidado' : 'Mensalista'}

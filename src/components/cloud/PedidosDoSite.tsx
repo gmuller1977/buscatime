@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, MessageCircle, Paperclip } from 'lucide-react';
+import { ChevronDown, Globe, MessageCircle, Paperclip } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { nomeDoNivel } from '@/lib/nivel';
@@ -10,6 +10,7 @@ import { useGratisNoJogo } from '@/store/usePlano';
 import { nomeDeExibicao } from '@/lib/nome';
 import type { Jogo } from '@/types';
 import { SeloDaNota } from '@/components/jogo/NotaDoConvidado';
+import { useVindosDoSite } from '@/store/useVindosDoSite';
 
 /**
  * Pedidos de vaga que chegaram pela busca do site (migração 067), na página
@@ -80,7 +81,9 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
   // "Já é do grupo?": escolher outro atleta, quando a sugestão não acerta
   const [escolhendo, setEscolhendo] = useState<string | null>(null);
   const [escolhido, setEscolhido] = useState('');
+  const [verConfirmados, setVerConfirmados] = useState(false);
   const elenco = useAppStore((s) => s.players);
+  const guardarVindos = useVindosDoSite((s) => s.guardar);
   const gratis = useGratisNoJogo(jogo);
 
   const ler = useCallback(async () => {
@@ -89,6 +92,14 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
     if (error) return; // sem a 067, ou jogo ainda não subiu
     const lista = (data ?? []) as PedidoDoJogo[];
     setPedidos(lista);
+    // Para a lista de confirmados dizer "Convidado site"
+    guardarVindos(
+      id,
+      lista
+        .filter((p) => p.situacao === 'confirmado' && p.cadastro?.id)
+        .map((p) => p.cadastro!.id)
+        .sort(),
+    );
     // O link do comprovante nasce antes do toque: depois de um await o
     // navegador barra a janela nova
     const novos: Record<string, string> = {};
@@ -99,7 +110,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
       }
     }
     setLinks(novos);
-  }, [id]);
+  }, [id, guardarVindos]);
 
   useEffect(() => {
     void ler();
@@ -112,6 +123,8 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
   if (!pedidos) return null;
   const vivos = pedidos.filter((p) => p.situacao !== 'cancelado' || avisouQueNaoVai(p));
   if (vivos.length === 0 && !gratis) return null;
+  const confirmados = vivos.filter((p) => p.situacao === 'confirmado');
+  const abertos = vivos.filter((p) => p.situacao !== 'confirmado');
   const esperando = vivos.filter((p) => p.situacao === 'aprovacao' || p.situacao === 'conferir' || avisouQueNaoVai(p)).length;
 
   async function agir(p: PedidoDoJogo, fn: string, args: Record<string, unknown> = {}) {
@@ -148,6 +161,242 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
     );
   }
 
+  function cartao(p: PedidoDoJogo) {
+    const a = p.atleta;
+    const nome = a ? a.apelido || a.nome : 'Atleta';
+    const vencido = p.situacao === 'vencido';
+    // Inscrição do Grátis (086): sem aprovar nem confirmar, só o WhatsApp
+    const fechado =
+      p.situacao === 'confirmado' || p.situacao === 'recusado' || p.situacao === 'cancelado' || p.situacao === 'contato';
+    return (
+      <li
+        key={p.id}
+        className={cn('rounded-xl border p-3', fechado && p.situacao !== 'contato' && !p.cadastro?.doSite && !avisouQueNaoVai(p) ? 'border-ink-800 opacity-70' : 'border-ink-700 bg-ink-950/50')}
+      >
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-ink-50">
+              {nome}
+              {a?.apelido && <span className="font-normal text-ink-400"> · {a.nome}</span>}
+            </p>
+            {a && (
+              <p className="text-xs text-ink-400">
+                {[a.posicao, a.nivel ? nomeDoNivel(a.nivel) : null, `${a.idade} anos`].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            <p
+              className={cn(
+                'mt-1 text-xs font-semibold',
+                avisouQueNaoVai(p)
+                  ? 'text-red-300'
+                  : p.situacao === 'confirmado' || p.situacao === 'contato'
+                  ? 'text-brand-300'
+                  : p.situacao === 'recusado' || vencido
+                    ? 'text-red-300'
+                    : p.situacao === 'conferir'
+                      ? 'text-sky-200'
+                      : 'text-amber-200',
+              )}
+            >
+              {p.situacao === 'contato' && `Inscrito em ${dia(p.criadoEm)} · recebeu o seu WhatsApp`}
+              {p.situacao === 'aprovacao' && 'Pediu a vaga · aprovar?'}
+              {p.situacao === 'espera' && 'Na lista de espera do site · é chamado para pagar quando abrir vaga'}
+              {p.situacao === 'pagar' && `Aprovado · pagando ${reais(p.valorCents)} até ${hora(p.pagarAte!)}`}
+              {p.situacao === 'conferir' &&
+                (p.valorCents > 0 ? `Diz que pagou ${reais(p.valorCents)} · confira no extrato` : 'Jogo sem valor · confirmar?')}
+              {vencido && 'O prazo do Pix venceu'}
+              {p.situacao === 'confirmado' && '✓ Confirmado, está na lista'}
+              {p.situacao === 'recusado' && `Recusado${p.motivo ? `: ${p.motivo}` : ''}`}
+              {avisouQueNaoVai(p) &&
+                (p.estavaNaLista ? 'Avisou que não vai poder ir · saiu da lista' : 'Avisou que não vai poder ir')}
+            </p>
+          </div>
+          {a && (
+            <button
+              onClick={() => falar(p)}
+              className="toque flex size-9 shrink-0 items-center justify-center rounded-lg border border-ink-700 text-brand-300"
+              aria-label={`Falar com ${nome} no WhatsApp`}
+            >
+              <MessageCircle size={17} />
+            </button>
+          )}
+        </div>
+
+        {avisouQueNaoVai(p) && (
+          <div className="mt-2 rounded-lg border border-red-400/30 bg-red-400/10 px-2.5 py-2">
+            <p className="text-xs leading-relaxed text-ink-200">
+              {p.estavaNaLista
+                ? `Pagou ${reais(p.valorCents)}, que já está no Financeiro como crédito de ${nome}. Deixe para o próximo jogo ou devolva em Financeiro › Com crédito.`
+                : `Mandou o comprovante de ${reais(p.valorCents)} e desistiu antes da sua conferência. O valor não entrou no Financeiro: confira o Pix e devolva ou combine o crédito com ${nome}.`}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {links[p.id] && (
+                <a
+                  href={links[p.id]}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="toque inline-flex h-10 items-center gap-1.5 rounded-xl border border-ink-700 px-3 text-sm font-semibold text-ink-100"
+                >
+                  <Paperclip size={15} /> Ver comprovante
+                </a>
+              )}
+              <Button size="sm" variant="secondary" disabled={ocupado === p.id} onClick={() => agir(p, 'rede_ciente')}>
+                Ciente
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {p.situacao !== 'recusado' && p.situacao !== 'cancelado' && p.situacao !== 'contato' && (p.cadastro !== undefined || p.parecidos) && (
+          <div className="mt-2 rounded-lg border border-ink-800 bg-ink-900 px-2.5 py-2">
+            {p.cadastro && !p.cadastro.doSite ? (
+              <>
+              <p className="text-xs text-ink-300">
+                No grupo: <strong className="text-ink-100">{p.cadastro.nome}</strong> ({tipoDe(p.cadastro.tipo)})
+              </p>
+              <SeloDaNota remoteId={p.cadastro.id} mostrarSemNota={p.cadastro.tipo === 'convidado'} className="mt-0.5" />
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-ink-300">
+                  {p.cadastro?.doSite
+                    ? 'Entrou como convidado novo. Já é do grupo? Toque em "É ele" para juntar no cadastro dele.'
+                    : 'Já é do grupo? Ligue ao cadastro dele: da próxima vez, a conta já é reconhecida.'}
+                </p>
+                {p.cadastro?.doSite && <SeloDaNota remoteId={p.cadastro.id} className="mt-0.5" />}
+                {(p.parecidos ?? []).map((c) => (
+                  <div key={c.id} className="mt-1.5 flex items-center gap-2">
+                    <p className="min-w-0 flex-1 text-sm text-ink-100">
+                      <span className="font-semibold">{c.apelido || c.nome}</span>
+                      <span className="text-xs text-ink-400">
+                        {' '}
+                        · {tipoDe(c.tipo)} · {c.motivo}
+                      </span>
+                      <SeloDaNota remoteId={c.id} className="mt-0.5" />
+                    </p>
+                    <Button
+                      size="sm"
+                      className="h-11 shrink-0"
+                      disabled={ocupado === p.id}
+                      onClick={() => agir(p, 'rede_ligar_cadastro', { p_player: c.id })}
+                    >
+                      É ele
+                    </Button>
+                  </div>
+                ))}
+                {escolhendo === p.id ? (
+                  <div className="mt-2 flex items-center gap-2">
+                    <select
+                      value={escolhido}
+                      onChange={(e) => setEscolhido(e.target.value)}
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-ink-700 bg-ink-950 px-2 text-sm text-ink-50"
+                    >
+                      <option value="">Escolha o atleta</option>
+                      {elenco
+                        .filter((x) => x.remoteId && !x.pending && x.remoteId !== p.cadastro?.id)
+                        .sort((x, y) => nomeDeExibicao(x).localeCompare(nomeDeExibicao(y), 'pt-BR'))
+                        .map((x) => (
+                          <option key={x.id} value={x.remoteId}>
+                            {nomeDeExibicao(x)} ({tipoDe(x.kind ?? 'mensalista')})
+                          </option>
+                        ))}
+                    </select>
+                    <Button
+                      size="sm"
+                      className="h-11 shrink-0"
+                      disabled={!escolhido || ocupado === p.id}
+                      onClick={() => agir(p, 'rede_ligar_cadastro', { p_player: escolhido })}
+                    >
+                      É ele
+                    </Button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEscolhendo(p.id);
+                      setEscolhido('');
+                    }}
+                    className="mt-1 min-h-11 text-xs font-semibold text-brand-300"
+                  >
+                    {(p.parecidos ?? []).length > 0 ? 'É outra pessoa do grupo' : 'Escolher no cadastro do grupo'}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {links[p.id] && (
+          <a
+            href={links[p.id]}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink-700 text-sm text-ink-100"
+          >
+            <Paperclip size={15} /> Ver o comprovante
+          </a>
+        )}
+
+        {motivoDe?.id === p.id ? (
+          <div className="mt-2">
+            <input
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              maxLength={200}
+              placeholder={motivoDe.tipo === 'pix' ? 'Ex.: o Pix não caiu na conta' : 'Motivo (opcional)'}
+              className="h-11 w-full rounded-xl border border-ink-700 bg-ink-950 px-3 text-[15px] text-ink-50"
+            />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Button variant="secondary" onClick={() => setMotivoDe(null)}>
+                Voltar
+              </Button>
+              <Button
+                variant="danger"
+                disabled={ocupado === p.id}
+                onClick={() =>
+                  motivoDe.tipo === 'pix'
+                    ? agir(p, 'rede_pix_nao_achado', { p_motivo: motivo })
+                    : agir(p, 'rede_recusar', { p_motivo: motivo })
+                }
+              >
+                {motivoDe.tipo === 'pix' ? 'Avisar o atleta' : 'Recusar'}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          !fechado && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {p.situacao === 'aprovacao' && (
+                <Button disabled={ocupado === p.id} onClick={() => agir(p, 'rede_aprovar')}>
+                  Aprovar
+                </Button>
+              )}
+              {(p.situacao === 'conferir' || p.situacao === 'pagar' || vencido) && (
+                <Button
+                  variant={p.situacao === 'conferir' ? 'primary' : 'secondary'}
+                  disabled={ocupado === p.id}
+                  onClick={() => agir(p, 'rede_confirmar')}
+                >
+                  {p.valorCents > 0 ? 'Recebi o Pix' : 'Confirmar'}
+                </Button>
+              )}
+              {p.situacao === 'conferir' && p.valorCents > 0 ? (
+                <Button variant="secondary" disabled={ocupado === p.id} onClick={() => setMotivoDe({ id: p.id, tipo: 'pix' })}>
+                  Não achei o Pix
+                </Button>
+              ) : (
+                <Button variant="secondary" disabled={ocupado === p.id} onClick={() => setMotivoDe({ id: p.id, tipo: 'recusar' })}>
+                  Recusar
+                </Button>
+              )}
+            </div>
+          )
+        )}
+      </li>
+    );
+  }
+
   return (
     <section className="mt-2 rounded-2xl border border-ink-800 bg-ink-900 p-4">
       <div className="flex items-center gap-2">
@@ -171,242 +420,28 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
         </p>
       )}
       <ul className="mt-3 flex flex-col gap-2">
-        {vivos.map((p) => {
-          const a = p.atleta;
-          const nome = a ? a.apelido || a.nome : 'Atleta';
-          const vencido = p.situacao === 'vencido';
-          // Inscrição do Grátis (086): sem aprovar nem confirmar, só o WhatsApp
-          const fechado =
-            p.situacao === 'confirmado' || p.situacao === 'recusado' || p.situacao === 'cancelado' || p.situacao === 'contato';
-          return (
-            <li
-              key={p.id}
-              className={cn('rounded-xl border p-3', fechado && p.situacao !== 'contato' && !p.cadastro?.doSite && !avisouQueNaoVai(p) ? 'border-ink-800 opacity-70' : 'border-ink-700 bg-ink-950/50')}
-            >
-              <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-ink-50">
-                    {nome}
-                    {a?.apelido && <span className="font-normal text-ink-400"> · {a.nome}</span>}
-                  </p>
-                  {a && (
-                    <p className="text-xs text-ink-400">
-                      {[a.posicao, a.nivel ? nomeDoNivel(a.nivel) : null, `${a.idade} anos`].filter(Boolean).join(' · ')}
-                    </p>
-                  )}
-                  <p
-                    className={cn(
-                      'mt-1 text-xs font-semibold',
-                      avisouQueNaoVai(p)
-                        ? 'text-red-300'
-                        : p.situacao === 'confirmado' || p.situacao === 'contato'
-                        ? 'text-brand-300'
-                        : p.situacao === 'recusado' || vencido
-                          ? 'text-red-300'
-                          : p.situacao === 'conferir'
-                            ? 'text-sky-200'
-                            : 'text-amber-200',
-                    )}
-                  >
-                    {p.situacao === 'contato' && `Inscrito em ${dia(p.criadoEm)} · recebeu o seu WhatsApp`}
-                    {p.situacao === 'aprovacao' && 'Pediu a vaga · aprovar?'}
-                    {p.situacao === 'espera' && 'Na lista de espera do site · é chamado para pagar quando abrir vaga'}
-                    {p.situacao === 'pagar' && `Aprovado · pagando ${reais(p.valorCents)} até ${hora(p.pagarAte!)}`}
-                    {p.situacao === 'conferir' &&
-                      (p.valorCents > 0 ? `Diz que pagou ${reais(p.valorCents)} · confira no extrato` : 'Jogo sem valor · confirmar?')}
-                    {vencido && 'O prazo do Pix venceu'}
-                    {p.situacao === 'confirmado' && '✓ Confirmado, está na lista'}
-                    {p.situacao === 'recusado' && `Recusado${p.motivo ? `: ${p.motivo}` : ''}`}
-                    {avisouQueNaoVai(p) &&
-                      (p.estavaNaLista ? 'Avisou que não vai poder ir · saiu da lista' : 'Avisou que não vai poder ir')}
-                  </p>
-                </div>
-                {a && (
-                  <button
-                    onClick={() => falar(p)}
-                    className="toque flex size-9 shrink-0 items-center justify-center rounded-lg border border-ink-700 text-brand-300"
-                    aria-label={`Falar com ${nome} no WhatsApp`}
-                  >
-                    <MessageCircle size={17} />
-                  </button>
-                )}
-              </div>
-
-              {avisouQueNaoVai(p) && (
-                <div className="mt-2 rounded-lg border border-red-400/30 bg-red-400/10 px-2.5 py-2">
-                  <p className="text-xs leading-relaxed text-ink-200">
-                    {p.estavaNaLista
-                      ? `Pagou ${reais(p.valorCents)}, que já está no Financeiro como crédito de ${nome}. Deixe para o próximo jogo ou devolva em Financeiro › Com crédito.`
-                      : `Mandou o comprovante de ${reais(p.valorCents)} e desistiu antes da sua conferência. O valor não entrou no Financeiro: confira o Pix e devolva ou combine o crédito com ${nome}.`}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {links[p.id] && (
-                      <a
-                        href={links[p.id]}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="toque inline-flex h-10 items-center gap-1.5 rounded-xl border border-ink-700 px-3 text-sm font-semibold text-ink-100"
-                      >
-                        <Paperclip size={15} /> Ver comprovante
-                      </a>
-                    )}
-                    <Button size="sm" variant="secondary" disabled={ocupado === p.id} onClick={() => agir(p, 'rede_ciente')}>
-                      Ciente
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {p.situacao !== 'recusado' && p.situacao !== 'cancelado' && p.situacao !== 'contato' && (p.cadastro !== undefined || p.parecidos) && (
-                <div className="mt-2 rounded-lg border border-ink-800 bg-ink-900 px-2.5 py-2">
-                  {p.cadastro && !p.cadastro.doSite ? (
-                    <>
-                    <p className="text-xs text-ink-300">
-                      No grupo: <strong className="text-ink-100">{p.cadastro.nome}</strong> ({tipoDe(p.cadastro.tipo)})
-                    </p>
-                    <SeloDaNota remoteId={p.cadastro.id} mostrarSemNota={p.cadastro.tipo === 'convidado'} className="mt-0.5" />
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-xs text-ink-300">
-                        {p.cadastro?.doSite
-                          ? 'Entrou como convidado novo. Já é do grupo? Toque em "É ele" para juntar no cadastro dele.'
-                          : 'Já é do grupo? Ligue ao cadastro dele: da próxima vez, a conta já é reconhecida.'}
-                      </p>
-                      {p.cadastro?.doSite && <SeloDaNota remoteId={p.cadastro.id} className="mt-0.5" />}
-                      {(p.parecidos ?? []).map((c) => (
-                        <div key={c.id} className="mt-1.5 flex items-center gap-2">
-                          <p className="min-w-0 flex-1 text-sm text-ink-100">
-                            <span className="font-semibold">{c.apelido || c.nome}</span>
-                            <span className="text-xs text-ink-400">
-                              {' '}
-                              · {tipoDe(c.tipo)} · {c.motivo}
-                            </span>
-                            <SeloDaNota remoteId={c.id} className="mt-0.5" />
-                          </p>
-                          <Button
-                            size="sm"
-                            className="h-11 shrink-0"
-                            disabled={ocupado === p.id}
-                            onClick={() => agir(p, 'rede_ligar_cadastro', { p_player: c.id })}
-                          >
-                            É ele
-                          </Button>
-                        </div>
-                      ))}
-                      {escolhendo === p.id ? (
-                        <div className="mt-2 flex items-center gap-2">
-                          <select
-                            value={escolhido}
-                            onChange={(e) => setEscolhido(e.target.value)}
-                            className="h-11 min-w-0 flex-1 rounded-xl border border-ink-700 bg-ink-950 px-2 text-sm text-ink-50"
-                          >
-                            <option value="">Escolha o atleta</option>
-                            {elenco
-                              .filter((x) => x.remoteId && !x.pending && x.remoteId !== p.cadastro?.id)
-                              .sort((x, y) => nomeDeExibicao(x).localeCompare(nomeDeExibicao(y), 'pt-BR'))
-                              .map((x) => (
-                                <option key={x.id} value={x.remoteId}>
-                                  {nomeDeExibicao(x)} ({tipoDe(x.kind ?? 'mensalista')})
-                                </option>
-                              ))}
-                          </select>
-                          <Button
-                            size="sm"
-                            className="h-11 shrink-0"
-                            disabled={!escolhido || ocupado === p.id}
-                            onClick={() => agir(p, 'rede_ligar_cadastro', { p_player: escolhido })}
-                          >
-                            É ele
-                          </Button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEscolhendo(p.id);
-                            setEscolhido('');
-                          }}
-                          className="mt-1 min-h-11 text-xs font-semibold text-brand-300"
-                        >
-                          {(p.parecidos ?? []).length > 0 ? 'É outra pessoa do grupo' : 'Escolher no cadastro do grupo'}
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-
-              {links[p.id] && (
-                <a
-                  href={links[p.id]}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink-700 text-sm text-ink-100"
-                >
-                  <Paperclip size={15} /> Ver o comprovante
-                </a>
-              )}
-
-              {motivoDe?.id === p.id ? (
-                <div className="mt-2">
-                  <input
-                    value={motivo}
-                    onChange={(e) => setMotivo(e.target.value)}
-                    maxLength={200}
-                    placeholder={motivoDe.tipo === 'pix' ? 'Ex.: o Pix não caiu na conta' : 'Motivo (opcional)'}
-                    className="h-11 w-full rounded-xl border border-ink-700 bg-ink-950 px-3 text-[15px] text-ink-50"
-                  />
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <Button variant="secondary" onClick={() => setMotivoDe(null)}>
-                      Voltar
-                    </Button>
-                    <Button
-                      variant="danger"
-                      disabled={ocupado === p.id}
-                      onClick={() =>
-                        motivoDe.tipo === 'pix'
-                          ? agir(p, 'rede_pix_nao_achado', { p_motivo: motivo })
-                          : agir(p, 'rede_recusar', { p_motivo: motivo })
-                      }
-                    >
-                      {motivoDe.tipo === 'pix' ? 'Avisar o atleta' : 'Recusar'}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                !fechado && (
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {p.situacao === 'aprovacao' && (
-                      <Button disabled={ocupado === p.id} onClick={() => agir(p, 'rede_aprovar')}>
-                        Aprovar
-                      </Button>
-                    )}
-                    {(p.situacao === 'conferir' || p.situacao === 'pagar' || vencido) && (
-                      <Button
-                        variant={p.situacao === 'conferir' ? 'primary' : 'secondary'}
-                        disabled={ocupado === p.id}
-                        onClick={() => agir(p, 'rede_confirmar')}
-                      >
-                        {p.valorCents > 0 ? 'Recebi o Pix' : 'Confirmar'}
-                      </Button>
-                    )}
-                    {p.situacao === 'conferir' && p.valorCents > 0 ? (
-                      <Button variant="secondary" disabled={ocupado === p.id} onClick={() => setMotivoDe({ id: p.id, tipo: 'pix' })}>
-                        Não achei o Pix
-                      </Button>
-                    ) : (
-                      <Button variant="secondary" disabled={ocupado === p.id} onClick={() => setMotivoDe({ id: p.id, tipo: 'recusar' })}>
-                        Recusar
-                      </Button>
-                    )}
-                  </div>
-                )
-              )}
-            </li>
-          );
-        })}
+        {abertos.map(cartao)}
       </ul>
+      {/* Confirmado já está na lista (pedido do Guilherme, 27/12/2026): sai do
+          bloco e fica guardado aqui, com o balão e o "É ele" a um toque */}
+      {confirmados.length > 0 && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={() => setVerConfirmados((v) => !v)}
+            aria-expanded={verConfirmados}
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-ink-800 px-3 text-left"
+          >
+            <span className="min-w-0 flex-1 text-sm text-ink-300">
+              {confirmados.length === 1
+                ? '1 confirmado pelo site, já está na lista'
+                : `${confirmados.length} confirmados pelo site, já estão na lista`}
+            </span>
+            <ChevronDown size={16} className={cn('shrink-0 text-ink-500 transition-transform', verConfirmados && 'rotate-180')} />
+          </button>
+          {verConfirmados && <ul className="mt-2 flex flex-col gap-2">{confirmados.map(cartao)}</ul>}
+        </div>
+      )}
     </section>
   );
 }
