@@ -275,7 +275,7 @@ export default function App() {
             <Route path="/jogos" element={<ExigeFicha><BuscaPage /></ExigeFicha>} />
             <Route path="/jogos/filtros" element={<ExigeFicha><FiltrosRedePage /></ExigeFicha>} />
             {/* A página do jogo é aberta (Guilherme, 25/12/2026: "Pode fazer tudo"): quem chega pelo link vê o jogo; a conta e a ficha são pedidas no "Quero jogar" */}
-            <Route path="/j/:id" element={<JogoAbertoPage />} />
+            <Route path="/j/:id" element={<ExigeFicha><JogoAbertoPage /></ExigeFicha>} />
             <Route path="/j/:id/vaga" element={<ExigeFicha><PedirVagaPage /></ExigeFicha>} />
             <Route path="/j/:id/pagar" element={<ExigeFicha><PagarVagaPage /></ExigeFicha>} />
             <Route path="/j/:id/avaliar" element={<AvaliarJogoPage />} />

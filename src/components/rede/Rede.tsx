@@ -103,7 +103,7 @@ export function TopoDaRede({ voltar }: { voltar?: string | (() => void) }) {
             <nav className="hidden items-center gap-1 lg:flex">
               {[
                 { to: '/meus-grupos', nome: 'Grupos' },
-                { to: '/jogos', nome: 'Buscar' },
+                { to: '/jogos/filtros', nome: 'Buscar' },
                 { to: '/meus-jogos', nome: 'Agenda' },
               ].map((i) => (
                 <Link key={i.to} to={i.to} className="rounded-lg px-3 py-1.5 text-[13px] font-semibold text-ink-200 hover:bg-ink-800">
@@ -489,7 +489,9 @@ function BarraDaConta() {
     // sentido porque já está na agenda"; para o atleta, os grupos em que joga),
     // na frente (mesmo dia: "grupo vai para frente")
     { to: '/meus-grupos', nome: 'Grupos', Icone: Users, ativo: pathname === '/meus-grupos' },
-    { to: '/jogos', nome: 'Buscar', Icone: Search, ativo: pathname === '/jogos' || pathname === '/jogos/filtros' || pathname === '/buscar' || pathname === '/' },
+    // Buscar abre os filtros (Guilherme, 27/12/2026: "se clicar em buscar, entra no
+    // filtro do site"); os resultados, com mapa e lista, vêm depois deles
+    { to: '/jogos/filtros', nome: 'Buscar', Icone: Search, ativo: pathname === '/jogos' || pathname === '/jogos/filtros' || pathname === '/buscar' || pathname === '/' },
     // "Criar jogo" saiu da barra (Guilherme, 26/12/2026): virou "Novo jogo" na Agenda
     { to: '/meus-jogos', nome: 'Agenda', Icone: CalendarCheck, ativo: pathname === '/meus-jogos' || pathname === '/publicar' || pathname.startsWith('/agenda/') },
     { to: '/perfil', nome: 'Perfil', Icone: UserRound, ativo: perfil },

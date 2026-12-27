@@ -787,8 +787,12 @@ Guilherme: "Pode fazer tudo" (lista do que faltava no Grátis).
   finalizado, para quem não administra grupo (`convite_do_amador`).
 - **A agenda nunca ganha plano**: `groups_agenda_sem_plano` zera `pago_ate`,
   `teste_ate` e `cortesia` (o `aplicar_contrato` estendia).
-- **Página do jogo aberta**: `/j/:id` sem `ExigeFicha`; a conta e a ficha são
-  pedidas no "Quero jogar" (`/j/:id/vaga`).
+- ~~**Página do jogo aberta**: `/j/:id` sem `ExigeFicha`~~ — desde 27/12/2026
+  `/j/:id` volta a ter `ExigeFicha` (Guilherme: "se clicar em algum jogo pelo
+  site, pede login, e entra na página do jogo que clicou"): sem conta/ficha,
+  o login e depois a página do jogo. Na mesma data, o Buscar da barra e do
+  topo abre `/jogos/filtros` ("se clicar em buscar, entra no filtro do
+  site"), e o "Entrar" sem `?volta=` leva a `/jogos`.
 - **Organizador no próprio jogo**: pelo resumo da conta (`jogosDaAgenda`,
   `gruposQueAdministro`, de `lerMinhaAgenda`), o rodapé vira "Você organiza
   este jogo" com "Ver inscritos e conversas" (agenda) ou "Abrir o grupo no
