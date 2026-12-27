@@ -141,17 +141,25 @@ export function InicioRedePage() {
           </ol>
         </section>
 
-        {/* Para quem organiza */}
+        {/* Para quem organiza: a busca é a isca, o grupo é o plano (Guilherme,
+            27/12/2026: "todo atleta tem ou participa de um grupo, então o
+            sistema de busca é uma isca para assinatura") */}
         <Link
-          to="/publicar"
+          to="/planos/amador"
           className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-brand-500/40 bg-brand-500/10 p-4 active:scale-[0.99]"
         >
           <span className="min-w-0">
-            <span className="block font-bold text-ink-50">Organiza um jogo?</span>
-            <span className="block text-sm text-ink-300">Publique grátis e encha as vagas.</span>
+            <span className="block font-bold text-ink-50">Tem um grupo?</span>
+            <span className="block text-sm text-ink-300">Lista, Pix e times no app. Teste 30 dias grátis.</span>
           </span>
           <ArrowRight size={20} className="shrink-0 text-brand-300" />
         </Link>
+        <p className="mt-3 text-center text-sm text-ink-400">
+          Só um jogo avulso?{' '}
+          <Link to="/publicar" className="font-semibold text-brand-300">
+            Publique grátis
+          </Link>
+        </p>
 
         <footer className="mt-10 border-t border-ink-800 pt-5 text-center text-xs text-ink-500">
           <p className="flex justify-center gap-4">

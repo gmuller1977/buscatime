@@ -55,6 +55,11 @@ export function MeusJogosPage() {
       vivo = false;
     };
   }, [organizaAlgum]);
+  // Convite ao grupo para o ATLETA (Guilherme, 27/12/2026): quem já se
+  // inscreveu em algum jogo e não faz parte de grupo nenhum; fecha e não volta
+  const [conviteFechado, setConviteFechado] = useState(
+    () => localStorage.getItem('timecerto:convite-grupo-atleta') === '1',
+  );
   if (!conta) return <Navigate to="/rede/entrar?volta=/meus-jogos" replace />;
 
   // Com conta de verdade, o sábado de exemplo nunca aparece (aparelho que
@@ -106,6 +111,15 @@ export function MeusJogosPage() {
           </Link>
         </div>
         {convite && <ConviteDoAmador />}
+        {!convite && !conviteFechado && meus.length > 0 && resumo?.grupos === 0 && (
+          <ConviteDoAmador
+            atleta
+            onFechar={() => {
+              localStorage.setItem('timecerto:convite-grupo-atleta', '1');
+              setConviteFechado(true);
+            }}
+          />
+        )}
         {faltaFinalizar.length > 0 && (
           <>
             <h2 className="mt-4 mb-2 font-semibold text-ink-50">Falta finalizar</h2>

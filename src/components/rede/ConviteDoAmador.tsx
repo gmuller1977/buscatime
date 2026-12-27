@@ -1,19 +1,33 @@
 import { Link } from "react-router-dom";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, X } from "lucide-react";
 
-/** Depois do jogo: o convite para o Amador (Guilherme: "o adm entenda que se assinar, a gestão ficará mais fácil").
+/** `atleta`: o mesmo convite para quem se inscreveu num jogo e não tem grupo
+ *  (Guilherme, 27/12/2026: a busca é a isca para a assinatura do grupo).
+ *  Depois do jogo: o convite para o Amador (Guilherme: "o adm entenda que se assinar, a gestão ficará mais fácil").
  *  Aceitar é criar um grupo do zero, com os 30 dias de teste ("o que ficou no grátis não precisa guardar") */
-export function ConviteDoAmador() {
+export function ConviteDoAmador({ atleta, onFechar }: { atleta?: boolean; onFechar?: () => void } = {}) {
   return (
-    <section className="mt-5 overflow-hidden rounded-2xl border border-brand-500/40 bg-gradient-to-br from-brand-500/25 via-brand-500/10 to-transparent p-4">
-      <p className="flex items-center gap-1.5 text-xs font-bold tracking-widest text-brand-300 uppercase">
-        <Sparkles size={14} /> Seu jogo aconteceu
+    <section className="relative mt-5 overflow-hidden rounded-2xl border border-brand-500/40 bg-gradient-to-br from-brand-500/25 via-brand-500/10 to-transparent p-4">
+      {onFechar && (
+        <button
+          type="button"
+          onClick={onFechar}
+          aria-label="Fechar"
+          className="toque absolute top-3 right-3 text-ink-400"
+        >
+          <X size={18} />
+        </button>
+      )}
+      <p className="flex items-center gap-1.5 pr-8 text-xs font-bold tracking-widest text-brand-300 uppercase">
+        <Sparkles size={14} /> {atleta ? 'Para o seu grupo' : 'Seu jogo aconteceu'}
       </p>
       <h2 className="mt-1 text-lg leading-snug font-extrabold text-ink-50">
-        Quer que o próximo dê menos trabalho?
+        {atleta ? 'Joga sempre com a mesma turma?' : 'Quer que o próximo dê menos trabalho?'}
       </h2>
       <p className="mt-1 text-sm text-ink-300">
-        Com um grupo no plano Amador, o app faz a gestão por você:
+        {atleta
+          ? 'Leve o grupo para o app. Com o plano Amador, a gestão fica com ele:'
+          : 'Com um grupo no plano Amador, o app faz a gestão por você:'}
       </p>
       <ul className="mt-2 space-y-1.5 text-sm text-ink-100">
         {[
