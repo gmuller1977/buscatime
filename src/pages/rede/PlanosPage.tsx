@@ -16,7 +16,7 @@ const AMADOR = {
   preco: 'R$ 19,90',
   precoNota: 'por mês, todos os seus grupos, sem limite de atletas',
   beneficios: [
-    ['Vagas cheias', 'Abra o jogo para a busca e receba pedidos de quem procura jogo na sua região. Pagamento antecipado, direto no seu Pix.'],
+    ['Vagas cheias', 'Seu jogo aparece em destaque, no topo da busca, para quem procura jogo na sua região. Pagamento antecipado, direto no seu Pix.'],
     ['Lista que se organiza', 'Mensalistas e convidados confirmam pelo link do WhatsApp. Fila de espera e chamada automática.'],
     ['Times equilibrados', 'Sorteio pelo nível e pela posição, com levantadores distribuídos.'],
     ['Dinheiro em dia', 'Mensalidade e diária, Pix com o valor pronto, cobrança no WhatsApp e quem está em atraso não entra na lista.'],

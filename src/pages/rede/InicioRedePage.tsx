@@ -18,7 +18,8 @@ import {
   type Filtros,
   type JogoAberto,
 } from '@/lib/rede/demo';
-import { Pagina, TopoDaRede } from '@/components/rede/Rede';
+import { destaquesPrimeiro, emDestaque, Pagina, SeloDeDestaque, TopoDaRede } from '@/components/rede/Rede';
+import { compararDistancia, pedirPosicao, RAIO_PERTO_KM, usePerto } from '@/lib/rede/perto';
 
 /**
  * Página inicial do site, enxuta no estilo do Buscapé (Guilherme, 27/12/2026:
@@ -39,9 +40,20 @@ export function InicioRedePage() {
   const daCidade = JOGOS.filter(
     (j) => (isCloudAvailable || j.cidade === CIDADE) && regrasDe(j, regras).aberto && new Date(j.quando).getTime() > Date.now() - 3600_000,
   );
-  const comVaga = daCidade
-    .filter((j) => livres(j, pedidos[j.id]) > 0)
-    .sort((a, b) => a.quando.localeCompare(b.quando));
+  // Com o GPS (perto.ts): só os jogos até 30 km (e os sem ponto no mapa, no fim), do mais perto
+  const { posicao, lendo, falhou } = usePerto();
+  const perto = isCloudAvailable && !!posicao;
+  const comVaga = destaquesPrimeiro(
+    daCidade
+      .filter((j) => livres(j, pedidos[j.id]) > 0)
+      .filter((j) => !perto || j.distanciaKm == null || j.distanciaKm <= RAIO_PERTO_KM)
+      .sort((a, b) => (perto ? compararDistancia(a, b) : 0) || a.quando.localeCompare(b.quando)),
+  );
+  const pertoDeMim = async () => {
+    if (!isCloudAvailable) return buscar({ cidade: CIDADE, raioKm: 10 });
+    const pos = await pedirPosicao();
+    buscar({ cidade: '', raioKm: pos ? RAIO_PERTO_KM : null });
+  };
 
   const buscar = (f: Partial<Filtros>) => {
     setFiltros({ ...FILTROS_PADRAO, ...f });
@@ -84,11 +96,14 @@ export function InicioRedePage() {
             </button>
           </form>
           <button
-            onClick={() => buscar({ cidade: CIDADE, raioKm: 10 })}
+            onClick={() => void pertoDeMim()}
             className="mt-2 flex items-center gap-1.5 py-1.5 text-sm font-semibold text-ink-100"
           >
-            <LocateFixed size={16} className="text-brand-300" /> Perto de mim
+            <LocateFixed size={16} className="text-brand-300" /> {lendo ? 'Procurando você…' : 'Perto de mim'}
           </button>
+          {falhou && isCloudAvailable && (
+            <p className="text-xs text-ink-300">Não deu para usar sua localização. Libere no navegador ou digite a cidade.</p>
+          )}
 
           {/* Esportes como atalhos (085) */}
           <div className="mt-4 grid grid-cols-4 gap-2">
@@ -112,11 +127,19 @@ export function InicioRedePage() {
         {/* Jogos com vaga */}
         <section className="mt-6">
           <div className="mb-3 flex items-end justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-ink-50">Jogos com vaga</h2>
-            <button onClick={() => buscar({ cidade: cidadePadrao })} className="shrink-0 text-sm font-semibold text-brand-300">
+            <h2 className="text-lg font-extrabold text-ink-50">{perto ? 'Perto de você' : 'Jogos com vaga'}</h2>
+            <button onClick={() => buscar(perto ? { cidade: '', raioKm: RAIO_PERTO_KM } : { cidade: cidadePadrao })} className="shrink-0 text-sm font-semibold text-brand-300">
               Ver todos
             </button>
           </div>
+          {isCloudAvailable && !perto && (
+            <button
+              onClick={() => void pedirPosicao()}
+              className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-brand-300"
+            >
+              <LocateFixed size={15} /> {lendo ? 'Procurando você…' : 'Mostrar os mais perto de mim'}
+            </button>
+          )}
           {comVaga.length > 0 ? (
             <div className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-3">
               {comVaga.slice(0, 6).map((j) => (
@@ -180,7 +203,10 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
   return (
     <Link
       to={`/j/${jogo.id}`}
-      className="w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border border-ink-800 bg-ink-900 transition-colors hover:border-ink-600 active:scale-[0.99] md:w-auto"
+      className={cn(
+        'w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-ink-900 transition-colors hover:border-ink-600 active:scale-[0.99] md:w-auto',
+        emDestaque(jogo) ? 'border-brand-500/60' : 'border-ink-800',
+      )}
     >
       <span
         className={cn(
@@ -194,6 +220,7 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
         <span className="absolute top-2.5 right-3 rounded-md bg-ink-950/70 px-2 py-0.5 text-xs font-bold text-ink-50">
           {reais(jogo.valorCents).replace(',00', '')}
         </span>
+        {emDestaque(jogo) && <SeloDeDestaque className="absolute top-10 left-3" />}
         <span className="absolute bottom-2 left-3 text-xs font-semibold text-ink-100">
           {seloDoEsporte(jogo)} · {mostraPiso(jogo) && `${PISO[jogo.piso]} · `}{nomeDoFormato(jogo.formato)}
         </span>

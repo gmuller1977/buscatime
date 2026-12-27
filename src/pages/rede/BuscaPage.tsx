@@ -24,7 +24,8 @@ import {
   type Piso,
   type Publico,
 } from '@/lib/rede/demo';
-import { CartaoJogoAberto, Chip, Pagina, TopoDaRede } from '@/components/rede/Rede';
+import { CartaoJogoAberto, Chip, destaquesPrimeiro, Pagina, TopoDaRede } from '@/components/rede/Rede';
+import { compararDistancia, pedirPosicao, RAIO_PERTO_KM, usePerto } from '@/lib/rede/perto';
 
 /**
  * Página inicial da rede (v2, demonstração): quem chega pelo Google, pelas
@@ -77,9 +78,10 @@ function useBuscaDosJogos() {
   const calcular = (f: Filtros) => {
     const todos = abertos
       .filter((j) => passa(j, f))
-      .sort((a, b) => (a.distanciaKm ?? 0) - (b.distanciaKm ?? 0) || a.quando.localeCompare(b.quando));
-    const comVaga = todos.filter((j) => livres(j, pedidos[j.id]) > 0 || pedidos[j.id]);
-    const lotados = todos.filter((j) => !comVaga.includes(j));
+      .sort((a, b) => compararDistancia(a, b) || a.quando.localeCompare(b.quando));
+    // Jogos de grupo com plano vêm primeiro, com o selo Destaque
+    const comVaga = destaquesPrimeiro(todos.filter((j) => livres(j, pedidos[j.id]) > 0 || pedidos[j.id]));
+    const lotados = destaquesPrimeiro(todos.filter((j) => !comVaga.includes(j)));
     return { comVaga, lotados };
   };
   return { JOGOS, carregando, calcular };
@@ -99,11 +101,13 @@ export function BuscaPage() {
   const lista = mostrarLotados ? [...comVaga, ...lotados] : comVaga;
 
   const buscar = () => setFiltros({ cidade: texto });
-  const minhaLocalizacao = () => {
-    // Sem localização de verdade ainda: no site real mostra tudo
+  const { lendo, falhou } = usePerto();
+  const minhaLocalizacao = async () => {
+    // GPS do navegador (perto.ts): mostra os jogos num raio de 30 km, do mais perto ao mais longe
     if (isCloudAvailable) {
       setTexto('');
-      setFiltros({ cidade: '', raioKm: null });
+      const pos = await pedirPosicao();
+      setFiltros({ cidade: '', raioKm: pos ? RAIO_PERTO_KM : null });
       return;
     }
     setTexto('Curitiba');
@@ -154,8 +158,11 @@ export function BuscaPage() {
             </Button>
           </form>
           <button onClick={minhaLocalizacao} className="mt-2 flex items-center gap-1.5 py-1 text-sm font-semibold text-brand-300">
-            <LocateFixed size={16} /> Usar minha localização
+            <LocateFixed size={16} /> {lendo ? 'Procurando você…' : 'Usar minha localização'}
           </button>
+          {falhou && isCloudAvailable && (
+            <p className="text-xs text-ink-400">Não deu para usar sua localização. Libere no navegador ou digite a cidade.</p>
+          )}
         </section>
 
         {/* Filtros rápidos */}

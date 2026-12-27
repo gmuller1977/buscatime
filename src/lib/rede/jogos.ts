@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { isCloudAvailable } from '@/lib/sessao';
 import { JOGOS_DE_EXEMPLO, JOGO_PASSADO, type JogoAberto } from '@/lib/rede/demo';
+import { atualizarSeJaPermitiu, comDistancia, usePerto } from '@/lib/rede/perto';
 
 /**
  * Os jogos da busca do site. Com o Supabase configurado, vêm do banco pela
@@ -95,10 +96,17 @@ export const useJogosRede = create<Estado>()((set, get) => ({
 /** Os jogos abertos (busca e início). Carrega ao montar. */
 export function useJogosDaRede(): { jogos: JogoAberto[]; carregando: boolean } {
   const { jogos, situacao, carregar } = useJogosRede();
+  const posicao = usePerto((s) => s.posicao);
   useEffect(() => {
     void carregar();
+    void atualizarSeJaPermitiu();
   }, [carregar]);
-  return { jogos, carregando: situacao === 'carregando' };
+  // Distância de quem abre o site, pelo GPS (perto.ts); os exemplos já trazem a deles
+  const comKm = useMemo(
+    () => (isCloudAvailable && posicao ? jogos.map((j) => comDistancia(j, posicao)) : jogos),
+    [jogos, posicao],
+  );
+  return { jogos: comKm, carregando: situacao === 'carregando' };
 }
 
 /**

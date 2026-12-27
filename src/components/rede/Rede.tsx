@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { EtiquetaDeArea } from '@/components/ui/EtiquetaDeArea';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarCheck, Clock, Lock, MapPin, RotateCcw, Search, Star, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, Clock, Lock, MapPin, RotateCcw, Search, Sparkles, Star, UserRound, Users } from 'lucide-react';
 import { LogoIcon } from '@/components/ui/Logo';
 import { cn, initials } from '@/lib/utils';
 import { nomeDoNivel } from '@/lib/nivel';
@@ -246,19 +246,49 @@ export function NotaDoGrupo({ jogo }: { jogo: JogoAberto }) {
   );
 }
 
+/**
+ * Jogo em destaque na busca: jogo de grupo com plano (Amador). Guilherme,
+ * 27/12/2026: "destaque de jogo de grupos". O jogo do Grátis (soContato,
+ * agenda do site ou grupo sem plano) fica sem o selo e depois dos destacados.
+ */
+export const emDestaque = (j: JogoAberto) => !j.soContato;
+
+/** Ordena pondo os jogos em destaque antes, sem mudar a ordem dentro de cada parte */
+export const destaquesPrimeiro = (lista: JogoAberto[]) => [
+  ...lista.filter(emDestaque),
+  ...lista.filter((j) => !emDestaque(j)),
+];
+
+export function SeloDeDestaque({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-md bg-brand-500 px-2 py-0.5 text-[11px] font-bold text-ink-950',
+        className,
+      )}
+    >
+      <Sparkles size={11} aria-hidden />
+      Destaque
+    </span>
+  );
+}
+
 /** Cartão do jogo na busca */
 export function CartaoJogoAberto({ jogo }: { jogo: JogoAberto }) {
   const pedido = useRede((s) => s.pedidos[jogo.id]);
   const lotado = livres(jogo, pedido) === 0;
   const s = situacaoAtual(pedido);
+  const destaque = emDestaque(jogo);
   return (
     <Link
       to={`/j/${jogo.id}`}
       className={cn(
-        'block rounded-2xl border border-ink-800 bg-ink-900 p-4 transition-transform active:scale-[0.99]',
+        'block rounded-2xl border bg-ink-900 p-4 transition-transform active:scale-[0.99]',
+        destaque ? 'border-brand-500/60' : 'border-ink-800',
         lotado && !s && 'opacity-60',
       )}
     >
+      {destaque && <SeloDeDestaque className="mb-2" />}
       <span className="flex items-start justify-between gap-2">
         <span className="min-w-0">
           <span className="block text-[13px] font-semibold text-brand-300">{quandoCurto(jogo.quando)}</span>
