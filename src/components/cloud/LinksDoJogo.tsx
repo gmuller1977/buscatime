@@ -16,8 +16,7 @@ import { useJogoStore } from '@/store/useJogoStore';
 import { useAppStore } from '@/store/useAppStore';
 import { vagasDoJogo } from '@/lib/vagas';
 import { haQuantoChamado } from '@/lib/jogo';
-import type { DadosDaLista } from '@/lib/listaDoJogo';
-import { compartilharImagemDaLista, prepararImagemDaLista } from '@/lib/imagemDaLista';
+import { textoDaLista, type DadosDaLista } from '@/lib/listaDoJogo';
 import { nomeDeExibicao } from '@/lib/nome';
 import {
   createGroup,
@@ -33,7 +32,6 @@ import {
   sincronizarJogos,
   syncAmador,
   type CloudGroup,
-  logoDoGrupo,
 } from '@/lib/cloud';
 import { explain } from '@/components/cloud/partes';
 import { NOME_DA_COMPETICAO, type Jogo, type Player } from '@/types';
@@ -184,60 +182,25 @@ function dadosDaLista(jogo: Jogo, players: Player[], group: CloudGroup, pro = fa
  * "Compartilhar a lista" manda uma IMAGEM, não texto (pedido do Guilherme,
  * 22/12/2026: ninguém edita a lista e manda de volta). O link vai na legenda.
  */
-function BotaoDaListaEmImagem({
+function BotaoDaLista({
   dados,
-  grupoId,
   rotulo = 'Compartilhar a lista',
   variant,
   className,
 }: {
   dados: () => DadosDaLista;
-  /** Id do grupo na nuvem: a logo dele entra no lugar das iniciais (083) */
-  grupoId: string;
+  grupoId?: string;
   rotulo?: string;
   variant?: 'primary' | 'secondary';
   className?: string;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [logo, setLogo] = useState<string | null>(null);
-  useEffect(() => {
-    prepararImagemDaLista();
-    let vivo = true;
-    // A logo é buscada e carregada antes do toque: o compartilhar precisa
-    // abrir dentro do gesto, sem esperar a rede
-    void logoDoGrupo(grupoId).then((l) => {
-      if (!vivo) return;
-      setLogo(l);
-      prepararImagemDaLista(l);
-    });
-    return () => {
-      vivo = false;
-    };
-  }, [grupoId]);
+  // A lista voltou a ser texto (Guilherme, 27/12/2026: "senão vamos poluir o
+  // whats da galera com imagem"). O WhatsApp abre no toque, sem await
   return (
-    <>
-      <Button
-        variant={variant}
-        className={className}
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setAviso(null);
-          try {
-            const r = await compartilharImagemDaLista({ ...dados(), logo });
-            if (r === 'baixou') setAviso('A imagem da lista foi baixada. Anexe no WhatsApp ou nas redes.');
-          } catch (e) {
-            setAviso((e as Error).message || 'Não deu para gerar a imagem.');
-          }
-          setBusy(false);
-        }}
-      >
-        <ImageIcon size={17} />
-        {busy ? 'Gerando a imagem…' : rotulo}
-      </Button>
-      {aviso && <p className="mt-2 text-xs text-ink-300">{aviso}</p>}
-    </>
+    <Button variant={variant} className={className} onClick={() => shareOnWhatsApp(textoDaLista(dados()))}>
+      <MessageCircle size={17} />
+      {rotulo}
+    </Button>
   );
 }
 
@@ -573,7 +536,7 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                 legenda={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
                 onEnviado={() => group && sincronizar(group).catch((e) => setError(explain(e)))}
               />
-              <BotaoDaListaEmImagem
+              <BotaoDaLista
                 grupoId={group.id}
                 variant="secondary"
                 className="mt-2 w-full"
@@ -601,7 +564,7 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
               {/* Convocação (11/12/2026, pedido do Guilherme): o técnico já escolheu quem
                   vai, então não há lista aberta para mandar no grupo. No convite, sim */}
               {!convocacao && (
-              <BotaoDaListaEmImagem
+              <BotaoDaLista
                 grupoId={group.id}
                 variant="secondary"
                 className="mt-2 w-full"
@@ -845,7 +808,7 @@ export function CompartilharALista({ jogo }: { jogo: Jogo }) {
   const alguemNaLista = jogo.confirmations.some((c) => c.status === 'confirmado' || c.status === 'espera' || c.status === 'chamado');
   if (!group || !alguemNaLista) return null;
   return (
-    <BotaoDaListaEmImagem
+    <BotaoDaLista
       grupoId={group.id}
       className="mt-3 w-full"
       dados={() => ({ ...dadosDaLista(jogo, players, group), ...(linkDoSite ? { link: linkDoSite } : {}) })}

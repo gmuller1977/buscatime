@@ -29,9 +29,8 @@ import {
 } from '@/lib/cloud';
 import { distribuirVagas, type Situacao } from '@/lib/vagas';
 import { nomesParecidos, normalizar } from '@/lib/juntar';
-import { iconeDoTipo, type DadosDaLista } from '@/lib/listaDoJogo';
+import { iconeDoTipo, textoDaLista, type DadosDaLista } from '@/lib/listaDoJogo';
 import { dadosDaListaDoLink } from '@/lib/listaDoLink';
-import { compartilharImagemDaLista, prepararImagemDaLista } from '@/lib/imagemDaLista';
 import { diaDaPromocao, faseDoJogo } from '@/lib/promocao';
 import { mensagemDaMensalidade, mensagemDoDia, pixCopiaECola } from '@/lib/financeiro';
 import { formatBRL } from '@/lib/utils';
@@ -2042,33 +2041,16 @@ export function Frame({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * A lista atualizada vai como IMAGEM (pedido do Guilherme, 22/12/2026): no
- * grupo ninguém edita a lista e manda de volta. O link vai na legenda.
+ * A lista atualizada vai em TEXTO (Guilherme, 27/12/2026: "senão vamos poluir o
+ * whats da galera com imagem"; de 22/12 até aqui era imagem). Abre no toque.
  */
 function ListaEmImagem({ dados }: { dados: DadosDaLista }) {
-  const [busy, setBusy] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
-  useEffect(() => prepararImagemDaLista(dados.logo), [dados.logo]);
   return (
-    <>
-      <button
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setAviso(null);
-          try {
-            const r = await compartilharImagemDaLista(dados);
-            if (r === 'baixou') setAviso('A imagem da lista foi baixada. Anexe no grupo do WhatsApp.');
-          } catch (e) {
-            setAviso((e as Error).message || 'Não deu para gerar a imagem.');
-          }
-          setBusy(false);
-        }}
-        className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 text-sm font-semibold text-ink-950 active:scale-[0.99] disabled:opacity-60"
-      >
-        {busy ? 'Gerando a imagem…' : 'Mandar a lista atualizada no grupo'}
-      </button>
-      {aviso && <p className="mt-2 text-xs text-brand-100/80">{aviso}</p>}
-    </>
+    <button
+      onClick={() => abrirWhatsappComTexto(textoDaLista(dados))}
+      className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 text-sm font-semibold text-ink-950 active:scale-[0.99]"
+    >
+      Mandar a lista atualizada no grupo
+    </button>
   );
 }

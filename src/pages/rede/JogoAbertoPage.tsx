@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { compartilharImagemDoJogo, prepararImagemDoJogo } from '@/lib/rede/imagemDoJogo';
-import { compartilharImagemDaLista, prepararImagemDaLista } from '@/lib/imagemDaLista';
 import { dadosDaListaDoLink } from '@/lib/listaDoLink';
-import type { DadosDaLista } from '@/lib/listaDoJogo';
+import { textoDaLista, type DadosDaLista } from '@/lib/listaDoJogo';
 import { hasSavedSession, isCloudAvailable } from '@/lib/sessao';
 import { lerResumoDaConta, ouvirResumoDaConta } from '@/lib/rede/resumoDaConta';
 import { abrirWhatsappComTexto } from '@/lib/whatsapp';
@@ -15,7 +14,6 @@ import {
   Clock,
   Gauge,
   Heart,
-  Image as ImageIcon,
   MapPin,
   MessageCircle,
   Share2,
@@ -698,17 +696,13 @@ function NivelExplicado({ nivel }: { nivel: JogoAberto['nivel'] }) {
  */
 function CompartilharAListaDoSite({ jogoId }: { jogoId: string }) {
   const [dados, setDados] = useState<DadosDaLista | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
   useEffect(() => {
-    prepararImagemDaLista();
     let vivo = true;
     import('@/lib/rede/pedidosNuvem')
       .then((m) => m.listaDoJogoNoSite(jogoId))
       .then((g) => {
         if (!vivo || !g) return;
         const d = dadosDaListaDoLink(g, `${location.origin}${location.pathname}#/j/${jogoId}`);
-        prepararImagemDaLista(d?.logo);
         setDados(d);
       })
       .catch(() => {});
@@ -719,27 +713,13 @@ function CompartilharAListaDoSite({ jogoId }: { jogoId: string }) {
   if (!dados) return null;
   return (
     <div className="mt-3 border-t border-ink-800 pt-3">
-      <Button
-        variant="secondary"
-        className="w-full"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setAviso(null);
-          try {
-            const r = await compartilharImagemDaLista(dados);
-            if (r === 'baixou') setAviso('A imagem da lista foi baixada. Anexe no WhatsApp ou nas redes.');
-          } catch (e) {
-            setAviso((e as Error).message || 'Não deu para gerar a imagem.');
-          }
-          setBusy(false);
-        }}
-      >
-        <ImageIcon size={17} />
-        {busy ? 'Gerando a imagem…' : 'Compartilhar a lista'}
+      {/* Texto, não imagem (Guilherme, 27/12/2026: "senão vamos poluir o whats da galera") */}
+      <Button variant="secondary" className="w-full" onClick={() => abrirWhatsappComTexto(textoDaLista(dados))}>
+        <MessageCircle size={17} />
+        Compartilhar a lista
       </Button>
       <p className="mt-1.5 text-[11px] leading-relaxed text-ink-500">
-        {aviso ?? 'Imagem com os nomes de quem vai, para mandar no grupo. Só quem está na lista vê este botão.'}
+        Os nomes de quem vai, para mandar no grupo. Só quem está na lista vê este botão.
       </p>
     </div>
   );

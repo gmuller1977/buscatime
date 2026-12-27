@@ -63,7 +63,8 @@ export interface DadosDaLista {
 export function textoDaLista(p: DadosDaLista): string {
   const numerada = (nomes: string[]) => nomes.map((n, i) => `${i + 1}. ${n}`).join('\n');
   const partes = [
-    `⚡ ${p.grupo} · ${quandoDoJogo(p.inicio)}${nomeDoLocal(p.local) ? ` · ${nomeDoLocal(p.local)}` : ''}`,
+    `⚡ ${p.grupo} · ${quandoDoJogo(p.inicio)}${nomeDoLocal(p.local) ? ` · ${nomeDoLocal(p.local)}` : ''}` +
+      (p.detalhes?.length ? `\n${p.detalhes.join('\n')}` : ''),
     `*Confirmados (${p.confirmados.length}${p.vagas != null ? ` de ${p.vagas}` : ''})*\n` +
       (p.confirmados.length
         ? numerada(p.confirmados.map(linhaDe))
