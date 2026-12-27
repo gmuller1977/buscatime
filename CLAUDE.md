@@ -1729,7 +1729,7 @@ resultados (`/jogos`) e planos crescem até `max-w-6xl`; a página do jogo e a
 do plano têm coluna fixa com o botão no `lg` (`Pagina rodapeSoNoCelular`).
 Regra do Guilherme: não mexer no histórico do profissional.
 **O site abre na página da rede mesmo com conta** (pedido do Guilherme,
-22/12/2026): `main.tsx` manda o endereço sem `#/…` para `#/buscar`, menos no
+22/12/2026): o endereço sem `#/…` mostra a página inicial ali mesmo (desde 27/12/2026 sem ir para `#/buscar`, que segue abrindo; marca `inicioNoSite` em `lib/abertura.ts`, rota `/` = `Raiz` em `App.tsx`), menos no
 app instalado (`display-mode: standalone`), que segue abrindo nos grupos; com
 sessão salva o topo mostra "Meus grupos" (`/modo`).
 **Login do atleta de verdade** (22/12/2026, migração 065, tabela `atletas`):
