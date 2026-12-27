@@ -2,7 +2,7 @@ import { useJogosDaRede } from '@/lib/rede/jogos';
 import { isCloudAvailable } from '@/lib/sessao';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Gauge, LocateFixed, MapPin, Search } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Gauge, LocateFixed, MapPin, Search, Volleyball, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NIVEIS } from '@/lib/nivel';
 import { ESPORTES_DA_BUSCA, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
@@ -23,9 +23,9 @@ import { Pagina, TopoDaRede } from '@/components/rede/Rede';
 /**
  * Página inicial do site, enxuta no estilo do Buscapé (Guilherme, 27/12/2026:
  * "achei ele longo, como mudamos o nome, ele já diz muito"): a busca em
- * primeiro lugar, os esportes como atalhos, os jogos com vaga e uma linha
- * para quem organiza. Saíram o texto de apresentação, os números, o "como
- * funciona", os perfis, os níveis, os motivos e as perguntas.
+ * primeiro lugar, os esportes como atalhos, os jogos com vaga, o passo a
+ * passo curto e uma linha para quem organiza. A headline "Quer jogar?" ficou
+ * ("a headline ficou legal, só a explicação ficou longa"). Saíram o texto de apresentação, os números, os perfis, os níveis, os motivos e as perguntas.
  */
 
 const CIDADE = 'Curitiba';
@@ -56,8 +56,10 @@ export function InicioRedePage() {
       {/* Busca */}
       <section className="bg-gradient-to-b from-[#0b2a6b] to-ink-950">
         <div className="mx-auto w-full max-w-lg px-5 pt-6 pb-6 md:max-w-3xl md:px-6 md:pt-10 lg:max-w-4xl">
-          <h1 className="text-[26px] leading-tight font-extrabold tracking-tight text-white md:text-4xl">
-            Ache seu jogo<span className="text-brand-300">.</span>
+          <h1 className="text-[30px] leading-[1.1] font-extrabold tracking-tight text-white md:text-[42px]">
+            Quer jogar?
+            <br />
+            <span className="text-brand-300">Ache um jogo com vaga</span> perto de você.
           </h1>
           <form
             className="mt-4 flex h-14 items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 shadow-xl shadow-black/30"
@@ -126,6 +128,17 @@ export function InicioRedePage() {
               Nenhum jogo com vaga agora. Volte mais tarde ou publique o seu.
             </p>
           )}
+        </section>
+
+        {/* Como funciona, curto (Guilherme, 27/12/2026: "o passo a passo tb poderia ficar") */}
+        <section className="mt-8">
+          <h2 className="mb-3 text-lg font-extrabold text-ink-50">Como funciona</h2>
+          <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <Passo n={1} icone={<Search size={18} />} titulo="Busque" texto="Esporte, dia e nível" />
+            <Passo n={2} icone={<CalendarCheck size={18} />} titulo="Peça a vaga" texto="Com seu perfil de atleta" />
+            <Passo n={3} icone={<Wallet size={18} />} titulo="Pague no Pix" texto="Direto para quem organiza" />
+            <Passo n={4} icone={<Volleyball size={18} />} titulo="Jogue" texto="E avalie o jogo depois" />
+          </ol>
         </section>
 
         {/* Para quem organiza */}
@@ -198,5 +211,21 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
         </span>
       </span>
     </Link>
+  );
+}
+
+function Passo({ n, icone, titulo, texto }: { n: number; icone: React.ReactNode; titulo: string; texto: string }) {
+  return (
+    <li className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 p-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-ink-950" aria-hidden>
+        {icone}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm leading-tight font-bold text-ink-50">
+          {n}. {titulo}
+        </span>
+        <span className="block text-xs leading-snug text-ink-400">{texto}</span>
+      </span>
+    </li>
   );
 }
