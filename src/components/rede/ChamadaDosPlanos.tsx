@@ -15,11 +15,11 @@ export function ChamadaDosPlanos() {
         para="/planos/amador"
         icone={<Users size={20} />}
         selo="Amador · para quem organiza a turma"
-        pergunta="Cansado de ser o chato do Pix da turma?"
+        pergunta="Organizar o jogo da turma virou um segundo emprego?"
         itens={[
-          'Nunca mais jogue no prejuízo: quem deve não entra na lista',
-          'Quadra cheia toda semana, com quem procura jogo perto',
-          'Ganhe de volta as horas que você gasta com lista e cobrança',
+          'Chega de lista no WhatsApp: cada um confirma sozinho pelo link',
+          'Chega de cobrar um por um: o Pix vai pronto e quem deve não entra',
+          'Faltou gente? Quem procura jogo perto pede a vaga e paga antes',
         ]}
         chamada="Ver como funciona"
       />
