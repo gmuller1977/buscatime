@@ -1245,8 +1245,12 @@ function Confirmados({
   // Marcados = disseram que vão, com vaga ou na fila
   const confirmados = players.filter((p) => ['confirmado', 'vaga', 'fila'].includes(sit(p)?.tipo ?? '')).length;
 
+  // A busca guardada só vale onde a caixa de busca aparece. Na página
+  // Confirmação (lista) e no resumo não há caixa, e um "Gu" digitado antes em
+  // "Adicionar atleta" escondia metade dos confirmados (Guilherme, 27/12/2026)
+  const comBusca = !resumo && secao !== 'lista' && players.length > 6;
   const grupos = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = comBusca ? query.trim().toLowerCase() : '';
     const list = (
       q ? players.filter((p) => p.name.toLowerCase().includes(q) || p.nickname?.toLowerCase().includes(q)) : players
     );
@@ -1272,7 +1276,7 @@ function Confirmados({
         (p) => !['confirmado', 'vaga', 'fila', 'chamado', 'espera'].includes(tipo(p) ?? ''),
       ),
     };
-  }, [players, query, dist, jogo.confirmations]);
+  }, [players, query, comBusca, dist, jogo.confirmations]);
 
   const ausentesConvidados = grupos.ausentes.filter((p) => p.kind === 'convidado');
   const ausentesMensalistas = grupos.ausentes.filter((p) => p.kind !== 'convidado');
@@ -1472,7 +1476,7 @@ function Confirmados({
             Confirma o atleta pelo link ou o administrador, um a um */}
       </div>
 
-      {!resumo && secao !== 'lista' && players.length > 6 && (
+      {comBusca && (
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-ink-800 bg-ink-900 px-3 py-2">
           <Search size={15} className="text-ink-500" />
           <input
