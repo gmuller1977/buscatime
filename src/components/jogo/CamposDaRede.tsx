@@ -25,6 +25,7 @@ export function CamposDaRede({
   semCidade = false,
   gratis: gratisNoJogo,
   doSite = false,
+  semOnde = false,
 }: {
   valor: DadosDaRede;
   muda: (p: Partial<DadosDaRede>) => void;
@@ -45,6 +46,8 @@ export function CamposDaRede({
   gratis?: boolean;
   /** Publicado pela agenda do site (091): sem as notas que falam do app */
   doSite?: boolean;
+  /** Quadra/Areia já escolhido no próprio formulário do jogo (102) */
+  semOnde?: boolean;
 }) {
   const n = l.vagas ?? 4;
   const raquete = soBusca(esporte);
@@ -102,7 +105,7 @@ export function CamposDaRede({
       </div>
 
       {/* Raquete: a quadra é do esporte (beach tennis na areia), não se escolhe */}
-      {!raquete && (
+      {!raquete && !semOnde && (
       <Grupo titulo="Onde">
         <Pilula ativo={l.piso === 'quadra'} onClick={() => muda({ piso: 'quadra' })}>
           Quadra

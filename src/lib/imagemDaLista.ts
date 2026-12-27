@@ -108,7 +108,8 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
   if (d.fila.length) secoes.push({ titulo: `Na fila · ${d.fila.length}`, linhas: d.fila });
   if (d.espera.length) secoes.push({ titulo: `Lista de espera · ${d.espera.length}`, linhas: d.espera });
 
-  const alturaTopo = 64 + 150 + 120 + 64 + (local ? 52 : 0) + 40 + 170 + 32;
+  const detalhes = (d.detalhes ?? []).filter(Boolean);
+  const alturaTopo = 64 + 150 + 120 + 64 + (local ? 52 : 0) + detalhes.length * 48 + 40 + 170 + 32;
   const alturaListas = secoes.reduce((t, s) => t + alturaDaSecao(s.linhas.length) + 28, 0);
   const H = alturaTopo + alturaListas + 190;
 
@@ -188,6 +189,13 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
     ctx.font = fonte(500, 34);
     ctx.fillText(caber(ctx, local, W - PAD * 2), PAD, y);
     y += 52;
+  }
+  // Quadra/areia, tipo e valor (quem paga)
+  for (const linha of detalhes) {
+    ctx.fillStyle = COR.texto;
+    ctx.font = fonte(600, 32);
+    ctx.fillText(caber(ctx, linha, W - PAD * 2), PAD, y);
+    y += 48;
   }
   y += 40;
 
@@ -316,11 +324,13 @@ export async function compartilharImagemDaLista(d: DadosDaLista, op: Opcoes = {}
     .replace(/[^\w]+/g, '-')
     .toLowerCase()}-${p2(i.getDate())}-${p2(i.getMonth() + 1)}.png`;
   const arquivo = new File([blob], nome, { type: 'image/png' });
-  const legenda = d.link
+  const chamada = d.link
     ? d.fechada || d.livres === 0
       ? `Lista de espera: ${d.link}`
       : `Confirme sua presença: ${d.link}`
-    : undefined;
+    : null;
+  const linhas = [...(d.detalhes ?? []).filter(Boolean), ...(chamada ? [chamada] : [])];
+  const legenda = linhas.length ? linhas.join('\n') : undefined;
   if (navigator.canShare?.({ files: [arquivo] })) {
     try {
       await navigator.share({ files: [arquivo], ...(legenda ? { text: legenda } : {}) });

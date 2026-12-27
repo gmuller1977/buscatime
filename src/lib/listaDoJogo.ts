@@ -54,6 +54,8 @@ export interface DadosDaLista {
   /** Lista fechada: só resta a lista de espera */
   fechada: boolean;
   link?: string;
+  /** Quadra/areia, tipo e valor (Guilherme, 27/12/2026), embaixo do local */
+  detalhes?: string[];
   /** Logo do grupo (migração 083), no lugar das iniciais na imagem */
   logo?: string | null;
 }

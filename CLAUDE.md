@@ -1046,6 +1046,7 @@ Avulso: cobrado de TODOS os confirmados ao finalizar (`LancarDiarias` e
 `guest_group` ignoram o avulso; a antecipada usa o valor do jogo). Sem a 064,
 tipo e valor ficam só no aparelho.
 O convite do WhatsApp leva "🏐 Jogo semanal/avulso", "💰 valor" e "📋 Lista de espera: convidados entram…/Lista aberta" (`linhasDasOpcoes` em `lib/tipoDoJogo.ts`); o link do atleta mostra tipo e valor abaixo da descrição (`guest_group` da 064 devolve `avulso`, `cobraDiaria`, `valorCents`), e a lista já aparece nos cartões de fase.
+**Quadra ou areia e quem paga** (Guilherme, 27/12/2026: "precisa dizer que tipo de jogo é Quadra ou Areia e o valor se será para todos ou somente convidados"; migração 102): o Novo jogo/Editar do amador tem "Onde é o jogo" Quadra/Areia (`Jogo.piso`, `events.piso`; jogo novo repete o último; jogo antigo publicado no site pega o "Onde" de lá, que no formulário some e segue esta escolha). O convite diz "🏐 Jogo semanal · Areia" e "💰 R$ 25,00 só para convidados" / "para todos (mensalistas e convidados)" (`pisoDoJogo`, `valorDoJogo` em `lib/tipoDoJogo.ts`); a imagem da lista e a legenda dela levam as mesmas linhas (`DadosDaLista.detalhes`, `detalhesParaALista`). No Convite do amador, "Convidar para o jogo" e "Compartilhar a lista" são dois botões, sempre visíveis (Guilherme, 27/12/2026). Sem a 102, o piso fica só no aparelho.
 **Aumentar vagas na hora** (pedido do Guilherme, 15/12/2026: "não precisa
 voltar e editar a agenda"): no Convite e na Confirmação, com convidados na
 fila ou na espera por falta de vaga, o cartão âmbar `AumentarVagas` diz

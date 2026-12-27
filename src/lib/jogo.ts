@@ -26,6 +26,7 @@ export function novoJogo(input: {
   descricao?: string | null;
   avulso?: boolean;
   valorCents?: number | null;
+  piso?: Jogo['piso'];
   promoverEm?: string | null;
   preferenciaPermanente?: boolean;
   redePendente?: Jogo['redePendente'];

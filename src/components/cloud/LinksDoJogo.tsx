@@ -40,7 +40,7 @@ import { NOME_DA_COMPETICAO, type Jogo, type Player } from '@/types';
 import { linhasDoLocal, nomeDoLocal } from '@/lib/mapa';
 import { cidadeDoLocal } from '@/lib/redeDoJogo';
 import { compartilharImagemDoJogo, prepararImagemDoJogo } from '@/lib/rede/imagemDoJogo';
-import { linhasDasOpcoes } from '@/lib/tipoDoJogo';
+import { detalhesParaALista, linhasDasOpcoes } from '@/lib/tipoDoJogo';
 import { formatPhone, isValidPhone, maskPhoneInput, onlyDigits } from '@/lib/phone';
 
 const fmtData = (jogo: Jogo) =>
@@ -175,6 +175,8 @@ function dadosDaLista(jogo: Jogo, players: Player[], group: CloudGroup, pro = fa
     livres: faseMensalistas && jogo.vagas != null ? Math.max(0, jogo.vagas - confirmados) : dist.livres,
     fechada: Boolean(jogo.listaFechada),
     link: linkDoJogo(jogo, group, pro),
+    // Quadra/areia, tipo e quem paga (Guilherme, 27/12/2026)
+    ...(!pro ? { detalhes: detalhesParaALista(jogo) } : {}),
   };
 }
 
@@ -309,6 +311,7 @@ function BotaoDeDivulgacao({
                 convidadosEntramEm: promover ? jogo.promoverEm : null,
                 vagas: jogo.vagas,
                 esporte: jogo.sport,
+                ...(jogo.piso ? { piso: jogo.piso === 'areia' ? ('praia' as const) : ('quadra' as const) } : {}),
               },
               livres,
               '',

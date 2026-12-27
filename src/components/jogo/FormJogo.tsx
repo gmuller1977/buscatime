@@ -98,6 +98,7 @@ export function FormJogo({
         if (r && r !== 'sem') {
           setRede(r);
           setNaRede(r.aberto);
+          if (r.aberto) setPisoEscolhido((p) => p ?? (r.piso === 'praia' ? 'areia' : 'quadra'));
         }
       })
       .catch(() => vivo && setRedeNaNuvem(null));
@@ -123,7 +124,9 @@ export function FormJogo({
     // Cidade escrita à mão vale para as próximas vezes deste local
     if (onde === 'manual' || onde === 'nao') guardarOnde(place, { cidade: conf.dados.cidade, bairro: conf.dados.bairro });
     // Lista aberta não tem vagas, nem para quem vem pelo site (081)
-    return { ok: true, campos: { redePendente: { ...conf.dados, aberto: true, vagas: semVagas ? null : (conf.dados.vagas ?? 4) } } };
+    // O "Onde" do site sai do Quadra/Areia do formulário (102)
+    const pisoDoSite = !pro && piso && !soBusca(sport) ? { piso: piso === 'areia' ? ('praia' as const) : ('quadra' as const) } : {};
+    return { ok: true, campos: { redePendente: { ...conf.dados, ...pisoDoSite, aberto: true, vagas: semVagas ? null : (conf.dados.vagas ?? 4) } } };
   }
   const vagasPadrao = (sp: SportId) => String(SPORTS[sp].defaultTeamSize * settings.numberOfTeams);
   const [sport, setSport] = useState<SportId>(jogo?.sport ?? (pro ? 'volei' : sportDoApp));
@@ -139,6 +142,16 @@ export function FormJogo({
     if (jogo) return null;
     const meus = useJogoStore.getState().jogos.filter((j) => j.status !== 'cancelado');
     return [...meus].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))[0] ?? null;
+  });
+  /*
+   * Quadra ou areia (102, Guilherme 27/12/2026: o convite e a lista dizem onde
+   * é o jogo). Jogo novo repete o último; jogo antigo sem a marca usa o "Onde"
+   * do site, quando foi publicado lá. Na raquete não se escolhe.
+   */
+  const [piso, setPisoEscolhido] = useState<'quadra' | 'areia' | null>(() => {
+    if (jogo?.piso) return jogo.piso;
+    if (jogo?.redePendente) return jogo.redePendente.piso === 'praia' ? 'areia' : 'quadra';
+    return jogo ? null : (ultimo?.piso ?? null);
   });
   const [date, setDate] = useState(() => {
     if (jogo) return jogo.date;
@@ -327,6 +340,15 @@ export function FormJogo({
   const travado = Boolean(jogo?.sorteio);
 
   // Num jogo novo, trocar o esporte refaz as vagas — se ninguém mexeu nelas
+  function setPiso(p: 'quadra' | 'areia') {
+    setPisoEscolhido(p);
+    setRede((x) => ({ ...x, piso: p === 'areia' ? 'praia' : 'quadra' }));
+  }
+  function pisoDoForm() {
+    if (pro || soBusca(sport)) return {};
+    return { piso };
+  }
+
   function escolher(sp: SportId) {
     if (!jogo && (vagas === vagasPadrao(sport) || vagas === String(settings.teamSize * settings.numberOfTeams))) {
       setVagas(vagasPadrao(sp));
@@ -385,6 +407,7 @@ export function FormJogo({
         ...(pro ? { competicao, convocados: convocadosDoForm(), ...dadosDoConfronto() } : {}),
         ...descricaoDoForm(),
         ...promocaoDoForm(),
+        ...pisoDoForm(),
         ...naRedeDoForm.campos,
       };
       editarJogo(jogo.id, patch);
@@ -402,6 +425,7 @@ export function FormJogo({
           ...(pro ? { competicao, convocados: convocadosDoForm(), ...dadosDoConfronto() } : {}),
           ...descricaoDoForm(),
           ...promocaoDoForm(),
+          ...pisoDoForm(),
           ...naRedeDoForm.campos,
         }),
       );
@@ -572,6 +596,18 @@ export function FormJogo({
       </label>
       {!pro && (
         <>
+          {!soBusca(sport) && (
+            <div>
+              <span className="text-sm font-medium text-ink-200">Onde é o jogo</span>
+              <Escolha
+                rotulo="Onde é o jogo"
+                opcoes={[
+                  ['Quadra', piso === 'quadra', () => setPiso('quadra')],
+                  ['Areia', piso === 'areia', () => setPiso('areia')],
+                ]}
+              />
+            </div>
+          )}
           {!gratis && (
             <div>
               <span className="text-sm font-medium text-ink-200">Tipo do jogo</span>
@@ -700,6 +736,7 @@ export function FormJogo({
                 onde={onde}
                 corrigir={() => setOnde('manual')}
                 gratis={gratis}
+                semOnde={!pro}
               />
             </div>
           )}

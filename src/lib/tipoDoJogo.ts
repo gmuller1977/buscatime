@@ -17,6 +17,8 @@ export interface OpcoesDoJogo {
   promoverEm?: string | null;
   /** Raquete (25/12/2026): a linha do tipo leva o esporte ("🎾 Tênis · Jogo semanal") */
   sport?: SportId;
+  /** Quadra ou areia (102); ausente = não informado */
+  piso?: 'quadra' | 'areia' | null;
 }
 
 /** O começo da linha do tipo: 🏐 no vôlei (como sempre), o esporte na raquete */
@@ -28,13 +30,30 @@ export function tipoDoJogo(o: OpcoesDoJogo): string {
   return o.avulso ? 'Jogo avulso' : 'Jogo semanal';
 }
 
-/** "Convidados: R$ 25,00" / "Valor avulso: R$ 30,00 (todos os confirmados)" / "Sem cobrança" */
+/** "Quadra" / "Areia" (102); null sem a marca ou na raquete */
+export function pisoDoJogo(o: OpcoesDoJogo): string | null {
+  if (o.sport && soBusca(o.sport)) return null;
+  return o.piso === 'areia' ? 'Areia' : o.piso === 'quadra' ? 'Quadra' : null;
+}
+
+/**
+ * Quem paga, sem dúvida (Guilherme, 27/12/2026: "o valor se será para todos
+ * ou somente convidados"): "R$ 25,00 só para convidados" /
+ * "R$ 30,00 para todos (mensalistas e convidados)" / "Sem cobrança"
+ */
 export function valorDoJogo(o: OpcoesDoJogo): string | null {
   if (o.cobraDiaria === false) return 'Sem cobrança';
   if (!o.valorCents) return null;
   return o.avulso
-    ? `Valor avulso: ${formatBRL(o.valorCents)} (todos os confirmados)`
-    : `Convidados: ${formatBRL(o.valorCents)}`;
+    ? `${formatBRL(o.valorCents)} para todos (mensalistas e convidados)`
+    : `${formatBRL(o.valorCents)} só para convidados`;
+}
+
+/** As linhas curtas da imagem da lista (sem emoji: o canvas nem sempre os tem) */
+export function detalhesParaALista(o: OpcoesDoJogo): string[] {
+  const piso = pisoDoJogo(o);
+  const valor = valorDoJogo(o);
+  return [[piso, tipoDoJogo(o)].filter(Boolean).join(' · '), ...(valor ? [`Valor: ${valor}`] : [])];
 }
 
 /** "Lista de espera: convidados entram domingo (27/12) às 18h" ou "Lista aberta" */
@@ -48,5 +67,10 @@ export function listaDoJogoEmPalavras(o: OpcoesDoJogo, agora = Date.now()): stri
 /** As linhas do convite do WhatsApp */
 export function linhasDasOpcoes(o: OpcoesDoJogo): string[] {
   const valor = valorDoJogo(o);
-  return [`${marcaDoEsporte(o.sport)} ${tipoDoJogo(o)}`, ...(valor ? [`💰 ${valor}`] : []), `📋 ${listaDoJogoEmPalavras(o)}`];
+  const piso = pisoDoJogo(o);
+  return [
+    `${marcaDoEsporte(o.sport)} ${tipoDoJogo(o)}${piso ? ` · ${piso}` : ''}`,
+    ...(valor ? [`💰 ${valor}`] : []),
+    `📋 ${listaDoJogoEmPalavras(o)}`,
+  ];
 }

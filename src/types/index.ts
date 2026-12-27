@@ -205,6 +205,11 @@ export interface Jogo {
    */
   valorCents?: number | null;
   /**
+   * Quadra ou areia (migração 102, Guilherme 27/12/2026: o convite e a lista
+   * dizem onde é o jogo). Nulo/ausente = não informado
+   */
+  piso?: 'quadra' | 'areia' | null;
+  /**
    * "Abrir vagas na rede" pedido no Novo jogo (migração 066), guardado até o
    * jogo subir: a sincronização grava em `jogos_na_rede` e limpa. Só no aparelho
    */

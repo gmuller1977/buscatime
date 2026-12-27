@@ -1539,6 +1539,8 @@ interface LinhaJogo {
   /** Migração 064 */
   avulso?: boolean | null;
   valor_cents?: number | null;
+  /** Migração 102 */
+  piso?: 'quadra' | 'areia' | null;
   updated_at: string;
   synced_at: string;
   created_at: string;
@@ -1558,9 +1560,19 @@ let semColunaPedir = false;
 let semColunaDescricao = false;
 /* avulso e valor_cents nascem na 064 */
 let semColunaAvulso = false;
+/* piso (quadra/areia) nasce na 102 */
+let semColunaPiso = false;
 async function lerEventos<T>(
   consulta: (cols: string) => PromiseLike<{ data: T | null; error: { code?: string } | null }>,
 ): Promise<T | null> {
+  if (!semColunaConvocados && !semColunaCampeonato && !semColunaPedir && !semColunaDescricao && !semColunaAvulso && !semColunaPiso) {
+    const r = await consulta(
+      `${EVENT_SYNC_COLS}, convocados, motivo_cancelamento, convocacao_final, campeonato, adversario, pedir_confirmacao, descricao, avulso, valor_cents, piso`,
+    );
+    if (!r.error) return r.data;
+    if (r.error.code !== '42703') throw r.error;
+    semColunaPiso = true;
+  }
   if (!semColunaConvocados && !semColunaCampeonato && !semColunaPedir && !semColunaDescricao && !semColunaAvulso) {
     const r = await consulta(
       `${EVENT_SYNC_COLS}, convocados, motivo_cancelamento, convocacao_final, campeonato, adversario, pedir_confirmacao, descricao, avulso, valor_cents`,
@@ -1664,6 +1676,7 @@ function doEvento(r: LinhaJogo, jogoId: string) {
     ...(r.pedir_confirmacao !== undefined ? { pedirConfirmacao: r.pedir_confirmacao } : {}),
     ...(r.descricao !== undefined ? { descricao: r.descricao } : {}),
     ...(r.avulso !== undefined ? { avulso: Boolean(r.avulso), valorCents: r.valor_cents ?? null } : {}),
+    ...(r.piso !== undefined ? { piso: r.piso ?? null } : {}),
     promoverEm: r.promover_em,
     promovidoEm: r.promovido_em,
     preferenciaPermanente: Boolean(r.preferencia_permanente),
@@ -1949,6 +1962,7 @@ async function enviarJogos(groupId: string) {
     descricao: j.descricao ?? null,
     avulso: Boolean(j.avulso),
     valor_cents: j.valorCents ?? null,
+    piso: j.piso ?? null,
     promover_em: j.promoverEm ?? null,
     promovido_em: j.promovidoEm ?? null,
     preferencia_permanente: Boolean(j.preferenciaPermanente),
