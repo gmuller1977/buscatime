@@ -1,7 +1,8 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, ChevronRight, ClipboardList, Megaphone, Trophy, Users } from 'lucide-react';
+import { Check, ClipboardList, Megaphone, Trophy, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Pagina, TopoDaRede } from '@/components/rede/Rede';
+import { ChamadaDosPlanos } from '@/components/rede/ChamadaDosPlanos';
 
 /**
  * "Organize seu jogo" (v2, demonstração): a escolha entre Amador e
@@ -10,7 +11,7 @@ import { Pagina, TopoDaRede } from '@/components/rede/Rede';
  */
 
 const AMADOR = {
-  titulo: 'Para quem organiza o jogo da turma',
+  titulo: 'Seu jogo se organiza sozinho',
   sub: 'Lista, convidados, sorteio, placar e Pix, e agora o seu jogo aparece para quem procura jogo perto.',
   preco: 'R$ 19,90',
   precoNota: 'por mês, todos os seus grupos, sem limite de atletas',
@@ -24,7 +25,7 @@ const AMADOR = {
 };
 
 const PROFISSIONAL = {
-  titulo: 'Para técnicos e times',
+  titulo: 'Seu time em números, ponto a ponto',
   sub: 'Elenco, convocação, escalação, scout ao vivo e relatório em PDF, no celular, na beira da quadra.',
   preco: 'R$ 29,90',
   precoNota: 'por mês para 1 time · até 3 times R$ 49,90 · mais de 3 R$ 69,90',
@@ -52,39 +53,12 @@ function Escolha() {
             grátis; a parte paga é "BuscaTime para grupos", com Amador e Profissional */}
         <p className="text-xs font-semibold tracking-wide text-brand-300 uppercase">BuscaTime para grupos</p>
         <h1 className="mt-1 text-[26px] leading-tight font-extrabold text-ink-50 md:text-4xl">Organize seu grupo no BuscaTime</h1>
-        <p className="mt-2 text-sm text-ink-400">30 dias grátis para testar. Depois, um Pix por mês. Quem joga não paga nada ao app.</p>
-        <div className="mt-6 space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
-          <OpcaoDePlano
-            para="/planos/amador"
-            icone={<Users size={22} />}
-            titulo="Amador"
-            texto="Turma, jogo semanal, jogo de fim de semana"
-            preco="R$ 19,90/mês"
-          />
-          <OpcaoDePlano
-            para="/planos/profissional"
-            icone={<Trophy size={22} />}
-            titulo="Profissional"
-            texto="Técnicos, times e escolinhas"
-            preco="a partir de R$ 29,90/mês"
-          />
+        <p className="mt-2 text-sm text-ink-400">30 dias grátis para testar, sem cartão. Quem joga não paga nada ao app.</p>
+        <div className="mt-6">
+          <ChamadaDosPlanos />
         </div>
       </main>
     </Pagina>
-  );
-}
-
-function OpcaoDePlano({ para, icone, titulo, texto, preco }: { para: string; icone: React.ReactNode; titulo: string; texto: string; preco: string }) {
-  return (
-    <Link to={para} className="flex items-center gap-4 rounded-2xl border border-ink-800 bg-ink-900 p-5 transition-colors hover:border-ink-600 active:scale-[0.99]">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-500/15 text-brand-300">{icone}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-lg font-bold text-ink-50">{titulo}</span>
-        <span className="block text-sm text-ink-400">{texto}</span>
-        <span className="mt-1 block text-sm font-semibold text-brand-300">{preco}</span>
-      </span>
-      <ChevronRight className="shrink-0 text-ink-500" />
-    </Link>
   );
 }
 

@@ -22,6 +22,7 @@ import {
 } from "@/components/jogo/CamposDaRede";
 import { Pagina, TopoDaRede } from "@/components/rede/Rede";
 import { ConviteDoAmador } from "@/components/rede/ConviteDoAmador";
+import { ChamadaDosPlanos } from "@/components/rede/ChamadaDosPlanos";
 import { faltamConfirmar, useRede, quandoCurto } from "@/lib/rede/demo";
 import { useTodosOsJogos } from "@/lib/rede/jogos";
 import { SPORTS, esportesParaEscolher } from "@/lib/sports";
@@ -1079,6 +1080,19 @@ export function MeusGruposDoSitePage() {
                 Você ainda não faz parte de nenhum grupo. Quando o organizador
                 de um grupo colocar você no cadastro, ele aparece aqui.
               </p>
+            )}
+            {/* Sem plano: os dois cartões que levam às páginas de cada plano,
+                sem preço (Guilherme, 27/12/2026), um clique a menos que "Ver planos" */}
+            {temPlano === false && (
+              <section className="mt-8">
+                <h2 className="mb-1 text-xs font-bold tracking-wide text-brand-300 uppercase">
+                  BuscaTime para grupos
+                </h2>
+                <p className="mb-3 text-sm text-ink-400">
+                  Organize o seu grupo aqui. 30 dias grátis, sem cartão.
+                </p>
+                <ChamadaDosPlanos />
+              </section>
             )}
           </>
         )}
