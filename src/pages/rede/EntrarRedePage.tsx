@@ -41,17 +41,18 @@ import { Chip, Pagina, TopoDaRede } from "@/components/rede/Rede";
  */
 export function EntrarRedePage() {
   const [params] = useSearchParams();
-  const volta = params.get("volta") || "/meus-jogos";
+  // Sem destino (o "Entrar" do topo), o atleta cai na busca de jogos, já nos
+  // esportes da ficha (Guilherme, 27/12/2026: "quero que caia na página de
+  // busca"; antes ia para a Agenda, /meus-jogos). Quem veio de um jogo, de
+  // uma inscrição ou de outra tela volta para ela pelo ?volta=.
+  const pedido = params.get("volta");
+  const volta = pedido || "/jogos";
   const editar = params.get("editar") === "1";
-  // Ficha nova sem destino (veio pelo "Entrar"): a busca já nos esportes dela
-  // (ou mandada à ficha ao abrir a lista de jogos, que agora exige cadastro)
-  // Sem destino, a tela central da conta, Meus jogos (Guilherme, 25/12/2026);
-  // só quem veio da lista de jogos volta para ela, já nos esportes da ficha
   const semDestino = volta === "/jogos" && !editar;
   return isSupabaseConfigured ? (
-    <EntrarComConta volta={volta} editar={editar} semDestino={semDestino} />
+    <EntrarComConta volta={volta} editar={editar} semDestino={semDestino} titulo={!pedido} />
   ) : (
-    <EntrarDemo volta={volta} editar={editar} semDestino={semDestino} />
+    <EntrarDemo volta={volta} editar={editar} semDestino={semDestino} titulo={!pedido} />
   );
 }
 
@@ -68,7 +69,8 @@ function destinoDaFicha(c: ContaAtleta, volta: string, semDestino: boolean): str
 }
 
 /** O site só mostra os jogos a quem tem cadastro (25/12/2026) */
-function tituloDoLogin(volta: string) {
+function tituloDoLogin(volta: string, semVolta = false) {
+  if (semVolta) return "Entre na sua conta de atleta";
   if (volta.startsWith("/j/")) return "Para ver o jogo e se inscrever, entre na sua conta";
   if (volta.startsWith("/jogos")) return "Para ver os jogos, entre na sua conta";
   return "Entre na sua conta de atleta";
@@ -101,7 +103,7 @@ function menorDeIdade(c: ContaAtleta) {
   return a != null && a < 18;
 }
 
-function EntrarDemo({ volta, editar, semDestino }: { volta: string; editar: boolean; semDestino: boolean }) {
+function EntrarDemo({ volta, editar, semDestino, titulo }: { volta: string; editar: boolean; semDestino: boolean; titulo: boolean }) {
   const navigate = useNavigate();
   const conta = useRede((s) => s.conta);
   const entrar = useRede((s) => s.entrar);
@@ -112,7 +114,7 @@ function EntrarDemo({ volta, editar, semDestino }: { volta: string; editar: bool
     return salvou.current ? null : <Navigate to={volta} replace />;
   // Ficha de antes, sem sexo ou esportes: abre preenchida para completar
   const inicial = conta ? conta : email ? vazia(email) : null;
-  if (!inicial) return <Entrar onEntrou={setEmail} volta={volta} />;
+  if (!inicial) return <Entrar onEntrou={setEmail} volta={volta} semVolta={titulo} />;
   return (
     <Perfil
       inicial={inicial}
@@ -133,7 +135,7 @@ function EntrarDemo({ volta, editar, semDestino }: { volta: string; editar: bool
 // variável VITE_ENTRAR_COM_EMAIL=1 na Vercel
 const ENTRAR_COM_EMAIL = import.meta.env.VITE_ENTRAR_COM_EMAIL === "1";
 
-function EntrarComConta({ volta, editar, semDestino }: { volta: string; editar: boolean; semDestino: boolean }) {
+function EntrarComConta({ volta, editar, semDestino, titulo }: { volta: string; editar: boolean; semDestino: boolean; titulo: boolean }) {
   const navigate = useNavigate();
   const session = useAuth((s) => s.session);
   const ready = useAuth((s) => s.ready);
@@ -186,13 +188,14 @@ function EntrarComConta({ volta, editar, semDestino }: { volta: string; editar: 
     };
   }, [session, email]);
 
-  // Já tem ficha: entra e segue para onde ia
+  // Já tem ficha: entra e segue para onde ia (sem destino, a busca nos
+  // esportes da ficha)
   useEffect(() => {
     if (ficha && fichaCompleta(ficha) && !editar) {
       entrar(ficha);
-      navigate(volta, { replace: true });
+      navigate(destinoDaFicha(ficha, volta, semDestino), { replace: true });
     }
-  }, [ficha, editar, entrar, navigate, volta]);
+  }, [ficha, editar, entrar, navigate, volta, semDestino]);
 
   if (!ready) return <Carregando />;
 
@@ -205,7 +208,7 @@ function EntrarComConta({ volta, editar, semDestino }: { volta: string; editar: 
           <h1 className="text-2xl font-extrabold text-ink-50">
             {pedindoVaga
               ? "Para garantir sua vaga, entre na sua conta"
-              : tituloDoLogin(volta)}
+              : tituloDoLogin(volta, titulo)}
           </h1>
           <p className="mt-2 text-sm text-ink-400">
             É grátis para quem joga. Você paga só o jogo, direto ao organizador.
@@ -418,9 +421,11 @@ function Carregando() {
 function Entrar({
   onEntrou,
   volta,
+  semVolta,
 }: {
   onEntrou: (email: string) => void;
   volta: string;
+  semVolta: boolean;
 }) {
   const [porEmail, setPorEmail] = useState(false);
   const [email, setEmail] = useState("");
@@ -436,7 +441,7 @@ function Entrar({
         <h1 className="text-2xl font-extrabold text-ink-50">
           {pedindoVaga
             ? "Para garantir sua vaga, entre na sua conta"
-            : tituloDoLogin(volta)}
+            : tituloDoLogin(volta, semVolta)}
         </h1>
         <p className="mt-2 text-sm text-ink-400">
           É grátis para quem joga. Você paga só o jogo, direto ao organizador.
