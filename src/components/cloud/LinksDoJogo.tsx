@@ -417,7 +417,6 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
 
   // O WhatsApp abre primeiro — depois de um await o navegador pode barrar a
   // janela — e a sincronização vem em seguida, em segundo plano
-  const alguemNaLista = jogo.confirmations.some((c) => c.status === 'confirmado' || c.status === 'espera' || c.status === 'chamado');
 
   function convidar(text: string) {
     shareOnWhatsApp(text);
@@ -544,17 +543,11 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
               {/* O link só de convidados saiu da tela em 05/10/2026 (pedido do Guilherme):
                   o link do jogo já serve aos dois. Os links antigos continuam abrindo */}
               {/* Tablet e computador: os dois botões lado a lado */}
-              {/* Amador (13/12/2026, pedido do Guilherme): convidar e mandar a lista viraram
-                  um botão só. Lista vazia: "Convidar para o jogo" com o convite; com alguém
-                  confirmado: "Compartilhar a lista", o texto da lista (já traz o link) */}
+              {/* Amador: dois botões separados (pedido do Guilherme, 27/12/2026: "deveria ter
+                  botões diferentes, um de convite e um da lista"). Antes (13/12) era um botão
+                  só, que virava "Compartilhar a lista" quando alguém confirmava */}
               {!pro ? (
-              alguemNaLista ? (
-                <BotaoDaListaEmImagem
-                  grupoId={group.id}
-                  className="mt-2 w-full"
-                  dados={() => ({ ...dadosDaLista(jogo, players, group), ...(linkDoSite ? { link: linkDoSite } : {}) })}
-                />
-              ) : (
+              <div className="md:grid md:grid-cols-2 md:gap-2">
               <BotaoDeDivulgacao
                 jogo={jogo}
                 group={group}
@@ -562,7 +555,13 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                 legenda={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* coloque seu nome na lista de espera.\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
                 onEnviado={() => group && sincronizar(group).catch((e) => setError(explain(e)))}
               />
-              )
+              <BotaoDaListaEmImagem
+                grupoId={group.id}
+                variant="secondary"
+                className="mt-2 w-full"
+                dados={() => ({ ...dadosDaLista(jogo, players, group), ...(linkDoSite ? { link: linkDoSite } : {}) })}
+              />
+              </div>
               ) : (
               <div className="md:grid md:grid-cols-2 md:gap-2">
               <Button
