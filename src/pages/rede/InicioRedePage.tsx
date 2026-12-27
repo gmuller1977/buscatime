@@ -163,7 +163,7 @@ export function InicioRedePage() {
 
         <footer className="mt-10 border-t border-ink-800 pt-5 text-center text-xs text-ink-500">
           <p className="flex justify-center gap-4">
-            <Link to="/planos" className="text-ink-300">Planos para grupos</Link>
+            <Link to="/planos" className="text-ink-300">BuscaTime para grupos</Link>
             <Link to="/rede/entrar" className="text-ink-300">Entrar</Link>
           </p>
           <p className="mt-2">BuscaTime · Vôlei, tênis, beach tennis e padel</p>

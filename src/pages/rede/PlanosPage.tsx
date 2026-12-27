@@ -48,7 +48,10 @@ function Escolha() {
     <Pagina>
       <TopoDaRede voltar="/buscar" />
       <main className="mx-auto w-full max-w-lg px-4 pt-8 pb-16 md:max-w-3xl md:px-6 md:pt-14">
-        <h1 className="text-[26px] leading-tight font-extrabold text-ink-50 md:text-4xl">Organize seu jogo no BuscaTime</h1>
+        {/* Uma marca, dois produtos (Guilherme, 27/12/2026): o site de busca é
+            grátis; a parte paga é "BuscaTime para grupos", com Amador e Profissional */}
+        <p className="text-xs font-semibold tracking-wide text-brand-300 uppercase">BuscaTime para grupos</p>
+        <h1 className="mt-1 text-[26px] leading-tight font-extrabold text-ink-50 md:text-4xl">Organize seu grupo no BuscaTime</h1>
         <p className="mt-2 text-sm text-ink-400">30 dias grátis para testar. Depois, um Pix por mês. Quem joga não paga nada ao app.</p>
         <div className="mt-6 space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
           <OpcaoDePlano
@@ -101,7 +104,7 @@ function Plano({ tipo }: { tipo: 'amador' | 'profissional' }) {
       <TopoDaRede voltar="/planos" />
       <main className="mx-auto w-full max-w-lg px-4 pt-8 pb-36 md:max-w-3xl md:px-6 md:pt-14 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10 lg:pb-16">
         <div className="min-w-0">
-        <p className="text-xs font-semibold tracking-wide text-brand-300 uppercase">{tipo === 'amador' ? 'Amador' : 'Profissional'}</p>
+        <p className="text-xs font-semibold tracking-wide text-brand-300 uppercase">BuscaTime para grupos · {tipo === 'amador' ? 'Amador' : 'Profissional'}</p>
         <h1 className="mt-1 text-[26px] leading-tight font-extrabold text-ink-50 md:text-4xl">{p.titulo}</h1>
         <p className="mt-2 text-[15px] text-ink-300">{p.sub}</p>
 

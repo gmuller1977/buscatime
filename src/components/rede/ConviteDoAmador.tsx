@@ -19,7 +19,7 @@ export function ConviteDoAmador({ atleta, onFechar }: { atleta?: boolean; onFech
         </button>
       )}
       <p className="flex items-center gap-1.5 pr-8 text-xs font-bold tracking-widest text-brand-300 uppercase">
-        <Sparkles size={14} /> {atleta ? 'Para o seu grupo' : 'Seu jogo aconteceu'}
+        <Sparkles size={14} /> {atleta ? 'BuscaTime para grupos' : 'Seu jogo aconteceu'}
       </p>
       <h2 className="mt-1 text-lg leading-snug font-extrabold text-ink-50">
         {atleta ? 'Joga sempre com a mesma turma?' : 'Quer que o próximo dê menos trabalho?'}
