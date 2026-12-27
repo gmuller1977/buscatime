@@ -5,6 +5,7 @@ import './index.css';
 import { recarregarUmaVez } from '@/components/ui/ProtecaoDeTela';
 import { hasSavedSession } from '@/lib/sessao';
 import { lerGrupoAtivo, lerGruposGuardados } from '@/lib/grupoAtivo';
+import { inicioNoSite } from '@/lib/abertura';
 
 // Título da aba aqui, e não no index.html: sem ele no HTML, o WhatsApp não
 // monta o cartão de prévia nos links da lista (pedido do Guilherme, 20/12/2026)
@@ -46,7 +47,12 @@ window.addEventListener('vite:preloadError', (e) => {
 // Meus grupos (Guilherme: "para assinatura, o início volta a ser grupos")
 const instalado = window.matchMedia?.('(display-mode: standalone)').matches;
 const assinante = hasSavedSession() && (Boolean(lerGrupoAtivo()) || lerGruposGuardados().length > 0);
-if (!window.location.hash) window.location.replace(instalado && assinante ? '#/meus-grupos' : '#/buscar');
+// A página inicial fica no endereço principal, sem #/buscar (27/12/2026);
+// #/buscar continua abrindo a mesma página
+if (!window.location.hash) {
+  if (instalado && assinante) window.location.replace('#/meus-grupos');
+  else inicioNoSite.agora = true;
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

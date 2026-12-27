@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { unificarElenco } from "@/store/unificarElenco";
 import { hasSavedSession, isCloudAvailable } from "@/lib/sessao";
+import { inicioNoSite } from "@/lib/abertura";
 import { useHydrated } from "@/store/useHydrated";
 import { useJogoStore } from "@/store/useJogoStore";
 import { useAppStore } from "@/store/useAppStore";
@@ -270,6 +271,7 @@ export default function App() {
             <Route path="/entrar" element={<LoginPage />} />
             <Route path="/conheca" element={<ApresentacaoPage />} />
             <Route path="/buscar" element={<InicioRedePage />} />
+            <Route path="/" element={<Raiz />} />
             <Route path="/jogos" element={<ExigeFicha><BuscaPage /></ExigeFicha>} />
             <Route path="/jogos/filtros" element={<ExigeFicha><FiltrosRedePage /></ExigeFicha>} />
             {/* A página do jogo é aberta (Guilherme, 25/12/2026: "Pode fazer tudo"): quem chega pelo link vê o jogo; a conta e a ficha são pedidas no "Quero jogar" */}
@@ -295,7 +297,6 @@ export default function App() {
             <Route element={<ExigeConta />}>
               {/* Etapa 7: abre direto no tipo do grupo; a escolha é só para
                 a primeira entrada, ou para trocar, por Ajustes */}
-              <Route path="/" element={<AberturaPage />} />
               <Route path="/grupos/novo" element={<NovoGrupoPage />} />
               {/* Toque no aviso de pedido de vaga pelo site (migração 082) */}
               <Route path="/pedido/:evento" element={<AbrirPedidoPage />} />
@@ -382,4 +383,14 @@ export default function App() {
       </HashRouter>
     </ProtecaoDeTela>
   );
+}
+
+/*
+ * O endereço principal: a página inicial do site para quem abriu o site sem
+ * #/… ou não tem conta (antes ia para #/buscar); com conta, dentro do app,
+ * a abertura de sempre (grupos).
+ */
+function Raiz() {
+  if (inicioNoSite.agora || !hasSavedSession()) return <InicioRedePage />;
+  return <AberturaPage />;
 }

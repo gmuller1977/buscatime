@@ -489,7 +489,7 @@ function BarraDaConta() {
     // sentido porque já está na agenda"; para o atleta, os grupos em que joga),
     // na frente (mesmo dia: "grupo vai para frente")
     { to: '/meus-grupos', nome: 'Grupos', Icone: Users, ativo: pathname === '/meus-grupos' },
-    { to: '/jogos', nome: 'Buscar', Icone: Search, ativo: pathname === '/jogos' || pathname === '/jogos/filtros' || pathname === '/buscar' },
+    { to: '/jogos', nome: 'Buscar', Icone: Search, ativo: pathname === '/jogos' || pathname === '/jogos/filtros' || pathname === '/buscar' || pathname === '/' },
     // "Criar jogo" saiu da barra (Guilherme, 26/12/2026): virou "Novo jogo" na Agenda
     { to: '/meus-jogos', nome: 'Agenda', Icone: CalendarCheck, ativo: pathname === '/meus-jogos' || pathname === '/publicar' || pathname.startsWith('/agenda/') },
     { to: '/perfil', nome: 'Perfil', Icone: UserRound, ativo: perfil },
