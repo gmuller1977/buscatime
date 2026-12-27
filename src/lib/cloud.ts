@@ -735,9 +735,20 @@ function noGrupo(groupId: string) {
 async function sincronizarAtletas(groupId: string): Promise<number> {
   noGrupo(groupId);
   prepararLegado();
-  await enviarAtletas(groupId);
+  // Envio recusado não pode impedir a leitura (Guilherme, 27/12/2026: o jogo
+  // de hoje não aparecia no app num navegador cujo envio falhava a cada
+  // rodada, e a rodada parava antes de ler qualquer coisa). A mescla respeita
+  // a edição local ainda não enviada, então ler com ela pendente é seguro
+  const erroDoEnvio = await enviarAtletas(groupId).then(
+    () => null,
+    (e: unknown) => {
+      if (e instanceof TrocouDeGrupo) throw e;
+      return e;
+    },
+  );
   const novos = await receberAtletas(groupId);
   await trazerLinksPessoais(groupId);
+  if (erroDoEnvio) throw erroDoEnvio;
   return novos;
 }
 
@@ -1677,10 +1688,18 @@ export async function sincronizarJogos(groupId: string): Promise<void> {
   noGrupo(groupId);
   prepararJogosLegado();
   await receberJogos(groupId);
-  await enviarJogos(groupId);
+  // Jogo recusado no envio não pode travar respostas e campeonatos
+  const erroDoEnvio = await enviarJogos(groupId).then(
+    () => null,
+    (e: unknown) => {
+      if (e instanceof TrocouDeGrupo) throw e;
+      return e;
+    },
+  );
   await tirarJogosExcluidos(groupId);
   await sincronizarRespostas(groupId);
   await sincronizarCampeonatos(groupId);
+  if (erroDoEnvio) throw erroDoEnvio;
 }
 
 /*

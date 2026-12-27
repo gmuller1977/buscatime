@@ -108,7 +108,11 @@ async function rodar(): Promise<void> {
       // dispara a diária antecipada. Falhar aqui não trava a sincronização
       await promoverVencidos(grupo).catch((e) => console.warn('promover jogos vencidos', e));
       seguir();
-      await syncAmador(grupo);
+      // Atletas que não sobem não podem esconder os jogos: segue para eles
+      await syncAmador(grupo).catch((e) => {
+        if (e instanceof TrocouDeGrupo) throw e;
+        console.error('sincronizar os atletas', e);
+      });
       seguir();
       await sincronizarJogos(grupo);
       seguir();
