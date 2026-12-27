@@ -239,6 +239,7 @@ function BotaoDeDivulgacao({
   group,
   livres,
   legenda,
+  textoSemImagem,
   onEnviado,
   rotulo = 'Convidar para o jogo',
   comOrientacao = false,
@@ -246,7 +247,11 @@ function BotaoDeDivulgacao({
   jogo: Jogo;
   group: CloudGroup;
   livres: number | null;
+  /** Vai junto com a imagem: só a chamada e o link, porque a imagem já tem o resto
+   *  (Guilherme, 27/12/2026: "está indo imagem mais o texto duplicando as informações") */
   legenda: string;
+  /** Quando a imagem não sai junto (computador: baixa e abre o WhatsApp), o texto completo */
+  textoSemImagem?: string;
   onEnviado: () => void;
   rotulo?: string;
   /** Convite do grupo: o que o mensalista e o convidado fazem (no Grátis não há) */
@@ -296,7 +301,7 @@ function BotaoDeDivulgacao({
             );
             if (r === 'baixou') {
               setAviso('A imagem foi baixada. Anexe na conversa do WhatsApp que abriu.');
-              shareOnWhatsApp(legenda);
+              shareOnWhatsApp(textoSemImagem ?? legenda);
             }
             if (r !== 'cancelou') onEnviado();
           } catch (e) {
@@ -533,7 +538,8 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                 group={group}
                 livres={dadosDaLista(jogo, players, group).livres}
                 comOrientacao
-                legenda={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
+                legenda={`⚡ *${group.name}*: confirme sua presença no link 👉 ${linkDoSite ?? groupLink(group.code)}`}
+                textoSemImagem={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
                 onEnviado={() => group && sincronizar(group).catch((e) => setError(explain(e)))}
               />
               <BotaoDaLista
@@ -907,10 +913,11 @@ export function DivulgacaoDoGratis({ jogo }: { jogo: Jogo }) {
 
   const porConversa = contato === 'chat';
   const temContato = porConversa || !!zap;
-  const legenda = group
-    ? `⚡ *${group.name}*\n📅 ${fmtData(jogo)}\n${linhasDoLocal(jogo.place).join('\n')}\n\n📝 Quer jogar? Inscreva-se pelo site e ${
-        porConversa ? 'fale comigo por lá' : 'fale comigo no WhatsApp'
-      }.\n\n👉 ${linkDoSite ?? ''}`
+  const chamada = `Quer jogar? Inscreva-se pelo site e ${porConversa ? 'fale comigo por lá' : 'fale comigo no WhatsApp'}.`;
+  // Com a imagem, só a chamada e o link (a imagem já tem dia e local)
+  const legenda = group ? `⚡ *${group.name}*: ${chamada}\n👉 ${linkDoSite ?? ''}` : '';
+  const textoSemImagem = group
+    ? `⚡ *${group.name}*\n📅 ${fmtData(jogo)}\n${linhasDoLocal(jogo.place).join('\n')}\n\n📝 ${chamada}\n\n👉 ${linkDoSite ?? ''}`
     : '';
   const naoLidas = (conversas ?? []).reduce((n, c) => n + c.naoLidas, 0);
 
@@ -1027,6 +1034,7 @@ export function DivulgacaoDoGratis({ jogo }: { jogo: Jogo }) {
             group={group}
             livres={null}
             legenda={legenda}
+            textoSemImagem={textoSemImagem}
             rotulo="Compartilhar no WhatsApp"
             onEnviado={() => {}}
           />

@@ -1924,9 +1924,19 @@ function mesclarJogos(linhas: LinhaJogo[]) {
         local.remoteId === r.id && jogoNaoEnviado(local) && (local.updatedAt ?? LEGADO) >= r.updated_at;
       // Espelhos da nuvem valem sempre; os dados do jogo, só se a nuvem é mais nova
       const espelho = { listaFechada: Boolean(r.list_closed), timesPublicados: r.teams != null, remoteId: r.id };
-      jogos[i] = localMaisNovo || local.updatedAt === r.updated_at
-        ? { ...local, ...espelho }
-        : { ...local, ...doEvento(r, local.id) };
+      if (localMaisNovo || local.updatedAt === r.updated_at) {
+        jogos[i] = { ...local, ...espelho };
+        continue;
+      }
+      const daNuvem = { ...local, ...doEvento(r, local.id) };
+      // Quadra/areia vazio na nuvem não apaga o que este aparelho sabe (bug de
+      // 27/12/2026: escolhido antes da 102 rodar, nunca subiu, e outra edição
+      // trouxe o vazio de volta). Fica o daqui e sobe de novo
+      if (r.piso === null && local.piso) {
+        jogos[i] = { ...daNuvem, piso: local.piso, updatedAt: new Date().toISOString() };
+        continue;
+      }
+      jogos[i] = daNuvem;
     }
     return { jogos };
   });
