@@ -15,11 +15,11 @@ export function ChamadaDosPlanos() {
         para="/planos/amador"
         icone={<Users size={20} />}
         selo="Amador · para quem organiza a turma"
-        pergunta="Ainda cobra Pix e monta a lista na mão?"
+        pergunta="Cansado de ser o chato do Pix da turma?"
         itens={[
-          'Lista que se confirma sozinha',
-          'Vagas cheias com quem procura jogo perto',
-          'Pix cobrado sem você correr atrás',
+          'Nunca mais jogue no prejuízo: quem deve não entra na lista',
+          'Quadra cheia toda semana, com quem procura jogo perto',
+          'Ganhe de volta as horas que você gasta com lista e cobrança',
         ]}
         chamada="Ver como funciona"
       />
@@ -29,9 +29,9 @@ export function ChamadaDosPlanos() {
         selo="Profissional · para técnicos e times"
         pergunta="Você sabe onde o seu time perde pontos?"
         itens={[
-          'Convocação e escalação no celular',
-          'Scout ao vivo, ponto a ponto',
-          'A evolução de cada atleta em números',
+          'Descubra quem decide e quem erra nos pontos que importam',
+          'Escale pelos números, não pelo achismo',
+          'Mostre a evolução de cada atleta à diretoria e aos pais',
         ]}
         chamada="Descobrir"
       />

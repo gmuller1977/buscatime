@@ -12,7 +12,7 @@ import { ChamadaDosPlanos } from '@/components/rede/ChamadaDosPlanos';
 
 const AMADOR = {
   titulo: 'Seu jogo se organiza sozinho',
-  sub: 'Lista, convidados, sorteio, placar e Pix, e agora o seu jogo aparece para quem procura jogo perto.',
+  sub: 'Você organiza o jogo, não a planilha. Lista, Pix e times se resolvem sozinhos, e as vagas que sobram enchem com quem procura jogo perto.',
   preco: 'R$ 19,90',
   precoNota: 'por mês, todos os seus grupos, sem limite de atletas',
   beneficios: [
@@ -26,7 +26,7 @@ const AMADOR = {
 
 const PROFISSIONAL = {
   titulo: 'Seu time em números, ponto a ponto',
-  sub: 'Elenco, convocação, escalação, scout ao vivo e relatório em PDF, no celular, na beira da quadra.',
+  sub: 'Pare de decidir no achismo. Convocação, escalação e scout ao vivo no celular, na beira da quadra, e a resposta de onde o time ganha e perde pontos.',
   preco: 'R$ 29,90',
   precoNota: 'por mês para 1 time · até 3 times R$ 49,90 · mais de 3 R$ 69,90',
   beneficios: [
