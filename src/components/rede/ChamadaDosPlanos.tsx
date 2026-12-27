@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Trophy, Users } from 'lucide-react';
+import { ArrowRight, Check, Trophy, Users } from 'lucide-react';
 
 /**
  * Os dois cartões de entrada dos planos, sem preço (Guilherme, 27/12/2026:
@@ -16,7 +16,11 @@ export function ChamadaDosPlanos() {
         icone={<Users size={20} />}
         selo="Amador · para quem organiza a turma"
         pergunta="Ainda cobra Pix e monta a lista na mão?"
-        texto="Veja como o seu jogo se organiza sozinho e ainda enche as vagas com quem procura jogo perto."
+        itens={[
+          'Lista que se confirma sozinha',
+          'Vagas cheias com quem procura jogo perto',
+          'Pix cobrado sem você correr atrás',
+        ]}
         chamada="Ver como funciona"
       />
       <Cartao
@@ -24,15 +28,19 @@ export function ChamadaDosPlanos() {
         icone={<Trophy size={20} />}
         selo="Profissional · para técnicos e times"
         pergunta="Você sabe onde o seu time perde pontos?"
-        texto="Convocação, escalação e scout ao vivo no celular, na beira da quadra. Descubra o que os números mostram."
+        itens={[
+          'Convocação e escalação no celular',
+          'Scout ao vivo, ponto a ponto',
+          'A evolução de cada atleta em números',
+        ]}
         chamada="Descobrir"
       />
     </div>
   );
 }
 
-function Cartao({ para, icone, selo, pergunta, texto, chamada }: {
-  para: string; icone: React.ReactNode; selo: string; pergunta: string; texto: string; chamada: string;
+function Cartao({ para, icone, selo, pergunta, itens, chamada }: {
+  para: string; icone: React.ReactNode; selo: string; pergunta: string; itens: string[]; chamada: string;
 }) {
   return (
     <Link
@@ -44,7 +52,13 @@ function Cartao({ para, icone, selo, pergunta, texto, chamada }: {
         {selo}
       </span>
       <span className="mt-3 block text-xl leading-snug font-extrabold text-ink-50">{pergunta}</span>
-      <span className="mt-1.5 block flex-1 text-sm leading-relaxed text-ink-300">{texto}</span>
+      <ul className="mt-3 flex-1 space-y-1.5 text-[15px] text-ink-200">
+        {itens.map((t) => (
+          <li key={t} className="flex gap-2">
+            <Check size={16} className="mt-1 shrink-0 text-brand-400" /> {t}
+          </li>
+        ))}
+      </ul>
       <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-bold text-brand-300">
         {chamada} <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
       </span>
