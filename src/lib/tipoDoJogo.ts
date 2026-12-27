@@ -64,6 +64,16 @@ export function listaDoJogoEmPalavras(o: OpcoesDoJogo, agora = Date.now()): stri
   return 'Lista aberta';
 }
 
+/**
+ * O que o convite diz ao convidado (Guilherme, 27/12/2026): com a lista aberta ele
+ * confirma direto; só na lista de espera é que "coloca o nome na lista de espera"
+ */
+export function chamadaDoConvidado(o: OpcoesDoJogo, agora = Date.now()): string {
+  return o.promoverEm && new Date(o.promoverEm).getTime() > agora
+    ? 'coloque seu nome na lista de espera.'
+    : 'coloque seu nome e confirme presença.';
+}
+
 /** As linhas do convite do WhatsApp */
 export function linhasDasOpcoes(o: OpcoesDoJogo): string[] {
   const valor = valorDoJogo(o);

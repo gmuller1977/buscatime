@@ -40,7 +40,7 @@ import { NOME_DA_COMPETICAO, type Jogo, type Player } from '@/types';
 import { linhasDoLocal, nomeDoLocal } from '@/lib/mapa';
 import { cidadeDoLocal } from '@/lib/redeDoJogo';
 import { compartilharImagemDoJogo, prepararImagemDoJogo } from '@/lib/rede/imagemDoJogo';
-import { detalhesParaALista, linhasDasOpcoes } from '@/lib/tipoDoJogo';
+import { chamadaDoConvidado, detalhesParaALista, linhasDasOpcoes, tipoDoJogo } from '@/lib/tipoDoJogo';
 import { formatPhone, isValidPhone, maskPhoneInput, onlyDigits } from '@/lib/phone';
 
 const fmtData = (jogo: Jogo) =>
@@ -278,6 +278,7 @@ function BotaoDeDivulgacao({
   legenda,
   onEnviado,
   rotulo = 'Convidar para o jogo',
+  comOrientacao = false,
 }: {
   jogo: Jogo;
   group: CloudGroup;
@@ -285,6 +286,8 @@ function BotaoDeDivulgacao({
   legenda: string;
   onEnviado: () => void;
   rotulo?: string;
+  /** Convite do grupo: o que o mensalista e o convidado fazem (no Grátis não há) */
+  comOrientacao?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -312,6 +315,17 @@ function BotaoDeDivulgacao({
                 vagas: jogo.vagas,
                 esporte: jogo.sport,
                 ...(jogo.piso ? { piso: jogo.piso === 'areia' ? ('praia' as const) : ('quadra' as const) } : {}),
+                // O mesmo que o texto do convite (Guilherme, 27/12/2026)
+                descricao: jogo.descricao,
+                ...(comOrientacao
+                  ? {
+                      tipo: tipoDoJogo(jogo),
+                      orientacao: [
+                        ['Mensalista', 'procure seu nome e confirme presença.'],
+                        ['Convidado', chamadaDoConvidado(jogo)],
+                      ] as [string, string][],
+                    }
+                  : {}),
               },
               livres,
               '',
@@ -555,7 +569,8 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                 jogo={jogo}
                 group={group}
                 livres={dadosDaLista(jogo, players, group).livres}
-                legenda={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* coloque seu nome na lista de espera.\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
+                comOrientacao
+                legenda={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
                 onEnviado={() => group && sincronizar(group).catch((e) => setError(explain(e)))}
               />
               <BotaoDaListaEmImagem
@@ -576,7 +591,7 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                       ? `📣 *Convite · ${group.name}*\n${detalhes}\n\n✅ Quer jogar? Procure seu nome no link e confirme presença.\n\n👉 ${link}`
                       : convocacao
                       ? textoDaConvocacao(jogo, players, group)
-                      : `⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* coloque seu nome na lista de espera.\n\n👉 ${groupLink(group.code)}`,
+                      : `⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${groupLink(group.code)}`,
                   )
                 }
               >

@@ -12,7 +12,7 @@ import { PISO, PUBLICO, reais, type JogoAberto } from '@/lib/rede/demo';
  */
 
 const W = 1080;
-const H = 1350;
+const ALTURA = 1350;
 const PAD = 80;
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -68,7 +68,15 @@ export type DivulgacaoDoJogo = Pick<JogoAberto, 'titulo' | 'grupo' | 'quando' | 
       JogoAberto,
       'duracaoMin' | 'bairro' | 'cidade' | 'uf' | 'piso' | 'publico' | 'formato' | 'nivel' | 'avulso' | 'convidadosEntramEm' | 'esporte'
     >
-  > & { vagas: number | null };
+  > & {
+    vagas: number | null;
+    /** Do app (Guilherme, 27/12/2026: "essas informações deve estar na imagem"): o mesmo do convite */
+    descricao?: string | null;
+    /** "Jogo avulso" / "Jogo semanal" */
+    tipo?: string | null;
+    /** "Mensalista: procure seu nome…", "Convidado: …" — rótulo e texto */
+    orientacao?: [string, string][];
+  };
 
 export interface OpcoesDaDivulgacao {
   /** Texto que acompanha a imagem (o link vai nele) */
@@ -82,8 +90,28 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
   const img = await logo!;
   const canvas = document.createElement('canvas');
   canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
+  canvas.height = ALTURA;
+  // Com descrição e orientações a imagem cresce para baixo, sem cortar nada
+  const fim = desenhar(canvas.getContext('2d')!, ALTURA, img, j, livres, o);
+  const precisa = fim + 40 + (o.doApp ? 380 : 340);
+  if (precisa > ALTURA) {
+    canvas.height = precisa;
+    desenhar(canvas.getContext('2d')!, precisa, img, j, livres, o);
+  }
+  return new Promise((ok, erro) =>
+    canvas.toBlob((b) => (b ? ok(b) : erro(new Error('Não deu para gerar a imagem'))), 'image/png'),
+  );
+}
+
+/** Desenha tudo numa altura H; devolve onde acabou o conteúdo de cima */
+function desenhar(
+  ctx: CanvasRenderingContext2D,
+  H: number,
+  img: HTMLImageElement | null,
+  j: DivulgacaoDoJogo,
+  livres: number | null,
+  o: OpcoesDaDivulgacao,
+): number {
 
   // Fundo com um brilho laranja no canto, como a bola
   ctx.fillStyle = COR.fundo;
@@ -142,9 +170,9 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
   y += 80;
   ctx.fillStyle = COR.texto;
   ctx.font = fonte(700, 56);
-  const fim = new Date(d.getTime() + (j.duracaoMin || 0) * 60_000);
+  const termina = new Date(d.getTime() + (j.duracaoMin || 0) * 60_000);
   ctx.fillText(
-    `${p2(d.getHours())}h${p2(d.getMinutes())}${j.duracaoMin ? ` às ${p2(fim.getHours())}h${p2(fim.getMinutes())}` : ''}`,
+    `${p2(d.getHours())}h${p2(d.getMinutes())}${j.duracaoMin ? ` às ${p2(termina.getHours())}h${p2(termina.getMinutes())}` : ''}`,
     PAD,
     y,
   );
@@ -168,6 +196,7 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
   const raquete = !mostraPiso(j);
   for (const t of [
     raquete && SPORTS[esporteDoJogo(j)].name,
+    j.tipo,
     !raquete && j.piso && PISO[j.piso],
     j.publico && PUBLICO[j.publico],
     j.formato && nomeDoFormato(j.formato),
@@ -183,9 +212,45 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
     x += chip(ctx, x, y, t) + 14;
   }
 
+  y += 60;
+
+  // Descrição do jogo (até 4 linhas)
+  if (j.descricao?.trim()) {
+    y += 70;
+    ctx.fillStyle = COR.texto;
+    ctx.font = fonte(500, 36);
+    for (const l of linhas(ctx, j.descricao.trim(), W - PAD * 2, 4)) {
+      ctx.fillText(l, PAD, y);
+      y += 48;
+    }
+    y -= 48;
+  }
+
+  // Quem faz o quê: mensalista e convidado
+  if (j.orientacao?.length) {
+    y += 40;
+    for (const [rotulo, texto] of j.orientacao) {
+      y += 50;
+      ctx.font = fonte(800, 34);
+      ctx.fillStyle = COR.marcaClara;
+      const r = `${rotulo}: `;
+      ctx.fillText(r, PAD, y);
+      const rw = ctx.measureText(r).width;
+      ctx.font = fonte(500, 34);
+      ctx.fillStyle = COR.texto;
+      const ls = linhas(ctx, texto, W - PAD * 2 - rw, 2);
+      ls.forEach((l, i) => {
+        if (i > 0) y += 44;
+        ctx.fillText(l, PAD + rw, y);
+      });
+    }
+  }
+  const fimDoConteudo = y;
+
   // Cartão de baixo: valor e vagas
-  const cy = H - 340;
-  retangulo(ctx, PAD, cy, W - PAD * 2, 180, 36);
+  // No app, quem paga vai em duas linhas ("para todos" / "(mensalistas e convidados)")
+  const cy = H - (o.doApp ? 380 : 340);
+  retangulo(ctx, PAD, cy, W - PAD * 2, o.doApp ? 220 : 180, 36);
   ctx.fillStyle = COR.cartao;
   ctx.fill();
   ctx.strokeStyle = COR.borda;
@@ -196,7 +261,16 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
   ctx.fillText(j.valorCents > 0 ? reais(j.valorCents) : 'Sem custo', PAD + 44, cy + 86);
   ctx.fillStyle = COR.suave;
   ctx.font = fonte(500, 30);
-  ctx.fillText(j.valorCents > 0 ? (j.avulso ? 'por pessoa, todos pagam (Pix)' : 'só convidados pagam (Pix)') : 'para convidados', PAD + 44, cy + 136);
+  if (o.doApp && j.valorCents > 0) {
+    ctx.fillText(j.avulso ? 'para todos' : 'só para convidados', PAD + 44, cy + 136);
+    if (j.avulso) ctx.fillText('(mensalistas e convidados)', PAD + 44, cy + 176);
+  } else {
+    ctx.fillText(
+      j.valorCents > 0 ? (j.avulso ? 'por pessoa, todos pagam (Pix)' : 'só convidados pagam (Pix)') : 'para convidados',
+      PAD + 44,
+      cy + 136,
+    );
+  }
 
   const espera = j.convidadosEntramEm && new Date(j.convidadosEntramEm).getTime() > Date.now();
   const textoVagas = espera
@@ -218,7 +292,7 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
     espera
       ? 'convidados entram depois'
       : livres == null
-        ? 'sem limite de vagas'
+        ? o.doApp ? 'lista aberta' : 'sem limite de vagas'
         : livres === 0
           ? 'entre na fila'
           : o.doApp
@@ -240,10 +314,7 @@ export async function gerarImagemDoJogo(j: DivulgacaoDoJogo, livres: number | nu
   ctx.font = fonte(800, 42);
   ctx.fillText(caber(ctx, location.host || 'buscatime.vercel.app', W - PAD * 2), PAD, H - 44);
   ctx.textBaseline = 'alphabetic';
-
-  return new Promise((ok, erro) =>
-    canvas.toBlob((b) => (b ? ok(b) : erro(new Error('Não deu para gerar a imagem'))), 'image/png'),
-  );
+  return fimDoConteudo;
 }
 
 /** Gera e abre o compartilhar do aparelho com o link na legenda; senão, baixa */
