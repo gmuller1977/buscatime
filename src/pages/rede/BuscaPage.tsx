@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { isCloudAvailable } from '@/lib/sessao';
 import { useJogosDaRede } from '@/lib/rede/jogos';
@@ -26,6 +26,7 @@ import {
 } from '@/lib/rede/demo';
 import { CartaoJogoAberto, Chip, destaquesPrimeiro, Pagina, TopoDaRede } from '@/components/rede/Rede';
 import { compararDistancia, pedirPosicao, RAIO_PERTO_KM, usePerto } from '@/lib/rede/perto';
+const MapaDosJogos = lazy(() => import('@/components/rede/MapaDosJogos'));
 
 /**
  * Página inicial da rede (v2, demonstração): quem chega pelo Google, pelas
@@ -101,7 +102,7 @@ export function BuscaPage() {
   const lista = mostrarLotados ? [...comVaga, ...lotados] : comVaga;
 
   const buscar = () => setFiltros({ cidade: texto });
-  const { lendo, falhou } = usePerto();
+  const { lendo, falhou, posicao } = usePerto();
   const minhaLocalizacao = async () => {
     // GPS do navegador (perto.ts): mostra os jogos num raio de 30 km, do mais perto ao mais longe
     if (isCloudAvailable) {
@@ -248,7 +249,25 @@ export function BuscaPage() {
           </div>
         </div>
 
-        {modo === 'mapa' && lista.length > 0 && <MapaDeExemplo jogos={lista} />}
+        {/* Distância rápida, quando o site sabe onde a pessoa está (perto.ts) */}
+        {isCloudAvailable && posicao && (
+          <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+            {[5, 10, 30, null].map((r) => (
+              <Chip key={String(r)} ativo={filtros.raioKm === r} onClick={() => setFiltros({ raioKm: r, cidade: r == null ? filtros.cidade : '' })}>
+                {r == null ? 'Qualquer distância' : `Até ${r} km`}
+              </Chip>
+            ))}
+          </div>
+        )}
+
+        {modo === 'mapa' &&
+          (isCloudAvailable ? (
+            <Suspense fallback={<div className="mt-3 h-[55vh] min-h-72 rounded-2xl border border-ink-800 bg-ink-900" />}>
+              <MapaDosJogos jogos={lista} />
+            </Suspense>
+          ) : (
+            lista.length > 0 && <MapaDeExemplo jogos={lista} />
+          ))}
 
         {/* Resultados */}
         <div className="mt-3 space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:grid-cols-3">
@@ -398,7 +417,7 @@ export function FiltrosRedePage() {
           placeholder="Estado, cidade ou bairro"
           className="h-11 w-full rounded-xl border border-ink-700 bg-ink-900 px-3 text-[15px] text-ink-50 placeholder:text-ink-500 focus:outline-none"
         />
-        {[5, 10, 20, null].map((r) => (
+        {[5, 10, 30, null].map((r) => (
           <Chip key={String(r)} ativo={f.raioKm === r} onClick={() => muda({ raioKm: r })}>
             {r == null ? 'Qualquer distância' : `Até ${r} km`}
           </Chip>
