@@ -790,7 +790,9 @@ Guilherme: "Pode fazer tudo" (lista do que faltava no Grátis).
 - ~~**Página do jogo aberta**: `/j/:id` sem `ExigeFicha`~~ — desde 27/12/2026
   `/j/:id` volta a ter `ExigeFicha` (Guilherme: "se clicar em algum jogo pelo
   site, pede login, e entra na página do jogo que clicou"): sem conta/ficha,
-  o login e depois a página do jogo. Na mesma data, o Buscar da barra e do
+  o login e depois a página do jogo. Só no clique dentro do site: o link que
+  chega de fora (WhatsApp, primeira tela, `location.key === "default"`,
+  `ExigeFicha linkDeFora`) segue abrindo sem cadastro, como em 22/12. Na mesma data, o Buscar da barra e do
   topo abre `/jogos/filtros` ("se clicar em buscar, entra no filtro do
   site"), e o "Entrar" sem `?volta=` leva a `/jogos`.
 - **Organizador no próprio jogo**: pelo resumo da conta (`jogosDaAgenda`,

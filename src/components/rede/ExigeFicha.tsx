@@ -9,7 +9,14 @@ import { fichaCompleta, useRede } from "@/lib/rede/demo";
  * (/buscar) continua aberta. Sem ficha, vai ao login/ficha e volta para onde
  * estava — inclusive o link de um jogo que chegou pelo WhatsApp.
  */
-export function ExigeFicha({ children }: { children: ReactNode }) {
+export function ExigeFicha({
+  children,
+  linkDeFora = false,
+}: {
+  children: ReactNode;
+  /** Abre sem conta quando é a primeira tela (link que chegou pelo WhatsApp) */
+  linkDeFora?: boolean;
+}) {
   const conta = useRede((s) => s.conta);
   const local = useLocation();
   // Espera ler o aparelho antes de decidir (ver "Hidratação" no CLAUDE.md)
@@ -20,6 +27,11 @@ export function ExigeFicha({ children }: { children: ReactNode }) {
   }, [lido]);
   if (!lido) return null;
   if (fichaCompleta(conta)) return <>{children}</>;
+  // Página do jogo (Guilherme, 27/12/2026): o clique num jogo DENTRO do site
+  // pede login; o link recebido de fora (WhatsApp) segue abrindo sem cadastro,
+  // como combinado em 22/12, e o login vem no "Quero jogar". A primeira tela
+  // carregada tem key "default"; qualquer navegação dentro do site, outra.
+  if (linkDeFora && local.key === "default") return <>{children}</>;
   const volta = encodeURIComponent(local.pathname + local.search);
   return <Navigate to={`/rede/entrar?volta=${volta}`} replace />;
 }
