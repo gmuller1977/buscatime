@@ -220,12 +220,12 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
         <span className="absolute top-2.5 right-3 rounded-md bg-ink-950/70 px-2 py-0.5 text-xs font-bold text-ink-50">
           {reais(jogo.valorCents).replace(',00', '')}
         </span>
-        {emDestaque(jogo) && <SeloDeDestaque className="absolute top-10 left-3" />}
         <span className="absolute bottom-2 left-3 text-xs font-semibold text-ink-100">
           {seloDoEsporte(jogo)} · {mostraPiso(jogo) && `${PISO[jogo.piso]} · `}{nomeDoFormato(jogo.formato)}
         </span>
       </span>
       <span className="block p-3">
+        {emDestaque(jogo) && <SeloDeDestaque className="mb-1.5" />}
         <span className="block truncate font-bold text-ink-50">{jogo.titulo}</span>
         <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-400">
           <MapPin size={12} className="shrink-0" /> <span className="truncate">{jogo.bairro || jogo.cidade}{km(jogo)}</span>
