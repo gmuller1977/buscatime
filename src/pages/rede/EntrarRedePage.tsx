@@ -10,9 +10,9 @@ import {
   salvarMinhaFicha,
 } from "@/lib/rede/fichaNuvem";
 import { Button } from "@/components/ui/Button";
-import { NIVEIS } from "@/lib/nivel";
+import { niveisDoEsporte, nivelDoEsporte } from "@/lib/nivel";
 import { ESPORTES_DA_BUSCA } from "@/lib/rede/esportes";
-import { LADOS_DO_PADEL, SPORTS, soBusca } from "@/lib/sports";
+import { LADOS_DO_PADEL, SPORTS } from "@/lib/sports";
 import type { SkillLevel, SportId } from "@/types";
 import {
   POSICOES,
@@ -764,8 +764,7 @@ function Perfil({
 
           {esportes.map((e) => {
             const sp = SPORTS[e.esporte];
-            const raquete = soBusca(e.esporte);
-            const niveis: SkillLevel[] = raquete ? [2, 3, 4] : [1, 2, 3, 4, 5];
+            const niveis: SkillLevel[] = niveisDoEsporte(e.esporte);
             return (
               <div
                 key={e.esporte}
@@ -787,13 +786,13 @@ function Perfil({
                         mudaEsporte(e.esporte, { nivel: e.nivel === n ? null : n })
                       }
                     >
-                      {NIVEIS[n].nome}
+                      {nivelDoEsporte(n, e.esporte).nome}
                     </Chip>
                   ))}
                 </div>
                 {e.nivel && (
                   <p className="mt-1.5 text-xs text-ink-400">
-                    {NIVEIS[e.nivel].descricao}
+                    {nivelDoEsporte(e.nivel, e.esporte).descricao}
                   </p>
                 )}
                 {e.esporte === "padel" && (

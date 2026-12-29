@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react';
-import { NIVEIS } from '@/lib/nivel';
+import { niveisDoEsporte, nomeDoNivel } from '@/lib/nivel';
 import { PRAZOS_DO_PIX, type DadosDaRede } from '@/lib/redeDoJogo';
 import { soBusca } from '@/lib/sports';
 import { useGratis } from '@/store/usePlano';
@@ -53,8 +53,8 @@ export function CamposDaRede({
   const raquete = soBusca(esporte);
   const gratisDoGrupo = useGratis();
   const gratis = gratisNoJogo ?? gratisDoGrupo;
-  // Raquete: três níveis (pedido do Guilherme, 25/12/2026); os nomes são os mesmos do vôlei
-  const niveis: SkillLevel[] = raquete ? [2, 3, 4] : [1, 2, 3, 4, 5];
+  // Níveis do esporte: padel com as categorias, tênis e beach tennis com três
+  const niveis: SkillLevel[] = niveisDoEsporte(esporte);
   return (
     <>
       {!semCidade && (
@@ -99,7 +99,7 @@ export function CamposDaRede({
       <div className="mt-1 flex flex-wrap gap-2">
         {niveis.map((n) => (
           <Pilula key={n} ativo={l.nivel === n} onClick={() => muda({ nivel: n })}>
-            {NIVEIS[n].nome}
+            {nomeDoNivel(n, esporte)}
           </Pilula>
         ))}
       </div>

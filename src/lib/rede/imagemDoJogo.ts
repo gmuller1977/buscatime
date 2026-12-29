@@ -1,5 +1,5 @@
 import { COR, caber, carregarImagem, fonte, retangulo } from '@/lib/imagemDaLista';
-import { NIVEIS } from '@/lib/nivel';
+import { nomeDoNivel } from '@/lib/nivel';
 import { esporteDoJogo, mostraPiso, nomeDoFormato } from '@/lib/rede/esportes';
 import { SPORTS } from '@/lib/sports';
 import { PISO, PUBLICO, reais, type JogoAberto } from '@/lib/rede/demo';
@@ -200,7 +200,7 @@ function desenhar(
     !raquete && j.piso && PISO[j.piso],
     j.publico && PUBLICO[j.publico],
     j.formato && nomeDoFormato(j.formato),
-    j.nivel != null && `Nível ${NIVEIS[j.nivel].nome}`,
+    j.nivel != null && (esporteDoJogo(j) === 'padel' ? nomeDoNivel(j.nivel, 'padel') : `Nível ${nomeDoNivel(j.nivel)}`),
   ]) {
     if (!t) continue;
     ctx.font = fonte(700, 30);

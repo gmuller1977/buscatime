@@ -348,6 +348,16 @@ posição"): Direita (drive), Esquerda (revés) ou Os dois lados
 (`Player.positions.padel`). Fica fora de `SPORTS.padel.positions` de
 propósito: ali ligaria posição obrigatória nos links e no sorteio. Tênis e
 beach tennis seguem sem posição.
+**Níveis do padel por categoria** (Guilherme, 29/12/2026, "Sim, usar
+categorias", depois de validar com COBRAPA e Liga Brasileira de Padel): o
+padel tem 5 níveis com os nomes dos torneios do Brasil, Iniciante, 6ª
+categoria, 5ª categoria, 4ª categoria e 3ª ou acima (`NIVEIS_PADEL`,
+`niveisDoEsporte`, `nivelDoEsporte`/`nomeDoNivel(n, esporte)` em
+`lib/nivel.ts`). Mesmo número 1 a 5 do banco, sem migração: o padel gravado
+antes (2/3/4) passa a ler 6ª/5ª/4ª. Vale na ficha do site, no cadastro do
+administrador, no "Abrir no site", no cartão e na página do jogo, na imagem de
+divulgação, no perfil e no filtro da busca quando só o padel está marcado.
+Tênis e beach tennis seguem com 3 níveis; vôlei não mudou.
 
 ### Fila de espera com confirmação (amador)
 

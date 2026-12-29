@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarCheck, Gauge, LocateFixed, MapPin, Search, Volleyball, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { NIVEIS } from '@/lib/nivel';
-import { ESPORTES_DA_BUSCA, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
+import { nomeDoNivel } from '@/lib/nivel';
+import { ESPORTES_DA_BUSCA, esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
 import {
   FILTROS_PADRAO,
   km,
@@ -231,7 +231,7 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
           <MapPin size={12} className="shrink-0" /> <span className="truncate">{jogo.bairro || jogo.cidade}{km(jogo)}</span>
         </span>
         <span className="mt-1 flex items-center gap-1 text-xs text-ink-400">
-          <Gauge size={12} className="shrink-0" /> {NIVEIS[jogo.nivel].nome}
+          <Gauge size={12} className="shrink-0" /> {nomeDoNivel(jogo.nivel, esporteDoJogo(jogo))}
         </span>
         <span className="mt-2.5 flex items-center justify-between text-xs">
           <span className={cn('font-semibold', l === 1 ? 'text-amber-300' : 'text-brand-300')}>

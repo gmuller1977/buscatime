@@ -1,5 +1,5 @@
 import { StarRating } from '@/components/ui/StarRating';
-import { NIVEIS } from '@/lib/nivel';
+import { niveisDoEsporte, nomeDoNivel } from '@/lib/nivel';
 import { SEXO } from '@/lib/sexo';
 import { ESPORTES_ATIVOS, SPORTS, posicoesDoCadastro, soBusca } from '@/lib/sports';
 import { cn } from '@/lib/utils';
@@ -13,8 +13,6 @@ import type { Player, Sexo, SkillLevel, SportId } from '@/types';
  * posição (só esporte com posições, hoje o vôlei) fica em `Player.positions`.
  */
 
-/** Raquete: 3 níveis (Iniciante, Intermediário, Avançado), como no site */
-const NIVEIS_RAQUETE: SkillLevel[] = [2, 3, 4];
 
 export function esportesDoJogador(p: Pick<Player, 'skills'>): SportId[] {
   return ESPORTES_ATIVOS.filter((s) => p.skills[s] != null);
@@ -82,14 +80,14 @@ export function EsportesDoAtleta({
             <div className="mt-1.5">
               {soBusca(s) ? (
                 <div className="flex flex-wrap gap-2">
-                  {NIVEIS_RAQUETE.map((n) => (
+                  {niveisDoEsporte(s).map((n) => (
                     <button
                       key={n}
                       type="button"
                       onClick={() => onChange({ ...skills, [s]: n }, positions)}
                       className={chip(nivel === n)}
                     >
-                      {NIVEIS[n].nome}
+                      {nomeDoNivel(n, s)}
                     </button>
                   ))}
                 </div>

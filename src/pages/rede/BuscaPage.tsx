@@ -5,7 +5,7 @@ import { useJogosDaRede } from '@/lib/rede/jogos';
 import { Bell, List, LocateFixed, Map as MapaIcone, Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
-import { NIVEIS } from '@/lib/nivel';
+import { niveisDoEsporte, nomeDoNivel } from '@/lib/nivel';
 import { SPORTS } from '@/lib/sports';
 import { ESPORTES_DA_BUSCA, esporteDoJogo, nomeDoFormato } from '@/lib/rede/esportes';
 import type { SkillLevel } from '@/types';
@@ -386,6 +386,8 @@ export function FiltrosRedePage() {
   const muda = (p: Partial<Filtros>) => setF((x) => ({ ...x, ...p }));
   const r = calcular(f);
   const n = f.soComVaga ? r.comVaga.length : r.comVaga.length + r.lotados.length;
+  // Filtro só com o padel: o nível usa as categorias dele
+  const soPadel = f.esportes?.length === 1 && f.esportes[0] === 'padel';
 
   return (
     <Pagina
@@ -459,9 +461,10 @@ export function FiltrosRedePage() {
         ))}
       </Grupo>
       <Grupo titulo="Nível do jogo">
-        {([1, 2, 3, 4, 5] as SkillLevel[]).map((n) => (
+        {/* Só padel no filtro: as categorias dele (29/12/2026); senão, os nomes de sempre */}
+        {(soPadel ? niveisDoEsporte('padel') : ([1, 2, 3, 4, 5] as SkillLevel[])).map((n) => (
           <Chip key={n} ativo={f.niveis.includes(n)} onClick={() => muda({ niveis: alterna(f.niveis, n) })}>
-            {NIVEIS[n].nome}
+            {nomeDoNivel(n, soPadel ? 'padel' : null)}
           </Chip>
         ))}
       </Grupo>

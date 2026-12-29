@@ -26,8 +26,8 @@ import { Button } from '@/components/ui/Button';
 const InscritosDoJogo = lazy(() => import('@/components/rede/InscritosDoJogo'));
 const GerenciarJogoDaAgenda = lazy(() => import('@/components/rede/GerenciarJogoDaAgenda'));
 import { cn, initials } from '@/lib/utils';
-import { NIVEIS } from '@/lib/nivel';
-import { mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
+import { nivelDoEsporte } from '@/lib/nivel';
+import { esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
 import {
   PISO,
   PUBLICO,
@@ -423,7 +423,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
             {jogo.sistema && <span className="text-ink-400"> · sistema {jogo.sistema}</span>}
           </Linha>
           <Linha icone={<Gauge size={18} />}>
-            <NivelExplicado nivel={jogo.nivel} />
+            <NivelExplicado nivel={jogo.nivel} jogo={jogo} />
           </Linha>
           <Linha icone={<Wallet size={18} />}>
             {jogo.avulso && mensalista ? (
@@ -508,7 +508,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
               Quem confirma a vaga é ele.
             </p>
             <p className="mt-3 text-xs text-ink-400">
-              Nível médio da turma: <strong className="text-ink-200">{NIVEIS[jogo.nivel].nome}</strong>
+              Nível médio da turma: <strong className="text-ink-200">{nivelDoEsporte(jogo.nivel, esporteDoJogo(jogo)).nome}</strong>
             </p>
           </section>
           )
@@ -524,7 +524,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
             <BolinhasDeVagas jogo={jogo} pedido={pedido} max={20} />
           </div>
           <p className="mt-3 text-xs text-ink-400">
-            Nível médio da turma: <strong className="text-ink-200">{NIVEIS[jogo.nivel].nome}</strong>
+            Nível médio da turma: <strong className="text-ink-200">{nivelDoEsporte(jogo.nivel, esporteDoJogo(jogo)).nome}</strong>
           </p>
           {isCloudAvailable &&
             !jaFoi &&
@@ -677,12 +677,12 @@ function Linha({ icone, children }: { icone: React.ReactNode; children: React.Re
   );
 }
 
-function NivelExplicado({ nivel }: { nivel: JogoAberto['nivel'] }) {
+function NivelExplicado({ nivel, jogo }: { nivel: JogoAberto['nivel']; jogo: Pick<JogoAberto, 'esporte'> }) {
   const [aberto, setAberto] = useState(false);
   return (
     <button type="button" onClick={() => setAberto((a) => !a)} className="text-left">
-      Nível {NIVEIS[nivel].nome} <span className="text-[13px] text-brand-300">{aberto ? 'fechar' : 'o que é?'}</span>
-      {aberto && <span className="mt-0.5 block text-[13px] text-ink-400">{NIVEIS[nivel].descricao}</span>}
+      {esporteDoJogo(jogo) === 'padel' ? '' : 'Nível '}{nivelDoEsporte(nivel, esporteDoJogo(jogo)).nome} <span className="text-[13px] text-brand-300">{aberto ? 'fechar' : 'o que é?'}</span>
+      {aberto && <span className="mt-0.5 block text-[13px] text-ink-400">{nivelDoEsporte(nivel, esporteDoJogo(jogo)).descricao}</span>}
     </button>
   );
 }

@@ -4,7 +4,7 @@ import { LogOut, Pencil } from 'lucide-react';
 import { isCloudAvailable } from '@/lib/sessao';
 import type { Retrospecto } from '@/lib/rede/agendaNuvem';
 import { initials } from '@/lib/utils';
-import { NIVEIS } from '@/lib/nivel';
+import { NIVEIS, nomeDoNivel } from '@/lib/nivel';
 import { SPORTS } from '@/lib/sports';
 import { JOGO_PASSADO, passou, situacaoAtual, useRede } from '@/lib/rede/demo';
 import { useTodosOsJogos } from '@/lib/rede/jogos';
@@ -75,7 +75,7 @@ export function PerfilRedePage() {
                 {conta.esportes?.length
                   ? conta.esportes.map((e) => (
                       <span key={e.esporte} className="block">
-                        {`${SPORTS[e.esporte].emoji} ${SPORTS[e.esporte].name}${e.nivel ? ` · ${NIVEIS[e.nivel].nome}` : ''}`}
+                        {`${SPORTS[e.esporte].emoji} ${SPORTS[e.esporte].name}${e.nivel ? ` · ${nomeDoNivel(e.nivel, e.esporte)}` : ''}`}
                       </span>
                     ))
                   : [conta.posicao, conta.nivel ? NIVEIS[conta.nivel].nome : ''].filter(Boolean).join(' · ') ||

@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarCheck, Clock, Lock, MapPin, RotateCcw, Search, Spark
 import { LogoIcon } from '@/components/ui/Logo';
 import { cn, initials } from '@/lib/utils';
 import { nomeDoNivel } from '@/lib/nivel';
-import { mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
+import { esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
 import { hasSavedSession, isCloudAvailable } from '@/lib/sessao';
 import { lerResumoDaConta, ouvirResumoDaConta } from '@/lib/rede/resumoDaConta';
 import {
@@ -310,7 +310,7 @@ export function CartaoJogoAberto({ jogo }: { jogo: JogoAberto }) {
       <span className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
         {/* Selo do esporte (085) */}
         <Etiqueta>{seloDoEsporte(jogo)}</Etiqueta>
-        <Etiqueta>{nomeDoNivel(jogo.nivel)}</Etiqueta>
+        <Etiqueta>{nomeDoNivel(jogo.nivel, esporteDoJogo(jogo))}</Etiqueta>
         <Etiqueta>{nomeDoFormato(jogo.formato)}</Etiqueta>
         <Etiqueta>{PUBLICO[jogo.publico]}</Etiqueta>
         {mostraPiso(jogo) && <Etiqueta>{PISO[jogo.piso]}</Etiqueta>}
