@@ -1,7 +1,7 @@
 import { COR, caber, carregarImagem, fonte, retangulo } from '@/lib/imagemDaLista';
 import { nomeDoNivel } from '@/lib/nivel';
 import { esporteDoJogo, mostraPiso, nomeDoFormato } from '@/lib/rede/esportes';
-import { SPORTS } from '@/lib/sports';
+import { nomeDaModalidade } from '@/lib/sports';
 import { PISO, PUBLICO, reais, type JogoAberto } from '@/lib/rede/demo';
 
 /**
@@ -66,7 +66,7 @@ export type DivulgacaoDoJogo = Pick<JogoAberto, 'titulo' | 'grupo' | 'quando' | 
   Partial<
     Pick<
       JogoAberto,
-      'duracaoMin' | 'bairro' | 'cidade' | 'uf' | 'piso' | 'publico' | 'formato' | 'nivel' | 'avulso' | 'convidadosEntramEm' | 'esporte'
+      'duracaoMin' | 'bairro' | 'cidade' | 'uf' | 'piso' | 'publico' | 'formato' | 'nivel' | 'avulso' | 'convidadosEntramEm' | 'esporte' | 'modalidade'
     >
   > & {
     vagas: number | null;
@@ -195,12 +195,12 @@ function desenhar(
   let x = PAD;
   const raquete = !mostraPiso(j);
   for (const t of [
-    raquete && SPORTS[esporteDoJogo(j)].name,
+    raquete && nomeDaModalidade(esporteDoJogo(j), j.modalidade),
     j.tipo,
     !raquete && j.piso && PISO[j.piso],
     j.publico && PUBLICO[j.publico],
     j.formato && nomeDoFormato(j.formato),
-    j.nivel != null && (esporteDoJogo(j) === 'padel' ? nomeDoNivel(j.nivel, 'padel') : `Nível ${nomeDoNivel(j.nivel)}`),
+    j.nivel != null && (esporteDoJogo(j) === 'padel' ? nomeDoNivel(j.nivel, 'padel') : `Nível ${nomeDoNivel(j.nivel, esporteDoJogo(j))}`),
   ]) {
     if (!t) continue;
     ctx.font = fonte(700, 30);

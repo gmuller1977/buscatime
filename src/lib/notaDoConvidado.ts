@@ -54,6 +54,12 @@ const TECNICOS: Record<SportId, CriterioDoConvidado[]> = {
   tenis: RAQUETE,
   beach_tenis: RAQUETE,
   padel: RAQUETE,
+  // Eventos (29/12/2026): só os comportamentais
+  corrida: [],
+  bike: [],
+  caminhada: [],
+  trilha: [],
+  outro: [],
 };
 
 const COMPORTAMENTAIS: CriterioDoConvidado[] = [

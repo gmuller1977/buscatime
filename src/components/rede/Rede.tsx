@@ -311,7 +311,7 @@ export function CartaoJogoAberto({ jogo }: { jogo: JogoAberto }) {
         {/* Selo do esporte (085) */}
         <Etiqueta>{seloDoEsporte(jogo)}</Etiqueta>
         <Etiqueta>{nomeDoNivel(jogo.nivel, esporteDoJogo(jogo))}</Etiqueta>
-        <Etiqueta>{nomeDoFormato(jogo.formato)}</Etiqueta>
+        {nomeDoFormato(jogo.formato) && <Etiqueta>{nomeDoFormato(jogo.formato)}</Etiqueta>}
         <Etiqueta>{PUBLICO[jogo.publico]}</Etiqueta>
         {mostraPiso(jogo) && <Etiqueta>{PISO[jogo.piso]}</Etiqueta>}
       </span>

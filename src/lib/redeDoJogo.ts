@@ -1,4 +1,4 @@
-import { soBusca } from '@/lib/sports';
+import { eEvento, soBusca } from '@/lib/sports';
 import type { SportId } from '@/types';
 
 /**
@@ -15,7 +15,8 @@ export interface DadosDaRede {
   piso: 'quadra' | 'praia';
   publico: 'misto' | 'masculino' | 'feminino';
   /** Simples e dupla: raquete (migração 085) */
-  formato: '6x6' | '4x4' | '2x2' | 'simples' | 'dupla';
+  /** 'livre': evento de outra modalidade, sem formato (104) */
+  formato: '6x6' | '4x4' | '2x2' | 'simples' | 'dupla' | 'livre';
   /** null = sem limite (lista aberta sem vagas, migração 081) */
   vagas: number | null;
   entrada: 'direta' | 'aprovacao';
@@ -43,6 +44,8 @@ export function cidadeDoLocal(local?: string): string {
  * vôlei, o padrão de antes.
  */
 export function camposDaRedePorEsporte(sport: SportId): Pick<DadosDaRede, 'formato' | 'nivel' | 'piso'> {
+  // Evento (corrida, bike…, 104): sem formato nem quadra/areia
+  if (eEvento(sport)) return { formato: 'livre', nivel: 3, piso: 'quadra' };
   if (!soBusca(sport)) return { formato: '6x6', nivel: 3, piso: 'quadra' };
   return { formato: 'dupla', nivel: 3, piso: sport === 'beach_tenis' ? 'praia' : 'quadra' };
 }

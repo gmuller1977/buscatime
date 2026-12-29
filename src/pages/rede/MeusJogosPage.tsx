@@ -16,7 +16,7 @@ import {
   useRede,
 } from '@/lib/rede/demo';
 import { Pagina, SeloDoPedido, TextoDeVagas, TopoDaRede } from '@/components/rede/Rede';
-import { SPORTS } from '@/lib/sports';
+import { SPORTS, nomeDaModalidade } from '@/lib/sports';
 import { ConviteDoAmador } from '@/components/rede/ConviteDoAmador';
 import { JogosDosMeusGrupos } from '@/components/rede/JogosDosMeusGrupos';
 
@@ -110,6 +110,16 @@ export function MeusJogosPage() {
             Novo jogo
           </Link>
         </div>
+        {/* Guilherme, 29/12/2026: "novo evento" com modalidades abertas
+            (corrida, bike, futebol, caminhada, trilha etc.) */}
+        <Link
+          to="/publicar?evento=1"
+          className="mt-3 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand-500/50 px-4 text-[15px] font-semibold text-brand-200 active:bg-brand-500/10"
+        >
+          <Plus size={18} strokeWidth={2.5} />
+          Novo evento
+          <span className="font-normal text-ink-300">· corrida, bike, trilha…</span>
+        </Link>
         {convite && <ConviteDoAmador />}
         {!convite && !conviteFechado && meus.length > 0 && resumo?.grupos === 0 && (
           <ConviteDoAmador
@@ -127,7 +137,7 @@ export function MeusJogosPage() {
               {faltaFinalizar.map((j) => (
                 <Link key={j.id} to={`/j/${j.id}`} className="block rounded-2xl border border-amber-400/40 bg-ink-900 p-4">
                   <span className="block text-[13px] font-semibold text-brand-300">{quandoCurto(j.quando)}</span>
-                  <span className="block font-bold text-ink-50">{j.titulo || `${SPORTS[j.esporte]?.emoji ?? ''} ${SPORTS[j.esporte]?.name ?? 'Jogo'}`}</span>
+                  <span className="block font-bold text-ink-50">{j.titulo || `${SPORTS[j.esporte]?.emoji ?? ''} ${nomeDaModalidade(j.esporte, j.modalidade)}`}</span>
                   <span className="block text-sm text-ink-400">{j.local.split(' https://')[0]}</span>
                   <span className="mt-2 inline-block rounded-md bg-amber-400/15 px-2 py-1 text-xs font-semibold text-amber-200">
                     O jogo já aconteceu: ponha times e placar

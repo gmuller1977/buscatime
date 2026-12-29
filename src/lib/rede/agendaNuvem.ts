@@ -18,6 +18,8 @@ export interface JogoDaAgenda {
   quando: string;
   local: string;
   esporte: SportId;
+  /** 104: nome livre da "Outra modalidade" */
+  modalidade?: string | null;
   descricao: string;
   valorCents: number | null;
   status: 'programado' | 'encerrado' | 'cancelado';
@@ -82,6 +84,8 @@ export interface MinhaAgenda {
 export interface JogoParaPublicar {
   id?: string;
   esporte: SportId;
+  /** 104: nome livre quando o esporte é 'outro' */
+  modalidade?: string;
   titulo: string;
   /** ISO com fuso */
   quando: string;

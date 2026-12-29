@@ -26,6 +26,7 @@ export function CamposDaRede({
   gratis: gratisNoJogo,
   doSite = false,
   semOnde = false,
+  evento = false,
 }: {
   valor: DadosDaRede;
   muda: (p: Partial<DadosDaRede>) => void;
@@ -48,6 +49,8 @@ export function CamposDaRede({
   doSite?: boolean;
   /** Quadra/Areia já escolhido no próprio formulário do jogo (102) */
   semOnde?: boolean;
+  /** Evento de outra modalidade (104): sem Onde nem Formato */
+  evento?: boolean;
 }) {
   const n = l.vagas ?? 4;
   const raquete = soBusca(esporte);
@@ -95,7 +98,7 @@ export function CamposDaRede({
       </>
       )}
 
-      <p className="mt-4 text-sm font-medium text-ink-200">Nível do jogo</p>
+      <p className="mt-4 text-sm font-medium text-ink-200">{evento ? 'Nível' : 'Nível do jogo'}</p>
       <div className="mt-1 flex flex-wrap gap-2">
         {niveis.map((n) => (
           <Pilula key={n} ativo={l.nivel === n} onClick={() => muda({ nivel: n })}>
@@ -105,7 +108,7 @@ export function CamposDaRede({
       </div>
 
       {/* Raquete: a quadra é do esporte (beach tennis na areia), não se escolhe */}
-      {!raquete && !semOnde && (
+      {!raquete && !semOnde && !evento && (
       <Grupo titulo="Onde">
         <Pilula ativo={l.piso === 'quadra'} onClick={() => muda({ piso: 'quadra' })}>
           Quadra
@@ -115,14 +118,14 @@ export function CamposDaRede({
         </Pilula>
       </Grupo>
       )}
-      <Grupo titulo="Quem joga">
+      <Grupo titulo={evento ? 'Quem participa' : 'Quem joga'}>
         {(['misto', 'masculino', 'feminino'] as const).map((p) => (
           <Pilula key={p} ativo={l.publico === p} onClick={() => muda({ publico: p })}>
             {p[0].toUpperCase() + p.slice(1)}
           </Pilula>
         ))}
       </Grupo>
-      <Grupo titulo="Formato">
+      {!evento && <Grupo titulo="Formato">
         {raquete
           ? (['simples', 'dupla'] as const).map((f) => (
               <Pilula key={f} ativo={l.formato === f} onClick={() => muda({ formato: f })}>
@@ -134,7 +137,7 @@ export function CamposDaRede({
                 {f}
               </Pilula>
             ))}
-      </Grupo>
+      </Grupo>}
       {doSite ? null : gratis ? (
         /* Grátis (086): sem entrada nem prazo do Pix; tudo direto com o
            organizador, pelo WhatsApp ou pela conversa no site (090) */

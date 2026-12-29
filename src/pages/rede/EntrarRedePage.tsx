@@ -11,7 +11,7 @@ import {
 } from "@/lib/rede/fichaNuvem";
 import { Button } from "@/components/ui/Button";
 import { niveisDoEsporte, nivelDoEsporte } from "@/lib/nivel";
-import { ESPORTES_DA_BUSCA } from "@/lib/rede/esportes";
+import { ESPORTES_DA_FICHA } from "@/lib/rede/esportes";
 import { LADOS_DO_PADEL, SPORTS } from "@/lib/sports";
 import type { SkillLevel, SportId } from "@/types";
 import {
@@ -750,7 +750,7 @@ function Perfil({
               Marque um ou mais. A busca mostra primeiro os jogos deles.
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {ESPORTES_DA_BUSCA.map((sp) => (
+              {ESPORTES_DA_FICHA.map((sp) => (
                 <Chip
                   key={sp.id}
                   ativo={esportes.some((e) => e.esporte === sp.id)}

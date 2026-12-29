@@ -15,7 +15,7 @@ import { emailDaSessaoSalva, isCloudAvailable } from '@/lib/sessao';
 export type Piso = 'quadra' | 'praia';
 export type Publico = 'misto' | 'masculino' | 'feminino';
 /** Simples e dupla: raquete (migração 085) */
-export type Formato = '6x6' | '4x4' | '2x2' | 'simples' | 'dupla';
+export type Formato = '6x6' | '4x4' | '2x2' | 'simples' | 'dupla' | 'livre';
 export type Entrada = 'direta' | 'aprovacao';
 
 export interface JogoAberto {
@@ -71,6 +71,8 @@ export interface JogoAberto {
   semLimite?: boolean;
   /** 085: esporte do jogo; ausente = vôlei */
   esporte?: SportId;
+  /** 104: nome livre da "Outra modalidade" (Remo, Crossfit…) */
+  modalidade?: string | null;
 }
 
 // ---------------------------------------------------------------------------

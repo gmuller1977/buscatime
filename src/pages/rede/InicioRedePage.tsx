@@ -221,7 +221,7 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
           {reais(jogo.valorCents).replace(',00', '')}
         </span>
         <span className="absolute bottom-2 left-3 text-xs font-semibold text-ink-100">
-          {seloDoEsporte(jogo)} · {mostraPiso(jogo) && `${PISO[jogo.piso]} · `}{nomeDoFormato(jogo.formato)}
+          {[seloDoEsporte(jogo), mostraPiso(jogo) && PISO[jogo.piso], nomeDoFormato(jogo.formato)].filter(Boolean).join(' · ')}
         </span>
       </span>
       <span className="block p-3">

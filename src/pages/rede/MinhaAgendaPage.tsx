@@ -4,7 +4,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   Plus,
   ChevronRight,
@@ -25,7 +31,13 @@ import { ConviteDoAmador } from "@/components/rede/ConviteDoAmador";
 import { ChamadaDosPlanos } from "@/components/rede/ChamadaDosPlanos";
 import { faltamConfirmar, useRede, quandoCurto } from "@/lib/rede/demo";
 import { useTodosOsJogos } from "@/lib/rede/jogos";
-import { SPORTS, esportesParaEscolher } from "@/lib/sports";
+import {
+  MODALIDADES_DE_EVENTO,
+  SPORTS,
+  eEvento,
+  esportesParaEscolher,
+  nomeDaModalidade,
+} from "@/lib/sports";
 import { centavosParaCampo, reaisParaCentavos } from "@/lib/financeiro";
 import {
   camposDaRedePorEsporte,
@@ -160,7 +172,7 @@ export function MinhaAgendaPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-ink-100">
-                          {j.titulo || SPORTS[j.esporte]?.name}
+                          {j.titulo || nomeDaModalidade(j.esporte, j.modalidade)}
                         </span>
                         <span className="block text-xs text-ink-400">
                           {quandoCurto(j.quando)} · {j.inscritos}{" "}
@@ -223,7 +235,7 @@ function CartaoDaAgenda({
             )}
           </span>
           <span className="mt-0.5 block text-base leading-snug font-bold text-ink-50">
-            {SPORTS[j.esporte]?.emoji} {j.titulo || SPORTS[j.esporte]?.name}
+            {SPORTS[j.esporte]?.emoji} {j.titulo || nomeDaModalidade(j.esporte, j.modalidade)}
           </span>
           <span className="mt-1 flex items-center gap-1 text-[13px] text-ink-300">
             <MapPin size={14} className="shrink-0" />{" "}
@@ -290,11 +302,17 @@ export function AcoesDoJogoDaAgenda({
     setConfirmar(null);
     saiu();
   }
+  const ev = eventoDaAgenda(j);
+  const oJogo = ev ? "o evento" : "o jogo";
   return (
     <section className="mt-4 rounded-2xl border border-ink-800 bg-ink-900 p-4">
-      <h2 className="font-semibold text-ink-50">Seu jogo</h2>
+      <h2 className="font-semibold text-ink-50">{ev ? "Seu evento" : "Seu jogo"}</h2>
       {j.passou && (
-        <p className="mt-1 text-sm text-amber-200">O jogo já aconteceu. Finalize com os times e o placar para contar nos jogos, vitórias e derrotas de cada um.</p>
+        <p className="mt-1 text-sm text-amber-200">
+          {eEvento(j.esporte)
+            ? "O evento já aconteceu. Finalize para ele sair do site."
+            : `${ev ? "O evento" : "O jogo"} já aconteceu. Finalize com os times e o placar para contar nos jogos, vitórias e derrotas de cada um.`}
+        </p>
       )}
       {j.lotado && !j.passou && (
         <p className="mt-1 text-sm text-red-300">
@@ -331,7 +349,7 @@ export function AcoesDoJogoDaAgenda({
       ) : confirmar ? (
         <div className="mt-3 rounded-xl bg-ink-800 p-3">
           <p className="text-sm text-ink-100">
-            Cancelar o jogo? Ele sai do site. Avise quem se inscreveu.
+            Cancelar {oJogo}? Ele sai do site. Avise quem se inscreveu.
           </p>
           {erro && <p className="mt-2 text-sm text-red-300">{erro}</p>}
           <div className="mt-2 flex gap-2">
@@ -349,7 +367,7 @@ export function AcoesDoJogoDaAgenda({
               className="flex-1"
               onClick={() => fechar(true)}
             >
-              Cancelar o jogo
+              Cancelar {oJogo}
             </Button>
           </div>
         </div>
@@ -366,14 +384,14 @@ export function AcoesDoJogoDaAgenda({
               onClick={() => setConfirmar("finalizar")}
               className="h-11 rounded-xl bg-ink-800 text-sm font-semibold text-ink-100"
             >
-              Finalizar o jogo
+              Finalizar {oJogo}
             </button>
           </div>
           <button
             onClick={() => setConfirmar("cancelar")}
             className="mt-2 h-11 w-full rounded-xl text-sm font-semibold text-red-300"
           >
-            Cancelar o jogo
+            Cancelar {oJogo}
           </button>
         </>
       )}
@@ -399,13 +417,16 @@ function FinalizarComPlacar({
   pronto: () => void;
 }) {
   const [jogadores, setJogadores] = useState<JogadorDoJogo[] | null>(null);
-  const [sem095, setSem095] = useState(false);
+  // Corrida, bike, trilha… não têm times nem placar (104): só finaliza
+  const semPlacarDoEvento = eEvento(j.esporte);
+  const [sem095, setSem095] = useState(semPlacarDoEvento);
   const [lado, setLado] = useState<Record<string, "A" | "B">>({});
   const [placarA, setPlacarA] = useState("");
   const [placarB, setPlacarB] = useState("");
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
   useEffect(() => {
+    if (semPlacarDoEvento) return;
     let vivo = true;
     void jogadoresDoJogo(j.id).then((r) => {
       if (!vivo) return;
@@ -416,7 +437,7 @@ function FinalizarComPlacar({
     return () => {
       vivo = false;
     };
-  }, [j.id]);
+  }, [j.id, semPlacarDoEvento]);
 
   function tocar(id: string, t: "A" | "B") {
     setLado((l) => {
@@ -447,10 +468,12 @@ function FinalizarComPlacar({
     "w-16 rounded-xl bg-ink-950 px-2 py-2.5 text-center text-2xl font-extrabold text-ink-50 outline-none";
   return (
     <div className="mt-3 rounded-xl bg-ink-800 p-3">
-      <p className="text-sm font-semibold text-ink-50">Finalizar o jogo</p>
+      <p className="text-sm font-semibold text-ink-50">
+        {semPlacarDoEvento ? "Finalizar o evento" : "Finalizar o jogo"}
+      </p>
       {sem095 ? (
         <p className="mt-1 text-sm text-ink-300">
-          O jogo sai do site e vai para Anteriores.
+          {semPlacarDoEvento ? "O evento" : "O jogo"} sai do site e vai para Anteriores.
         </p>
       ) : (
         <>
@@ -588,21 +611,32 @@ export function PublicarJogoPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const conta = useRede((s) => s.conta);
+  const [busca] = useSearchParams();
   const { carregando, erro: erroDaAgenda, semConta, a } = useAgenda();
   if (!conta || semConta)
     return (
       <Navigate
-        to={`/rede/entrar?volta=/publicar${id ? `/${id}` : ""}`}
+        to={`/rede/entrar?volta=/publicar${id ? `/${id}` : ""}${busca.get("evento") ? "?evento=1" : ""}`}
         replace
       />
     );
   const jogo = id ? a?.jogos.find((j) => j.id === id) : undefined;
+  // "Novo evento" (Guilherme, 29/12/2026): outras modalidades, com o nome livre
+  const evento = jogo
+    ? eventoDaAgenda(jogo)
+    : busca.get("evento") === "1";
   return (
     <Pagina>
       <TopoDaRede voltar={() => navigate(-1)} />
       <main className="mx-auto w-full max-w-lg px-4 pt-6 pb-16 md:px-6">
         <h1 className="text-2xl font-extrabold text-ink-50">
-          {id ? "Editar o jogo" : "Publicar um jogo"}
+          {evento
+            ? id
+              ? "Editar o evento"
+              : "Publicar um evento"
+            : id
+              ? "Editar o jogo"
+              : "Publicar um jogo"}
         </h1>
         {carregando ? (
           <p className="mt-6 text-sm text-ink-400">Carregando…</p>
@@ -613,19 +647,27 @@ export function PublicarJogoPage() {
         ) : id && !jogo ? (
           <p className="mt-6 text-sm text-ink-400">Jogo não encontrado.</p>
         ) : (
-          <FormDaAgenda agenda={a!} jogo={jogo} />
+          <FormDaAgenda agenda={a!} jogo={jogo} evento={evento} />
         )}
       </main>
     </Pagina>
   );
 }
 
+/** Evento de outra modalidade (104): corrida, bike…, ou futebol publicado pelo "Novo evento" */
+function eventoDaAgenda(j: Pick<JogoDaAgenda, "esporte" | "rede">): boolean {
+  return eEvento(j.esporte) || j.rede?.formato === "livre";
+}
+
 function FormDaAgenda({
   agenda,
   jogo,
+  evento = false,
 }: {
   agenda: MinhaAgenda;
   jogo?: JogoDaAgenda;
+  /** "Novo evento": modalidades abertas, sem formato nem quadra/areia */
+  evento?: boolean;
 }) {
   const navigate = useNavigate();
   const conta = useRede((s) => s.conta);
@@ -638,8 +680,16 @@ function FormDaAgenda({
         return d;
       })();
   const [esporte, setEsporte] = useState<SportId>(
-    jogo?.esporte ?? conta?.esportes?.[0]?.esporte ?? "volei",
+    jogo?.esporte ??
+      (evento
+        ? (conta?.esportes?.find((e) =>
+            MODALIDADES_DE_EVENTO.includes(e.esporte),
+          )?.esporte ?? "corrida")
+        : (conta?.esportes?.find((e) => !eEvento(e.esporte))?.esporte ??
+          "volei")),
   );
+  const [modalidade, setModalidade] = useState(jogo?.modalidade ?? "");
+  const [erroModalidade, setErroModalidade] = useState("");
   const [titulo, setTitulo] = useState(jogo?.titulo ?? "");
   const [data, setData] = useState(dataLocal(inicio));
   const [hora, setHora] = useState(horaLocal(inicio));
@@ -647,7 +697,7 @@ function FormDaAgenda({
   const [descricao, setDescricao] = useState(jogo?.descricao ?? "");
   const [valor, setValor] = useState(centavosParaCampo(jogo?.valorCents));
   const [rede, setRede] = useState<DadosDaRede>(() => ({
-    ...dadosIniciais(jogo?.local, 4, jogo?.esporte ?? "volei"),
+    ...dadosIniciais(jogo?.local, 4, esporte),
     ...(jogo?.rede ?? {}),
     vagas: null,
   }));
@@ -755,7 +805,18 @@ function FormDaAgenda({
     setErro("");
     setErroCidade("");
     setErroZap("");
-    if (local.trim().length < 2) return setErro("Escreva o local do jogo.");
+    setErroModalidade("");
+    if (evento && esporte === "outro" && modalidade.trim().length < 2) {
+      setErroModalidade("Escreva a modalidade. Ex.: Remo, Crossfit, Stand up.");
+      document
+        .getElementById("campo-modalidade")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (local.trim().length < 2)
+      return setErro(
+        evento ? "Escreva o local do evento." : "Escreva o local do jogo.",
+      );
     // A cidade sai do local; sem achar, o campo aparece e o aviso fica nele
     if (rede.cidade.trim().length < 2) {
       if (onde !== "buscando") setOnde("nao");
@@ -788,6 +849,7 @@ function FormDaAgenda({
     const r = await publicarJogoDaAgenda({
       id: jogo?.id,
       esporte,
+      modalidade: esporte === "outro" ? modalidade.trim() : undefined,
       titulo: titulo.trim(),
       quando: quando.toISOString(),
       local: local.trim(),
@@ -801,7 +863,8 @@ function FormDaAgenda({
       nivel: rede.nivel,
       piso: rede.piso,
       publico: rede.publico,
-      formato: rede.formato,
+      // Evento não tem formato (6x6, dupla): "livre" (104)
+      formato: evento ? "livre" : rede.formato,
     });
     setEnviando(false);
     if (!r.ok) return setErro(r.erro);
@@ -811,9 +874,14 @@ function FormDaAgenda({
   return (
     <div className="mt-4 space-y-4">
       <div>
-        <span className="text-sm font-medium text-ink-200">Esporte</span>
+        <span className="text-sm font-medium text-ink-200">
+          {evento ? "Modalidade" : "Esporte"}
+        </span>
         <div className="mt-1 grid grid-cols-2 gap-2">
-          {esportesParaEscolher(jogo?.esporte).map((s) => (
+          {(evento
+            ? MODALIDADES_DE_EVENTO.map((id) => SPORTS[id])
+            : esportesParaEscolher(jogo?.esporte)
+          ).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -825,20 +893,43 @@ function FormDaAgenda({
                   : "border-ink-700 bg-ink-800 text-ink-100",
               )}
             >
-              <span aria-hidden>{s.emoji}</span> {s.name}
+              <span aria-hidden>{s.emoji}</span>{" "}
+              {s.id === "outro" ? "Outra" : s.name}
             </button>
           ))}
         </div>
+        {evento && esporte === "outro" && (
+          <label id="campo-modalidade" className="mt-3 block">
+            <span className="text-sm font-medium text-ink-200">
+              Qual modalidade?
+            </span>
+            <input
+              value={modalidade}
+              onChange={(e) => {
+                setModalidade(e.target.value);
+                setErroModalidade("");
+              }}
+              maxLength={40}
+              placeholder="Ex.: Remo, Crossfit, Stand up"
+              className={`${input} mt-1 ${erroModalidade ? "border border-red-400" : ""}`}
+            />
+            {erroModalidade && (
+              <span className="mt-1 block text-[13px] text-red-300">
+                {erroModalidade}
+              </span>
+            )}
+          </label>
+        )}
       </div>
       <label className="block">
         <span className="text-sm font-medium text-ink-200">
-          Nome do jogo (opcional)
+          {evento ? "Nome do evento (opcional)" : "Nome do jogo (opcional)"}
         </span>
         <input
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
           maxLength={60}
-          placeholder={`Ex.: ${SPORTS[esporte].name} de quinta`}
+          placeholder={`Ex.: ${esporte === "outro" ? modalidade.trim() || "Remada" : SPORTS[esporte].name} de ${evento ? "domingo" : "quinta"}`}
           className={`${input} mt-1`}
         />
       </label>
@@ -873,7 +964,11 @@ function FormDaAgenda({
           onChange={(e) => setDescricao(e.target.value)}
           maxLength={200}
           rows={2}
-          placeholder="Ex.: trazer bola, quadra coberta"
+          placeholder={
+            evento
+              ? "Ex.: percurso de 8 km, encontro no portão principal"
+              : "Ex.: trazer bola, quadra coberta"
+          }
           className={`${input} mt-1 resize-none`}
         />
       </label>
@@ -906,6 +1001,7 @@ function FormDaAgenda({
           corrigir={() => setOnde("manual")}
           gratis
           doSite
+          evento={evento}
         />
       </div>
 
@@ -985,8 +1081,9 @@ function FormDaAgenda({
         {enviando ? "Publicando…" : jogo ? "Salvar" : "Publicar no site"}
       </Button>
       <p className="text-center text-xs text-ink-400">
-        O jogo aparece na busca do site. Lista de presença, sorteio e cobrança
-        pelo app são do plano Amador.
+        {evento
+          ? "O evento aparece na busca do site; quem se inscreve fala com você."
+          : "O jogo aparece na busca do site. Lista de presença, sorteio e cobrança pelo app são do plano Amador."}
       </p>
     </div>
   );

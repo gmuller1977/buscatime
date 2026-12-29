@@ -419,7 +419,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
             </span>
           </Linha>
           <Linha icone={<Users size={18} />}>
-            {seloDoEsporte(jogo)} · {mostraPiso(jogo) && `${PISO[jogo.piso]} · `}{PUBLICO[jogo.publico]} · {nomeDoFormato(jogo.formato)}
+            {seloDoEsporte(jogo)} · {mostraPiso(jogo) && `${PISO[jogo.piso]} · `}{PUBLICO[jogo.publico]}{nomeDoFormato(jogo.formato) && ` · ${nomeDoFormato(jogo.formato)}`}
             {jogo.sistema && <span className="text-ink-400"> · sistema {jogo.sistema}</span>}
           </Linha>
           <Linha icone={<Gauge size={18} />}>

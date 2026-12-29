@@ -312,6 +312,32 @@ checagens de `groups.sport`, `events.sport` e `jogos_na_rede.formato` e põe
 `esporte` em `rede_jogo_json`. Sem a 085, grupo ou jogo de raquete não grava
 na nuvem e o site trata todo jogo como vôlei. O vôlei não muda.
 
+### Eventos de outras modalidades (site, migração 104)
+
+Pedido do Guilherme (29/12/2026: "Adicione uma opção 'novo evento' com opções
+abertas para poder cadastrar eventos de outras modalidades além dos esportes
+já existentes. Por exemplo, corrida, bike, futebol, caminhada, trilha etc.").
+Na Agenda do site, embaixo do "+ Novo jogo", o botão "+ Novo evento" abre
+`/publicar?evento=1` (`PublicarJogoPage` com `evento`): Modalidade entre
+Corrida, Bike, Caminhada, Trilha, Futebol e Outra ("Qual modalidade?", nome
+livre até 40 letras, obrigatório). Esportes novos em `SPORTS` com
+`evento: true` e `soBusca` (`corrida`, `bike`, `caminhada`, `trilha`,
+`outro`; `MODALIDADES_DE_EVENTO`, `eEvento`, `nomeDaModalidade` em
+`lib/sports.ts`); continuam FORA de `ESPORTES_ATIVOS` (grupos e app não
+mudam). O evento não tem Onde (quadra/areia) nem Formato: grava
+`jogos_na_rede.formato = 'livre'` (também o futebol publicado como evento,
+que segue com placar em gols ao finalizar). Nível com 3 opções que falam de
+ritmo (`NIVEIS_EVENTO`). Editar abre no modo evento pela modalidade ou pelo
+formato 'livre' (`eventoDaAgenda`). "Seu evento", "Finalizar o evento" sem
+times nem placar (só o futebol tem). No site: selo com o nome da modalidade
+("🏅 Remo", `seloDoEsporte`), sem formato nem piso, chips da busca com as
+modalidades (`ESPORTES_DA_BUSCA`); a ficha do atleta oferece as modalidades
+menos a "Outra" (`ESPORTES_DA_FICHA`). Migração 104: checagens de
+`groups.sport`/`events.sport` com os ids novos, `events.modalidade`,
+formato 'livre', e `rede_salvar_jogo_da_agenda`, `rede_minha_agenda` e
+`rede_jogo_json` com a modalidade (remendo por `pg_get_functiondef`). Sem a
+104, publicar o evento é recusado pelo banco.
+
 ### Ficha do atleta com esportes (site, migração 087)
 
 Pedido do Guilherme (25/12/2026), publicado com o "ok" dele. A ficha do site (`/rede/entrar`, `Perfil` em

@@ -81,7 +81,20 @@ export const SPORTS: Record<SportId, SportConfig> = {
     positions: [],
     soBusca: true,
   },
+  // Eventos de outras modalidades (Guilherme, 29/12/2026: "novo evento com
+  // opções abertas… corrida, bike, futebol, caminhada, trilha etc."): só
+  // juntar gente, como a raquete, e sem formato nem quadra/areia
+  corrida: evento('corrida', 'Corrida', '🏃'),
+  bike: evento('bike', 'Bike', '🚴'),
+  caminhada: evento('caminhada', 'Caminhada', '🚶'),
+  trilha: evento('trilha', 'Trilha', '🥾'),
+  // "Outra": o nome da modalidade é livre (events.modalidade, migração 104)
+  outro: evento('outro', 'Outra modalidade', '🏅'),
 };
+
+function evento(id: SportId, name: string, emoji: string): SportConfig {
+  return { id, name, emoji, defaultTeamSize: 1, teamSizeOptions: [1], accent: 'brand', positions: [], soBusca: true, evento: true };
+}
 
 export const SPORT_LIST = Object.values(SPORTS);
 
@@ -114,6 +127,23 @@ export const LADOS_DO_PADEL = [
 export function posicoesDoCadastro(sport: SportId): { id: string; label: string }[] {
   if (sport === 'padel') return [...LADOS_DO_PADEL];
   return SPORTS[sport]?.positions ?? [];
+}
+
+/**
+ * Modalidades do "Novo evento" (agenda do site, 29/12/2026). O futebol entra
+ * aqui como evento avulso, embora siga fora dos grupos.
+ */
+export const MODALIDADES_DE_EVENTO: SportId[] = ['corrida', 'bike', 'caminhada', 'trilha', 'futebol', 'outro'];
+
+/** Modalidade de evento (sem formato, quadra/areia nem placar) */
+export function eEvento(sport: SportId | null | undefined): boolean {
+  return Boolean(sport && SPORTS[sport]?.evento);
+}
+
+/** "Corrida", "Futebol" ou o nome livre da "Outra modalidade" ("Remo") */
+export function nomeDaModalidade(sport: SportId, modalidade?: string | null): string {
+  if (sport === 'outro') return modalidade?.trim() || 'Outra modalidade';
+  return SPORTS[sport]?.name ?? 'Vôlei';
 }
 
 export const SPORT_LIST_ATIVOS = SPORT_LIST.filter((s) => ESPORTES_ATIVOS.includes(s.id));
@@ -150,4 +180,9 @@ export const KEEPER_POSITION: Record<SportId, string | null> = {
   tenis: null,
   beach_tenis: null,
   padel: null,
+  corrida: null,
+  bike: null,
+  caminhada: null,
+  trilha: null,
+  outro: null,
 };

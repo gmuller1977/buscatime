@@ -3,7 +3,10 @@
 // ─────────────────────────────────────────────────────────────
 
 /** Raquete (tênis, beach tennis, padel) desde 25/12/2026: só para juntar gente */
-export type SportId = 'futebol' | 'volei' | 'basquete' | 'tenis' | 'beach_tenis' | 'padel';
+export type SportId =
+  | 'futebol' | 'volei' | 'basquete' | 'tenis' | 'beach_tenis' | 'padel'
+  // Eventos de outras modalidades (Novo evento da agenda do site, 29/12/2026)
+  | 'corrida' | 'bike' | 'caminhada' | 'trilha' | 'outro';
 
 export interface SportConfig {
   id: SportId;
@@ -22,6 +25,12 @@ export interface SportConfig {
    * vagas, Pix e site, sem sorteio, placar, scout nem posições.
    */
   soBusca?: boolean;
+  /**
+   * Modalidade de evento (corrida, bike, caminhada, trilha, outra), do "Novo
+   * evento" da agenda do site (Guilherme, 29/12/2026): sem formato, quadra
+   * nem placar; só junta gente.
+   */
+  evento?: boolean;
 }
 
 export interface Position {

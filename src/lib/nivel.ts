@@ -1,4 +1,5 @@
 import type { SkillLevel, SportId } from '@/types';
+import { eEvento } from '@/lib/sports';
 
 /** Nome e explicação de cada nível (1 a 5), para o adm e o atleta não
  *  ficarem em dúvida entre um número e outro. O sorteio continua usando o
@@ -27,9 +28,18 @@ export const NIVEIS_PADEL: Record<SkillLevel, { nome: string; descricao: string 
   5: { nome: '3ª ou acima', descricao: 'Joga torneios fortes (3ª, 2ª, 1ª ou profissional).' },
 };
 
+/** Eventos (corrida, bike, caminhada, trilha, outra; 29/12/2026): ritmo, não jogo */
+export const NIVEIS_EVENTO: Record<SkillLevel, { nome: string; descricao: string }> = {
+  ...NIVEIS,
+  2: { nome: 'Iniciante', descricao: 'Está começando: ritmo leve, sem pressa.' },
+  3: { nome: 'Intermediário', descricao: 'Pratica com frequência: ritmo moderado.' },
+  4: { nome: 'Avançado', descricao: 'Treina sempre: ritmo forte e distâncias maiores.' },
+};
+
 /** Os níveis que o cadastro oferece em cada esporte */
 export function niveisDoEsporte(sport: SportId | null | undefined): SkillLevel[] {
   if (sport === 'padel') return [1, 2, 3, 4, 5];
+  if (eEvento(sport)) return [2, 3, 4];
   // Tênis e beach tennis: três níveis (pedido do Guilherme, 25/12/2026)
   if (sport === 'tenis' || sport === 'beach_tenis') return [2, 3, 4];
   return [1, 2, 3, 4, 5];
@@ -38,7 +48,7 @@ export function niveisDoEsporte(sport: SportId | null | undefined): SkillLevel[]
 /** Nome e explicação do nível no esporte (o padel fala em categoria) */
 export function nivelDoEsporte(n: number, sport?: SportId | null): { nome: string; descricao: string } {
   const k = Math.min(5, Math.max(1, Math.round(n))) as SkillLevel;
-  return (sport === 'padel' ? NIVEIS_PADEL : NIVEIS)[k];
+  return (sport === 'padel' ? NIVEIS_PADEL : eEvento(sport) ? NIVEIS_EVENTO : NIVEIS)[k];
 }
 
 export function nomeDoNivel(n: number, sport?: SportId | null): string {
