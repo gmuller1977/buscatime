@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -36,7 +36,7 @@ function Folha({ titulo, onClose, children }: { titulo: string; onClose: () => v
       <div
         role="dialog"
         aria-label={titulo}
-        className="safe-bottom relative max-h-[90vh] overflow-y-auto rounded-t-3xl border-t border-ink-700 bg-ink-900 px-4 pt-4 pb-5 md:w-full md:max-w-sm md:rounded-3xl md:border md:px-5"
+        className="relative max-h-[90vh] overflow-y-auto rounded-t-3xl border-t border-ink-700 bg-ink-900 px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:w-full md:max-w-sm md:rounded-3xl md:border md:px-5"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-700 md:hidden" />
         <div className="mb-3 flex items-center justify-between">
@@ -57,8 +57,98 @@ const campo =
 
 // ── Horário ──
 
-const MINUTOS = Array.from({ length: 12 }, (_, i) => i * 5);
+/**
+ * Roleta de rolar (pedido do Guilherme, 29/12/2026): duas colunas, hora e
+ * minuto, que se giram com o dedo, como no despertador do celular. Minuto de
+ * 1 em 1 (19:15, 19:07...). Cada coluna é uma lista com scroll-snap; o item
+ * parado na faixa do meio é o escolhido. Tocar num número leva ele ao meio.
+ */
+const ALTURA_ITEM = 48; // px
+const VISIVEIS = 5; // itens na janela (2 acima, o escolhido, 2 abaixo)
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
+const MINUTOS = Array.from({ length: 60 }, (_, i) => i);
+
+function Roleta({ itens, valor, onChange, rotulo }: { itens: number[]; valor: number; onChange: (v: number) => void; rotulo: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const parada = useRef<number | undefined>(undefined);
+  const [visto, setVisto] = useState(valor);
+
+  // Posição inicial, sem animação.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const i = Math.max(0, itens.indexOf(valor));
+    el.scrollTop = i * ALTURA_ITEM;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(parada.current), []);
+
+  function aoRolar() {
+    const el = ref.current;
+    if (!el) return;
+    const i = Math.min(itens.length - 1, Math.max(0, Math.round(el.scrollTop / ALTURA_ITEM)));
+    if (itens[i] !== visto) setVisto(itens[i]);
+    window.clearTimeout(parada.current);
+    parada.current = window.setTimeout(() => {
+      const j = Math.min(itens.length - 1, Math.max(0, Math.round(el.scrollTop / ALTURA_ITEM)));
+      onChange(itens[j]);
+    }, 120);
+  }
+
+  function irPara(i: number) {
+    ref.current?.scrollTo({ top: i * ALTURA_ITEM, behavior: 'smooth' });
+  }
+
+  function teclado(e: React.KeyboardEvent) {
+    const i = itens.indexOf(visto);
+    if (e.key === 'ArrowDown' && i < itens.length - 1) {
+      e.preventDefault();
+      irPara(i + 1);
+    } else if (e.key === 'ArrowUp' && i > 0) {
+      e.preventDefault();
+      irPara(i - 1);
+    }
+  }
+
+  const folga = ((VISIVEIS - 1) / 2) * ALTURA_ITEM;
+  return (
+    <div
+      ref={ref}
+      role="listbox"
+      aria-label={rotulo}
+      aria-activedescendant={`${rotulo}-${visto}`}
+      tabIndex={0}
+      onScroll={aoRolar}
+      onKeyDown={teclado}
+      className="no-scrollbar relative z-10 flex-1 snap-y snap-mandatory overflow-y-scroll overscroll-contain outline-none"
+      style={{
+        height: VISIVEIS * ALTURA_ITEM,
+        paddingTop: folga,
+        paddingBottom: folga,
+        maskImage: 'linear-gradient(to bottom, transparent, black 35%, black 65%, transparent)',
+        WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 35%, black 65%, transparent)',
+      }}
+    >
+      {itens.map((x, i) => (
+        <div
+          key={x}
+          id={`${rotulo}-${x}`}
+          role="option"
+          aria-selected={x === visto}
+          onClick={() => irPara(i)}
+          className={cn(
+            'flex snap-center items-center justify-center tabular-nums transition-colors select-none',
+            x === visto ? 'text-[34px] font-bold text-ink-50' : 'text-[24px] font-medium text-ink-500',
+          )}
+          style={{ height: ALTURA_ITEM }}
+        >
+          {pad(x)}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function CampoHorario({
   value,
@@ -77,8 +167,8 @@ export function CampoHorario({
 
   function abrir() {
     const [hh, mm] = (value || '20:00').split(':').map(Number);
-    setH(Number.isFinite(hh) ? hh : 20);
-    setM(Number.isFinite(mm) ? mm : 0);
+    setH(Number.isFinite(hh) && hh >= 0 && hh < 24 ? hh : 20);
+    setM(Number.isFinite(mm) && mm >= 0 && mm < 60 ? mm : 0);
     setAberto(true);
   }
 
@@ -90,40 +180,25 @@ export function CampoHorario({
       </button>
       {aberto && (
         <Folha titulo={titulo} onClose={() => setAberto(false)}>
-          <p className="mb-3 text-center text-4xl font-bold tabular-nums text-ink-50">
-            {pad(h)}:{pad(m)}
-          </p>
-          <p className="mb-1.5 text-xs font-medium text-ink-400">Hora</p>
-          <div className="grid grid-cols-6 gap-1.5">
-            {HORAS.map((x) => (
-              <button
-                key={x}
-                type="button"
-                onClick={() => setH(x)}
-                className={cn(
-                  'h-11 rounded-lg text-[15px] font-medium tabular-nums',
-                  x === h ? 'bg-brand-500 text-ink-950' : 'bg-ink-800 text-ink-200 active:bg-ink-700',
-                )}
-              >
-                {pad(x)}
-              </button>
-            ))}
+          <div className="relative mx-auto flex max-w-[260px] items-stretch">
+            {/* faixa do item escolhido */}
+            <div
+              className="pointer-events-none absolute inset-x-0 rounded-xl bg-ink-800"
+              style={{ top: ((VISIVEIS - 1) / 2) * ALTURA_ITEM, height: ALTURA_ITEM }}
+            />
+            <Roleta itens={HORAS} valor={h} onChange={setH} rotulo="Hora" />
+            <span
+              className="relative z-10 flex items-center px-1 text-[34px] font-bold text-ink-50"
+              style={{ height: VISIVEIS * ALTURA_ITEM }}
+            >
+              :
+            </span>
+            <Roleta itens={MINUTOS} valor={m} onChange={setM} rotulo="Minuto" />
           </div>
-          <p className="mt-4 mb-1.5 text-xs font-medium text-ink-400">Minutos</p>
-          <div className="grid grid-cols-6 gap-1.5">
-            {MINUTOS.map((x) => (
-              <button
-                key={x}
-                type="button"
-                onClick={() => setM(x)}
-                className={cn(
-                  'h-11 rounded-lg text-[15px] font-medium tabular-nums',
-                  x === m ? 'bg-brand-500 text-ink-950' : 'bg-ink-800 text-ink-200 active:bg-ink-700',
-                )}
-              >
-                {pad(x)}
-              </button>
-            ))}
+          <div className="mx-auto mt-1 flex max-w-[260px] text-center text-xs font-medium text-ink-500">
+            <span className="flex-1">hora</span>
+            <span className="px-1 opacity-0">:</span>
+            <span className="flex-1">minuto</span>
           </div>
           <button
             type="button"
