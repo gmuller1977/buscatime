@@ -99,27 +99,25 @@ export function MeusJogosPage() {
         {/* Agenda (Guilherme, 26/12/2026): os jogos em que a pessoa se
             inscreveu, e também os que ela organiza; o perfil, com jogos,
             vitórias e derrotas, foi para /perfil */}
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-extrabold text-ink-50">Agenda</h1>
-          {/* Guilherme, 26/12/2026: "na agenda colocar botão novo jogo" */}
+        <h1 className="text-2xl font-extrabold text-ink-50">Agenda</h1>
+        {/* Guilherme, 26/12/2026: "na agenda colocar botão novo jogo"; 29/12/2026:
+            "novo evento" (corrida, bike, trilha…) e "faça um botão de cada lado" */}
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <Link
             to="/publicar"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-[15px] font-semibold text-ink-950 active:bg-brand-600"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-3 text-[15px] font-semibold text-ink-950 active:bg-brand-600"
           >
             <Plus size={18} strokeWidth={2.5} />
             Novo jogo
           </Link>
+          <Link
+            to="/publicar?evento=1"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand-500/60 px-3 text-[15px] font-semibold text-brand-200 active:bg-brand-500/10"
+          >
+            <Plus size={18} strokeWidth={2.5} />
+            Novo evento
+          </Link>
         </div>
-        {/* Guilherme, 29/12/2026: "novo evento" com modalidades abertas
-            (corrida, bike, futebol, caminhada, trilha etc.) */}
-        <Link
-          to="/publicar?evento=1"
-          className="mt-3 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand-500/50 px-4 text-[15px] font-semibold text-brand-200 active:bg-brand-500/10"
-        >
-          <Plus size={18} strokeWidth={2.5} />
-          Novo evento
-          <span className="font-normal text-ink-300">· corrida, bike, trilha…</span>
-        </Link>
         {convite && <ConviteDoAmador />}
         {!convite && !conviteFechado && meus.length > 0 && resumo?.grupos === 0 && (
           <ConviteDoAmador
