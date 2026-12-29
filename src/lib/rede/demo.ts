@@ -36,7 +36,8 @@ export interface JogoAberto {
   /** Link do mapa que o organizador escolheu no local */
   mapaLink?: string | null;
   quando: string; // ISO
-  duracaoMin: number;
+  /** null = sem horário de término (105) */
+  duracaoMin: number | null;
   piso: Piso;
   publico: Publico;
   formato: Formato;
@@ -287,6 +288,7 @@ export function km(j: JogoAberto): string {
 }
 
 export function horario(j: JogoAberto): string {
+  if (!j.duracaoMin) return quandoCurto(j.quando);
   const ini = new Date(j.quando);
   const fim = new Date(ini.getTime() + j.duracaoMin * 60_000);
   return `${quandoCurto(j.quando)} às ${hora(fim)}`;

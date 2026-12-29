@@ -20,6 +20,8 @@ export interface JogoDaAgenda {
   esporte: SportId;
   /** 104: nome livre da "Outra modalidade" */
   modalidade?: string | null;
+  /** 105: término em minutos depois do início; vazio = sem término */
+  duracaoMin?: number | null;
   descricao: string;
   valorCents: number | null;
   status: 'programado' | 'encerrado' | 'cancelado';
@@ -89,6 +91,8 @@ export interface JogoParaPublicar {
   titulo: string;
   /** ISO com fuso */
   quando: string;
+  /** 105: término em minutos depois do início; null = sem término */
+  duracaoMin: number | null;
   local: string;
   descricao: string;
   valorCents: number | null;

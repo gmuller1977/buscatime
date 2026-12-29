@@ -155,18 +155,24 @@ export function CampoHorario({
   onChange,
   className,
   titulo = 'Horário',
+  opcional,
+  padrao = '20:00',
 }: {
   value: string;
   onChange: (v: string) => void;
   className?: string;
   titulo?: string;
+  /** Pode ficar vazio: mostra este texto no campo e o botão para limpar (ex.: "Sem término") */
+  opcional?: string;
+  /** Onde a roleta abre quando o campo está vazio */
+  padrao?: string;
 }) {
   const [aberto, setAberto] = useState(false);
   const [h, setH] = useState(0);
   const [m, setM] = useState(0);
 
   function abrir() {
-    const [hh, mm] = (value || '20:00').split(':').map(Number);
+    const [hh, mm] = (value || padrao).split(':').map(Number);
     setH(Number.isFinite(hh) && hh >= 0 && hh < 24 ? hh : 20);
     setM(Number.isFinite(mm) && mm >= 0 && mm < 60 ? mm : 0);
     setAberto(true);
@@ -176,7 +182,7 @@ export function CampoHorario({
     <>
       <button type="button" onClick={abrir} className={cn(campo, className)} aria-label={`${titulo}: ${value || 'escolher'}`}>
         <Clock size={16} className="shrink-0 text-ink-500" />
-        <span className={cn('tabular-nums', !value && 'text-ink-500')}>{value || 'Escolher'}</span>
+        <span className={cn('truncate tabular-nums', !value && 'text-ink-500')}>{value || opcional || 'Escolher'}</span>
       </button>
       {aberto && (
         <Folha titulo={titulo} onClose={() => setAberto(false)}>
@@ -210,6 +216,18 @@ export function CampoHorario({
           >
             Confirmar {pad(h)}:{pad(m)}
           </button>
+          {opcional && (
+            <button
+              type="button"
+              onClick={() => {
+                onChange('');
+                setAberto(false);
+              }}
+              className="mt-2 h-11 w-full rounded-xl border border-ink-800 text-sm font-medium text-ink-300"
+            >
+              {opcional}
+            </button>
+          )}
         </Folha>
       )}
     </>

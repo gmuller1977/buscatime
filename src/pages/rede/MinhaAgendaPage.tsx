@@ -659,6 +659,13 @@ function eventoDaAgenda(j: Pick<JogoDaAgenda, "esporte" | "rede">): boolean {
   return eEvento(j.esporte) || j.rede?.formato === "livre";
 }
 
+/** "19:30" + 2 → "21:30" (onde a roleta do término abre) */
+function somaHoras(hhmm: string, horas: number): string {
+  const [a, b] = hhmm.split(":").map(Number);
+  const h = (((a || 0) + horas) % 24 + 24) % 24;
+  return `${String(h).padStart(2, "0")}:${String(b || 0).padStart(2, "0")}`;
+}
+
 function FormDaAgenda({
   agenda,
   jogo,
@@ -693,6 +700,12 @@ function FormDaAgenda({
   const [titulo, setTitulo] = useState(jogo?.titulo ?? "");
   const [data, setData] = useState(dataLocal(inicio));
   const [hora, setHora] = useState(horaLocal(inicio));
+  // 105: término opcional (pedido do Guilherme, 29/12/2026)
+  const [fim, setFim] = useState(
+    jogo?.duracaoMin
+      ? horaLocal(new Date(inicio.getTime() + jogo.duracaoMin * 60_000))
+      : "",
+  );
   const [local, setLocal] = useState(jogo?.local ?? "");
   const [descricao, setDescricao] = useState(jogo?.descricao ?? "");
   const [valor, setValor] = useState(centavosParaCampo(jogo?.valorCents));
@@ -845,6 +858,17 @@ function FormDaAgenda({
     const centavos = valor.trim() ? reaisParaCentavos(valor) : null;
     if (valor.trim() && centavos == null) return setErro("Valor inválido.");
     const quando = new Date(`${data}T${hora}:00`);
+    // Término antes do início = passa da meia-noite (ex.: 22:00 às 01:00)
+    let duracaoMin: number | null = null;
+    if (fim) {
+      const min = (t: string) => {
+        const [a, b] = t.split(":").map(Number);
+        return a * 60 + b;
+      };
+      duracaoMin = (min(fim) - min(hora) + 1440) % 1440;
+      if (duracaoMin === 0)
+        return setErro("O término precisa ser diferente do início.");
+    }
     setEnviando(true);
     const r = await publicarJogoDaAgenda({
       id: jogo?.id,
@@ -852,6 +876,7 @@ function FormDaAgenda({
       modalidade: esporte === "outro" ? modalidade.trim() : undefined,
       titulo: titulo.trim(),
       quando: quando.toISOString(),
+      duracaoMin,
       local: local.trim(),
       descricao: descricao.trim(),
       valorCents: centavos,
@@ -933,14 +958,32 @@ function FormDaAgenda({
           className={`${input} mt-1`}
         />
       </label>
-      <div className="grid grid-cols-[1fr_auto] gap-3">
+      <div>
+        <span className="text-sm font-medium text-ink-200">Data</span>
+        <CampoData value={data} onChange={setData} className="mt-1" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
         <div>
-          <span className="text-sm font-medium text-ink-200">Data</span>
-          <CampoData value={data} onChange={setData} className="mt-1" />
+          <span className="text-sm font-medium text-ink-200">Começa às</span>
+          <CampoHorario
+            titulo="Começa às"
+            value={hora}
+            onChange={setHora}
+            className="mt-1"
+          />
         </div>
         <div>
-          <span className="text-sm font-medium text-ink-200">Horário</span>
-          <CampoHorario value={hora} onChange={setHora} className="mt-1" />
+          <span className="text-sm font-medium text-ink-200">
+            Termina às <span className="text-ink-400">(opcional)</span>
+          </span>
+          <CampoHorario
+            titulo="Termina às"
+            value={fim}
+            onChange={setFim}
+            opcional="Sem término"
+            padrao={somaHoras(hora, 2)}
+            className="mt-1"
+          />
         </div>
       </div>
       <CampoLocal value={local} onChange={setLocal} input={input} />
