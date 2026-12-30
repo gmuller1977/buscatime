@@ -25,6 +25,7 @@ export function novoJogo(input: {
   adversario?: string | null;
   descricao?: string | null;
   avulso?: boolean;
+  cobraDe?: Jogo['cobraDe'];
   valorCents?: number | null;
   piso?: Jogo['piso'];
   promoverEm?: string | null;

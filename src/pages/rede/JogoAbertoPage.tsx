@@ -426,12 +426,20 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
             <NivelExplicado nivel={jogo.nivel} jogo={jogo} />
           </Linha>
           <Linha icone={<Wallet size={18} />}>
-            {jogo.avulso && mensalista ? (
+            {jogo.avulso && mensalista && jogo.cobraDe !== 'convidados' ? (
               <>
-                {reais(jogo.valorCents)} <span className="text-ink-400">por pessoa: jogo avulso, mensalista também paga</span>
-                <span className="block text-[13px] text-ink-400">
-                  O organizador cobra todos os confirmados ao finalizar o jogo. Pelo site você só confirma.
+                {reais(jogo.valorCents)}{' '}
+                <span className="text-ink-400">
+                  {jogo.cobraDe === 'mensalistas' ? 'por mensalista: jogo diário, além da mensalidade' : 'por pessoa: jogo diário, mensalista também paga'}
                 </span>
+                <span className="block text-[13px] text-ink-400">
+                  O organizador cobra ao finalizar o jogo. Pelo site você só confirma.
+                </span>
+              </>
+            ) : !mensalista && jogo.avulso && jogo.cobraDe === 'mensalistas' && !jogo.soContato ? (
+              <>
+                Convidado: sem cobrança
+                <span className="block text-[13px] text-ink-400">Neste jogo só os mensalistas pagam.</span>
               </>
             ) : mensalista ? (
               <>
@@ -456,8 +464,8 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
               <>
                 {reais(jogo.valorCents)}{' '}
                 <span className="text-ink-400">
-                  {jogo.avulso
-                    ? 'por pessoa (jogo avulso, todos pagam). Quem vem pelo site paga por Pix ao organizador, antes do jogo'
+                  {jogo.avulso && (jogo.cobraDe ?? 'todos') === 'todos'
+                    ? 'por pessoa (jogo diário, todos pagam). Quem vem pelo site paga por Pix ao organizador, antes do jogo'
                     : 'para convidados, por Pix ao organizador, antes do jogo'}
                 </span>
                 <span className="block text-[13px] text-ink-400">

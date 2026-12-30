@@ -7,6 +7,7 @@ import { joga, vagasDoJogo } from '@/lib/vagas';
 import { nomeDeExibicao } from '@/lib/nome';
 import { cn } from '@/lib/utils';
 import { explain } from '@/components/cloud/partes';
+import { pagaNoJogo, quemPaga } from '@/lib/tipoDoJogo';
 import type { Jogo, Player } from '@/types';
 
 /**
@@ -31,9 +32,9 @@ export function LancarDiarias({
 }) {
   const convidados = useMemo(() => {
     const dist = vagasDoJogo(jogo, players);
-    // Jogo avulso (064): todos os confirmados pagam, mensalista também
+    // Quem paga (109): mensal, só convidados; diário, a escolha do administrador
     return players.filter(
-      (p) => (jogo.avulso || p.kind === 'convidado') && joga(dist.situacao.get(p.id)) && p.remoteId,
+      (p) => pagaNoJogo(jogo, p.kind) && joga(dist.situacao.get(p.id)) && p.remoteId,
     );
   }, [jogo, players]);
   const [valor, setValor] = useState('');
@@ -56,7 +57,7 @@ export function LancarDiarias({
           if (!vivo) return;
           // O valor do próprio jogo (064) vem antes do de Ajustes
           setValor(centavosParaCampo(jogo.valorCents ?? c.diariaCents));
-          // O avulso nunca é antecipado: lança-se aqui, para todos
+          // O diário nunca é antecipado: lança-se aqui
           setAntecipada(c.diariaAntecipada && !jogo.avulso);
         }
       })
@@ -64,7 +65,7 @@ export function LancarDiarias({
     return () => {
       vivo = false;
     };
-  }, [jogo.remoteId, jogo.valorCents, jogo.avulso]);
+  }, [jogo.remoteId, jogo.valorCents, jogo.avulso, jogo.cobraDe]);
 
   const pendentes = convidados.filter((p) => marcados.has(p.id) && !lancadas?.has(p.remoteId!));
   const cents = reaisParaCentavos(valor);
@@ -89,7 +90,7 @@ export function LancarDiarias({
     <section className="mt-3 rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
       <p className="flex items-center gap-2 text-[15px] font-semibold text-ink-50">
         <Wallet size={17} className="text-brand-400" />
-        {jogo.avulso ? 'Valor avulso do jogo' : 'Diária dos convidados'}
+        {quemPaga(jogo) === 'todos' ? 'Valor do jogo diário' : quemPaga(jogo) === 'mensalistas' ? 'Valor do jogo (mensalistas)' : 'Diária dos convidados'}
       </p>
       {antecipada ? (
         <p className="mt-2 text-sm leading-relaxed text-ink-400">
@@ -98,7 +99,7 @@ export function LancarDiarias({
         </p>
       ) : convidados.length === 0 ? (
         <p className="mt-2 text-sm text-ink-400">
-          {jogo.avulso ? 'Ninguém confirmado neste jogo.' : 'Nenhum convidado jogou neste dia.'}
+          {quemPaga(jogo) === 'todos' ? 'Ninguém confirmado neste jogo.' : quemPaga(jogo) === 'mensalistas' ? 'Nenhum mensalista jogou neste dia.' : 'Nenhum convidado jogou neste dia.'}
         </p>
       ) : lancadas === null && !erro ? (
         <p className="mt-2 text-sm text-ink-500">Carregando…</p>
@@ -142,7 +143,7 @@ export function LancarDiarias({
             })}
           </ul>
           <label className="mt-3 block">
-            <span className="text-xs text-ink-400">{jogo.avulso ? 'Valor avulso (R$)' : 'Diária (R$)'}</span>
+            <span className="text-xs text-ink-400">{jogo.avulso ? 'Valor do jogo (R$)' : 'Diária (R$)'}</span>
             <input
               value={valor}
               onChange={(e) => setValor(e.target.value)}

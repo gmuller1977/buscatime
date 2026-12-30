@@ -88,6 +88,8 @@ export interface CloudEvent {
   convocacao?: boolean;
   /** Amador (064): jogo avulso, se cobra e o valor do jogo. Ausente = função de antes */
   avulso?: boolean;
+  /** 109: no diário, quem paga; nulo = todos */
+  cobraDe?: 'todos' | 'mensalistas' | 'convidados' | null;
   cobraDiaria?: boolean;
   valorCents?: number | null;
   cobrancaAntecipada?: {
@@ -1543,6 +1545,8 @@ interface LinhaJogo {
   piso?: 'quadra' | 'areia' | null;
   /** Migração 106: término, em minutos depois do início */
   duracao_min?: number | null;
+  /** Migração 109: quem paga o jogo diário */
+  cobra_de?: 'todos' | 'mensalistas' | 'convidados' | null;
   updated_at: string;
   synced_at: string;
   created_at: string;
@@ -1566,9 +1570,19 @@ let semColunaAvulso = false;
 let semColunaPiso = false;
 /* duracao_min (término) nasce na 106 */
 let semColunaDuracao = false;
+/* cobra_de (quem paga o diário) nasce na 109 */
+let semColunaCobraDe = false;
 async function lerEventos<T>(
   consulta: (cols: string) => PromiseLike<{ data: T | null; error: { code?: string } | null }>,
 ): Promise<T | null> {
+  if (!semColunaConvocados && !semColunaCampeonato && !semColunaPedir && !semColunaDescricao && !semColunaAvulso && !semColunaPiso && !semColunaDuracao && !semColunaCobraDe) {
+    const r = await consulta(
+      `${EVENT_SYNC_COLS}, convocados, motivo_cancelamento, convocacao_final, campeonato, adversario, pedir_confirmacao, descricao, avulso, valor_cents, piso, duracao_min, cobra_de`,
+    );
+    if (!r.error) return r.data;
+    if (r.error.code !== '42703') throw r.error;
+    semColunaCobraDe = true;
+  }
   if (!semColunaConvocados && !semColunaCampeonato && !semColunaPedir && !semColunaDescricao && !semColunaAvulso && !semColunaPiso && !semColunaDuracao) {
     const r = await consulta(
       `${EVENT_SYNC_COLS}, convocados, motivo_cancelamento, convocacao_final, campeonato, adversario, pedir_confirmacao, descricao, avulso, valor_cents, piso, duracao_min`,
@@ -1689,6 +1703,7 @@ function doEvento(r: LinhaJogo, jogoId: string) {
     ...(r.descricao !== undefined ? { descricao: r.descricao } : {}),
     ...(r.avulso !== undefined ? { avulso: Boolean(r.avulso), valorCents: r.valor_cents ?? null } : {}),
     ...(r.piso !== undefined ? { piso: r.piso ?? null } : {}),
+    ...(r.cobra_de !== undefined ? { cobraDe: r.cobra_de ?? null } : {}),
     ...(r.duracao_min !== undefined ? { fim: fimPelaDuracao(`${pad(d.getHours())}:${pad(d.getMinutes())}`, r.duracao_min) } : {}),
     promoverEm: r.promover_em,
     promovidoEm: r.promovido_em,
@@ -1987,6 +2002,7 @@ async function enviarJogos(groupId: string) {
     valor_cents: j.valorCents ?? null,
     piso: j.piso ?? null,
     duracao_min: duracaoDoJogo(j.time, j.fim),
+    cobra_de: j.avulso ? (j.cobraDe ?? null) : null,
     promover_em: j.promoverEm ?? null,
     promovido_em: j.promovidoEm ?? null,
     preferencia_permanente: Boolean(j.preferenciaPermanente),

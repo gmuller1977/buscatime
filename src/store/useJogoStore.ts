@@ -36,6 +36,7 @@ type EdicaoDoJogo = Partial<
     | 'adversario'
     | 'descricao'
     | 'avulso'
+    | 'cobraDe'
     | 'valorCents'
     | 'convocacaoFinal'
     | 'pedirConfirmacao'
@@ -72,6 +73,7 @@ interface JogoState {
     adversario?: string | null;
     descricao?: string | null;
     avulso?: boolean;
+    cobraDe?: Jogo['cobraDe'];
     valorCents?: number | null;
     piso?: Jogo['piso'];
     promoverEm?: string | null;

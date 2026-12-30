@@ -154,6 +154,9 @@ export type JogoStatus = 'aberto' | 'encerrado' | 'cancelado';
  * mostram o PRÓXIMO (`proximoJogo`). Com conta, o jogo é o evento da nuvem
  * (`remoteId` = events.id), igual em todos os aparelhos (migração 013).
  */
+/** Quem paga o valor do jogo diário (109) */
+export type QuemPaga = 'todos' | 'mensalistas' | 'convidados';
+
 export interface Jogo {
   id: string;
   sport: SportId;
@@ -208,6 +211,14 @@ export interface Jogo {
    * também, ao finalizar. Ausente/falso = SEMANAL: só o convidado paga.
    */
   avulso?: boolean;
+  /**
+   * Desde 30/12/2026 (migração 109, Guilherme): "Semanal" virou MENSAL (cria os
+   * jogos do mês, só o convidado paga) e "Avulso" virou DIÁRIO (`avulso`
+   * verdadeiro), em que o administrador escolhe quem paga. Nulo no diário =
+   * todos, como era o avulso. No mensal não vale: o mensalista já paga a
+   * mensalidade (regra para não cobrar duas vezes).
+   */
+  cobraDe?: QuemPaga | null;
   /**
    * Valor deste jogo em centavos (064): no semanal, o dos convidados; no
    * avulso, o de todos. Nulo/ausente = o valor da diária de Ajustes.

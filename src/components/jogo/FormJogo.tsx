@@ -13,7 +13,7 @@ import { chaveDoCampeonato, jogosDoCampeonato, useJogoStore } from '@/store/useJ
 import { hoje } from '@/lib/jogo';
 import { SPORTS, esportesParaEscolher, soBusca } from '@/lib/sports';
 import { cn } from '@/lib/utils';
-import type { Jogo, SportId } from '@/types';
+import type { Jogo, QuemPaga, SportId } from '@/types';
 import { CampoLocal } from '@/components/jogo/CampoLocal';
 import { CamposDaRede } from '@/components/jogo/CamposDaRede';
 import { camposDaRedePorEsporte, cidadeDoLocal, conferirDadosDaRede, dadosIniciais, type DadosDaRede } from '@/lib/redeDoJogo';
@@ -235,11 +235,13 @@ export function FormJogo({
   // precisa montar a agenda e cobrar individual")
   const avulso = gratis || avulsoEscolhido;
   /*
-   * Semanal monta os jogos do mês (Guilherme, 30/12/2026: "se o jogo acontece
-   * no domingo, quando crio o primeiro, seriam criados jogos de domingos até o
-   * final do mês"). Só no jogo novo; o mês é o da data do primeiro jogo.
+   * Mensal monta os jogos do mês, sem perguntar (Guilherme, 30/12/2026: "se o
+   * jogo acontece no domingo, quando crio o primeiro, seriam criados jogos de
+   * domingos até o final do mês"; "ao invés da pergunta... mensal, diário sem
+   * avulso"). Só no jogo novo; o mês é o da data do primeiro jogo.
    */
-  const [repetirNoMes, setRepetirNoMes] = useState(true);
+  // Diário (109): quem paga. Mensal: só o convidado (o mensalista já paga a mensalidade)
+  const [cobraDe, setCobraDe] = useState<QuemPaga>(jogo?.cobraDe ?? 'todos');
   const repete = !jogo && !pro && !gratis && !avulso && datasDoMes.length > 1;
   const [valor, setValor] = useState(() =>
     jogo?.valorCents != null ? centavosParaCampo(jogo.valorCents) : '',
@@ -337,22 +339,24 @@ export function FormJogo({
     }
   }
 
+  /** Quem paga no diário; no Grátis, todos (cada um combina direto) */
+  const cobraDoForm = (): QuemPaga | null => (!avulso ? null : gratis ? 'todos' : cobraDe);
   /** Tipo, valor e cobrança (amador). Valor em branco = não cobra */
   function cobrancaDoForm(): { ok: true; campos: Record<string, unknown> } | { ok: false } {
     if (pro) return { ok: true, campos: { cobraDiaria: false } };
     const texto = valor.trim();
     // Sem saber o valor de Ajustes e sem digitar nada: segue como antes
     if (!texto && !valorTocado && valorDeAjustes === undefined && !jogo?.valorCents) {
-      return { ok: true, campos: { avulso, cobraDiaria, valorCents: jogo?.valorCents ?? null } };
+      return { ok: true, campos: { avulso, cobraDe: cobraDoForm(), cobraDiaria, valorCents: jogo?.valorCents ?? null } };
     }
-    if (!texto) return { ok: true, campos: { avulso, cobraDiaria: false, valorCents: null } };
+    if (!texto) return { ok: true, campos: { avulso, cobraDe: cobraDoForm(), cobraDiaria: false, valorCents: null } };
     const cents = reaisParaCentavos(texto);
     if (cents == null || cents > 10000000) {
       setError('Valor: use reais, como 25 ou 25,50. Em branco, o jogo não cobra.');
       return { ok: false };
     }
-    if (cents === 0) return { ok: true, campos: { avulso, cobraDiaria: false, valorCents: null } };
-    return { ok: true, campos: { avulso, cobraDiaria: true, valorCents: cents } };
+    if (cents === 0) return { ok: true, campos: { avulso, cobraDe: cobraDoForm(), cobraDiaria: false, valorCents: null } };
+    return { ok: true, campos: { avulso, cobraDe: cobraDoForm(), cobraDiaria: true, valorCents: cents } };
   }
   const travado = Boolean(jogo?.sorteio);
 
@@ -449,7 +453,7 @@ export function FormJogo({
       };
       const primeiro = criarJogo(base);
       // Os outros jogos do mês: mesma semana a semana, a data dos convidados acompanha
-      if (repete && repetirNoMes) {
+      if (repete) {
         datasDoMes.slice(1).forEach((d, i) => {
           const semanas = i + 1;
           const promo =
@@ -547,34 +551,43 @@ export function FormJogo({
           )}
         </div>
       )}
-      {/* Tipo do jogo no início (Guilherme, 30/12/2026): o semanal já monta os jogos do mês */}
+      {/* Tipo do jogo no início (Guilherme, 30/12/2026): Mensal monta os jogos do mês; Diário é um só */}
       {!pro && !gratis && (
         <div>
           <span className="text-sm font-medium text-ink-200">Tipo do jogo</span>
           <Escolha
             rotulo="Tipo do jogo"
             opcoes={[
-              ['Semanal', !avulso, () => setAvulso(false)],
-              ['Avulso', avulso, () => setAvulso(true)],
+              ['Mensal', !avulso, () => setAvulso(false)],
+              ['Diário', avulso, () => setAvulso(true)],
             ]}
           />
-          {repete && (
-            <div className="mt-2 rounded-xl bg-ink-800 px-3 py-3">
-              <span className="block text-[14px] text-ink-50">
-                Criar {datasDoMes.length} jogos, {todoDia(date)}, até o fim do mês?
-              </span>
+          <span className="mt-1 block text-[13px] leading-snug text-ink-300">
+            {avulso
+              ? 'Um jogo só, nesta data.'
+              : jogo
+                ? 'Jogo do mês. Só o convidado paga o valor: o mensalista já paga a mensalidade.'
+                : repete
+                  ? `Cria ${datasDoMes.length} jogos, ${todoDia(date)}: ${datasDoMes.map(ddmm).join(', ')}. Cada um pode ser editado depois.`
+                  : `Cria o jogo de ${ddmm(date)}, ${ultimaDoMes(date)} do mês.`}
+          </span>
+          {avulso && (
+            <div className="mt-3">
+              <span className="text-sm font-medium text-ink-200">Quem paga</span>
               <Escolha
-                rotulo="Criar os jogos do mês"
+                rotulo="Quem paga"
+                colunas={3}
                 opcoes={[
-                  ['Sim, até o fim do mês', repetirNoMes, () => setRepetirNoMes(true)],
-                  ['Só este', !repetirNoMes, () => setRepetirNoMes(false)],
+                  ['Todos', cobraDe === 'todos', () => setCobraDe('todos')],
+                  ['Mensalistas', cobraDe === 'mensalistas', () => setCobraDe('mensalistas')],
+                  ['Convidados', cobraDe === 'convidados', () => setCobraDe('convidados')],
                 ]}
               />
-              <span className="mt-1 block text-[13px] leading-snug text-ink-300">
-                {repetirNoMes
-                  ? `Dias ${datasDoMes.map(ddmm).join(', ')}, com o mesmo horário, local, valor e lista. Cada um pode ser editado depois.`
-                  : 'Só o jogo desta data.'}
-              </span>
+              {cobraDe !== 'convidados' && (
+                <p className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[13px] leading-snug text-amber-100">
+                  O mensalista paga este valor além da mensalidade.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -688,7 +701,7 @@ export function FormJogo({
           )}
           <label>
             <span className="text-sm font-medium text-ink-200">
-              {gratis ? 'Valor por pessoa (R$)' : avulso ? 'Valor avulso (R$)' : 'Valor dos convidados (R$)'}
+              {gratis ? 'Valor por pessoa (R$)' : !avulso || cobraDe === 'convidados' ? 'Valor dos convidados (R$)' : cobraDe === 'mensalistas' ? 'Valor dos mensalistas (R$)' : 'Valor do jogo (R$)'}
             </span>
             <input
               value={valor}
@@ -703,9 +716,13 @@ export function FormJogo({
             <span className="mt-1 block text-[13px] leading-snug text-ink-300">
               {gratis
                 ? 'Aparece no site como valor por pessoa. No Grátis você cobra cada um direto, pelo WhatsApp ou pela conversa no site; cobrar pelo app é do plano Amador.'
-                : avulso
-                ? 'Cobrado de todos os confirmados, mensalistas também, ao finalizar o jogo.'
-                : 'Cobrado só dos convidados. Mensalista não paga a mais.'}
+                : !avulso
+                ? 'Cobrado só dos convidados. Mensalista não paga a mais.'
+                : cobraDe === 'todos'
+                  ? 'Cobrado de todos os confirmados, mensalistas também, ao finalizar o jogo.'
+                  : cobraDe === 'mensalistas'
+                    ? 'Cobrado só dos mensalistas confirmados, ao finalizar o jogo.'
+                    : 'Cobrado só dos convidados, ao finalizar o jogo.'}
             </span>
           </label>
           {/* Grátis: sem mensalista nem convidado, todos iguais, sem lista de espera (Guilherme, 25/12/2026) */}
@@ -1000,9 +1017,9 @@ function NovoCampeonato({
 }
 
 /** Dois (ou mais) botões lado a lado, um aceso: tipo do jogo e lista */
-function Escolha({ rotulo, opcoes }: { rotulo: string; opcoes: [string, boolean, () => void][] }) {
+function Escolha({ rotulo, opcoes, colunas = 2 }: { rotulo: string; opcoes: [string, boolean, () => void][]; colunas?: 2 | 3 }) {
   return (
-    <div className="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label={rotulo}>
+    <div className={cn('mt-1 grid gap-2', colunas === 3 ? 'grid-cols-3' : 'grid-cols-2')} role="radiogroup" aria-label={rotulo}>
       {opcoes.map(([nome, ativo, escolher]) => (
         <button
           key={nome}
@@ -1011,7 +1028,7 @@ function Escolha({ rotulo, opcoes }: { rotulo: string; opcoes: [string, boolean,
           aria-checked={ativo}
           onClick={escolher}
           className={cn(
-            'rounded-xl border px-3 py-3 text-[15px] font-semibold',
+            'rounded-xl border px-2 py-3 text-[15px] font-semibold',
             ativo ? 'border-brand-500 bg-brand-500/15 text-brand-200' : 'border-ink-700 bg-ink-800 text-ink-100',
           )}
         >
@@ -1028,6 +1045,11 @@ const diaDaSemana = (data: string) => new Date(`${data}T12:00:00Z`).getUTCDay();
 const todoDia = (data: string) => {
   const d = diaDaSemana(data);
   return `${d === 0 || d === 6 ? 'todo' : 'toda'} ${DIAS_DA_SEMANA[d]}`;
+};
+/** "a última quarta" / "o último domingo" */
+const ultimaDoMes = (data: string) => {
+  const d = diaDaSemana(data);
+  return `${d === 0 || d === 6 ? 'o último' : 'a última'} ${DIAS_DA_SEMANA[d]}`;
 };
 const ddmm = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
 

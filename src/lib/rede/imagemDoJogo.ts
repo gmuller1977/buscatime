@@ -1,3 +1,4 @@
+import type { QuemPaga } from '@/types';
 import { COR, caber, carregarImagem, fonte, retangulo } from '@/lib/imagemDaLista';
 import { nomeDoNivel } from '@/lib/nivel';
 import { esporteDoJogo, mostraPiso, nomeDoFormato } from '@/lib/rede/esportes';
@@ -72,7 +73,9 @@ export type DivulgacaoDoJogo = Pick<JogoAberto, 'titulo' | 'grupo' | 'quando' | 
     vagas: number | null;
     /** Do app (Guilherme, 27/12/2026: "essas informações deve estar na imagem"): o mesmo do convite */
     descricao?: string | null;
-    /** "Jogo avulso" / "Jogo semanal" */
+    /** Do app, no jogo diário (109): quem paga; nulo = todos */
+    cobraDe?: QuemPaga | null;
+    /** "Jogo diário" / "Jogo mensal" */
     tipo?: string | null;
     /** "Mensalista: procure seu nome…", "Convidado: …" — rótulo e texto */
     orientacao?: [string, string][];
@@ -262,8 +265,9 @@ function desenhar(
   ctx.fillStyle = COR.suave;
   ctx.font = fonte(500, 30);
   if (o.doApp && j.valorCents > 0) {
-    ctx.fillText(j.avulso ? 'para todos' : 'só para convidados', PAD + 44, cy + 136);
-    if (j.avulso) ctx.fillText('(mensalistas e convidados)', PAD + 44, cy + 176);
+    const q = j.avulso ? (j.cobraDe ?? 'todos') : 'convidados';
+    ctx.fillText(q === 'todos' ? 'para todos' : q === 'mensalistas' ? 'só para mensalistas' : 'só para convidados', PAD + 44, cy + 136);
+    if (q === 'todos') ctx.fillText('(mensalistas e convidados)', PAD + 44, cy + 176);
   } else {
     ctx.fillText(
       j.valorCents > 0 ? (j.avulso ? 'por pessoa, todos pagam (Pix)' : 'só convidados pagam (Pix)') : 'para convidados',

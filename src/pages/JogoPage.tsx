@@ -962,7 +962,7 @@ function Pagina({
           </Button>
           {jogo.status === 'encerrado' && jogo.remoteId && comSessao && jogo.cobraDiaria !== false && !diarias && (
             <Button variant="secondary" size="sm" className="min-h-11" onClick={() => setDiarias(true)}>
-              {jogo.avulso ? 'Lançar o valor avulso' : 'Lançar a diária dos convidados'}
+              {jogo.avulso ? 'Lançar o valor do jogo' : 'Lançar a diária dos convidados'}
             </Button>
           )}
           {jogo.status === 'encerrado' && jogo.remoteId && comSessao && jogo.cobraDiaria !== false && !cobrando && (

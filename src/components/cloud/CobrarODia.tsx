@@ -10,6 +10,7 @@ import { formatBRL } from '@/lib/utils';
 import { explain } from '@/components/cloud/partes';
 import { CobrarVarios } from '@/pages/FinanceiroPage';
 import type { Jogo, Player } from '@/types';
+import { pagaNoJogo } from '@/lib/tipoDoJogo';
 
 /**
  * Cobrar as diárias de UM dia de jogo, no fim dele (pedido do Guilherme em
@@ -67,8 +68,8 @@ export function CobrarODia({ jogo, players, onFechar }: { jogo: Jogo; players: P
   const convidados = useMemo(() => {
     const dist = vagasDoJogo(jogo, players);
     return players
-      // Jogo avulso (064): todos os confirmados pagam
-      .filter((p) => (jogo.avulso || p.kind === 'convidado') && joga(dist.situacao.get(p.id)))
+      // Quem paga (109): mensal, só convidados; diário, a escolha do administrador
+      .filter((p) => pagaNoJogo(jogo, p.kind) && joga(dist.situacao.get(p.id)))
       .map(nomeDeExibicao)
       .sort((a, b) => a.localeCompare(b, 'pt-BR'));
   }, [jogo, players]);

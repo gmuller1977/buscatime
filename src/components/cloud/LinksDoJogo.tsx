@@ -280,6 +280,7 @@ function BotaoDeDivulgacao({
                 cidade: cidadeDoLocal(jogo.place ?? undefined) || undefined,
                 valorCents: jogo.cobraDiaria === false ? 0 : (jogo.valorCents ?? 0),
                 avulso: jogo.avulso,
+                cobraDe: jogo.cobraDe,
                 convidadosEntramEm: promover ? jogo.promoverEm : null,
                 vagas: jogo.vagas,
                 esporte: jogo.sport,

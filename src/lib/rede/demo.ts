@@ -66,8 +66,10 @@ export interface JogoAberto {
   soContato?: boolean;
   /** 090: no Grátis, o organizador conversa pelo site em vez do WhatsApp */
   porConversa?: boolean;
-  /** 080: jogo avulso: o valor vale para todos, mensalista também */
+  /** 080: jogo avulso (desde 30/12/2026, "diário"): o valor vale para todos, mensalista também */
   avulso?: boolean;
+  /** 109: no diário, quem paga; nulo = todos */
+  cobraDe?: 'todos' | 'mensalistas' | 'convidados' | null;
   /** 081: lista aberta sem vagas: o site mostra "Vagas abertas" */
   semLimite?: boolean;
   /** 085: esporte do jogo; ausente = vôlei */
