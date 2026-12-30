@@ -47,7 +47,6 @@ import {
 import {
   AvisoDeEspera,
   BolinhasDeVagas,
-  CartaoJogoAberto,
   Folha,
   NotaDoGrupo,
   Pagina,
@@ -184,7 +183,6 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
     );
   };
   const proximoDoGrupo = JOGOS.find((j) => j.grupo === jogo.grupo && j.id !== jogo.id && !passou(j));
-  const outrosDoGrupo = JOGOS.filter((j) => j.grupo === jogo.grupo && j.id !== jogo.id && !passou(j));
 
   const minutosRestantes =
     s === 'reservada' && pedido?.reservadaAte
@@ -628,23 +626,6 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
             </p>
           )}
         </section>
-        )}
-
-        {outrosDoGrupo.length > 0 && (
-          <section className="mt-6">
-            <p className="mb-2 font-semibold text-ink-50">
-              {souOrganizador === 'agenda'
-                ? 'Outros jogos que você criou'
-                : jogo.soContato
-                  ? `Mais jogos de ${jogo.grupo}`
-                  : 'Mais jogos deste grupo'}
-            </p>
-            <div className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
-              {outrosDoGrupo.map((j) => (
-                <CartaoJogoAberto key={j.id} jogo={j} />
-              ))}
-            </div>
-          </section>
         )}
 
         <p className="mt-6 text-center text-xs text-ink-500">
