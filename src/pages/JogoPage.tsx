@@ -1244,7 +1244,7 @@ function Confirmados({
 
   const sit = (p: Player) => dist.situacao.get(p.id);
   // Quem entrou por pedido do site (pedido do Guilherme, 27/12/2026): a
-  // lista diz "Convidado · site" em vez de "Convidado · grupo"
+  // lista diz "Convidado · site" em vez de "Convidado · link"
   const vindosIds = useVindosDoSite((s) => (jogo.remoteId ? s.porJogo[jogo.remoteId] : undefined));
   const doSite = useMemo(() => new Set(vindosIds ?? []), [vindosIds]);
   // Marcados = disseram que vão, com vaga ou na fila
@@ -1903,7 +1903,7 @@ function Grupo({
   /** Só os nomes, sem toque (resumo da Lista de presença) */
   soLeitura?: boolean;
   /** Confirmados do amador: ids na nuvem de quem entrou pelo site; com ele, a
-   *  linha diz a origem por extenso (Mensalista, Convidado · grupo ou · site) */
+   *  linha diz a origem por extenso (Mensalista, Convidado · link ou · site) */
   doSite?: Set<string>;
 }) {
   if (players.length === 0 && !filtro) return null;
@@ -1940,7 +1940,7 @@ function Grupo({
             situacao={sit(p)}
             onToggle={() => onToggle(p.id)}
             divida={dividas.get(p.id)}
-            origem={doSite ? (p.kind !== 'convidado' ? 'mensalista' : p.remoteId && doSite.has(p.remoteId) ? 'site' : 'grupo') : undefined}
+            origem={doSite ? (p.kind !== 'convidado' ? 'mensalista' : p.remoteId && doSite.has(p.remoteId) ? 'site' : 'link') : undefined}
           />
         ))}
       </div>
@@ -1964,7 +1964,7 @@ function PresenceRow({
   /** Em centavos, quando deve algo */
   divida?: number;
   /** Confirmados do amador: o selo por extenso no lugar do ícone */
-  origem?: 'mensalista' | 'grupo' | 'site';
+  origem?: 'mensalista' | 'link' | 'site';
 }) {
   const convidado = player.kind === 'convidado';
   // Profissional: todos são convocados; o ícone de mensalista/convidado não diz nada
@@ -2028,7 +2028,7 @@ function PresenceRow({
                 : 'bg-amber-400/15 text-amber-200',
           )}
         >
-          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Convidado · site' : 'Convidado · grupo'}
+          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Convidado · site' : 'Convidado · link'}
         </span>
       ) : !pro && (
       <span
