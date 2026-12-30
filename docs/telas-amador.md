@@ -1,4 +1,4 @@
-# TimeCerto — Visão Amadora: estrutura de telas
+# BuscaTime — Visão Amadora: estrutura de telas
 
 Especificação de reorganização da navegação do modo amador.
 Documento vivo: https://claude.ai/code/artifact/0ce567c0-26ca-4c7c-8f67-573a263f9e2b

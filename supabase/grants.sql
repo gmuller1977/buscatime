@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────
--- Grants da API para todas as tabelas do TimeCerto.
+-- Grants da API para todas as tabelas do BuscaTime.
 --
 -- Só é preciso ao RECRIAR o banco (projeto novo, branch de preview,
 -- `supabase db reset`): desde 30/10/2026 o Supabase não dá mais acesso

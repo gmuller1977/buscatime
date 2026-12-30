@@ -1,4 +1,4 @@
-# TimeCerto — Visão Profissional: atletas, documentos e jogo
+# BuscaTime — Visão Profissional: atletas, documentos e jogo
 
 Documento vivo: https://claude.ai/code/artifact/16a62881-9832-4a3d-b6ce-5ea927e17806
 

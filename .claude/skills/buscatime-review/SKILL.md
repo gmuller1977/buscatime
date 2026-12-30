@@ -1,6 +1,6 @@
 ---
-name: timecerto-review
-description: Checklist de revisão antes de dar qualquer alteração do TimeCerto por pronta. Use ao terminar uma feature, antes de commitar, ou quando o usuário pedir revisão.
+name: buscatime-review
+description: Checklist de revisão antes de dar qualquer alteração do BuscaTime por pronta. Use ao terminar uma feature, antes de commitar, ou quando o usuário pedir revisão.
 ---
 
 # Revisão antes de fechar

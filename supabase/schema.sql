@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────
--- TimeCerto — esquema do banco (fase 2)
+-- BuscaTime — esquema do banco (fase 2)
 -- Rode no SQL Editor do Supabase, de uma vez só.
 -- ─────────────────────────────────────────────────────────────
 

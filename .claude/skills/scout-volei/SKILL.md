@@ -1,6 +1,6 @@
 ---
 name: scout-volei
-description: Modelo de dados e regras do scout de vôlei do TimeCerto — rallies, fundamentos, sistemas de rodízio e estatísticas derivadas. Use ao mexer no placar ao vivo, no registro de pontos, nos sistemas de jogo ou em qualquer cálculo de estatística.
+description: Modelo de dados e regras do scout de vôlei do BuscaTime — rallies, fundamentos, sistemas de rodízio e estatísticas derivadas. Use ao mexer no placar ao vivo, no registro de pontos, nos sistemas de jogo ou em qualquer cálculo de estatística.
 ---
 
 # Scout de vôlei

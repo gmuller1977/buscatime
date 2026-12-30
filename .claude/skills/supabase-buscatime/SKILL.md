@@ -1,9 +1,9 @@
 ---
-name: supabase-timecerto
-description: Convenções do banco e da sincronização do TimeCerto no Supabase — esquema, RLS, offline-first e migração dos dados locais. Use ao mexer em supabase/schema.sql, em qualquer acesso ao banco, autenticação ou sincronização.
+name: supabase-buscatime
+description: Convenções do banco e da sincronização do BuscaTime no Supabase — esquema, RLS, offline-first e migração dos dados locais. Use ao mexer em supabase/schema.sql, em qualquer acesso ao banco, autenticação ou sincronização.
 ---
 
-# Supabase no TimeCerto
+# Supabase no BuscaTime
 
 Estado: esquema rodado no projeto `whhvojozemwmnhnpyqpz`. O app usa o banco
 para login do organizador e convites (ver "Convites" no CLAUDE.md); partidas

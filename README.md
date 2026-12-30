@@ -2,7 +2,6 @@
 
 Sorteio de times equilibrados para **futebol, vôlei e basquete** — PWA mobile-first, em português, com compartilhamento direto no WhatsApp.
 
-> Nome de trabalho. A decisão final da marca ainda está em aberto.
 
 ## Status — Fase 1 (MVP offline)
 

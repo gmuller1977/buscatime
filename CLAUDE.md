@@ -9,10 +9,14 @@ maiúsculos. Nas telas, mensagens, PDF, imagens e app instalado é "BuscaTime"
 (logo em duas cores: "Busca" claro e "Time" em `brand-400`; nos textos
 corridos, "BuscaTime" numa cor só). Ficaram como estavam, de
 propósito: as chaves do aparelho (`timecerto:*`, mudar apagaria dados e
-sessão), `timecerto.via_link` do banco, o repositório, o endereço da Vercel
-(`buscatime.vercel.app` desde 27/12/2026, com o antigo `timecerto-theta.vercel.app` ainda no ar; o domínio buscatime.com.br ainda não foi
-comprado) e o texto reserva 'TimeCerto' dos avisos no banco (só aparece em
-grupo sem nome). Fora do código, só o Guilherme muda: nome na tela de
+sessão), `timecerto.via_link` do banco, o nome do projeto na Vercel
+(`timecerto`, troca combinada para depois) e o texto reserva 'TimeCerto' dos
+avisos no banco (só aparece em grupo sem nome) e das migrações antigas. O
+repositório virou `gmuller1977/buscatime` em 30/12/2026 (o GitHub redireciona
+o endereço antigo; não crie outro repositório `timecerto`). Endereço:
+`buscatime.vercel.app` (o `timecerto-theta` foi excluído em 27/12/2026); o
+domínio buscatime.com.br foi comprado e está sendo ligado na Vercel, e o
+endereço fixo do código só muda quando ele e o login funcionarem. Fora do código, só o Guilherme muda: nome na tela de
 consentimento do Google, no Supabase e o remetente do Brevo.
 
 ## Congelado — vôlei
@@ -2127,8 +2131,9 @@ Apague os scripts de teste avulsos antes de commitar.
 
 ## Deploy
 
-GitHub `gmuller1977/timecerto` → Vercel, build automático no push para `main`.
-Produção: https://buscatime.vercel.app (desde 27/12/2026; o antigo timecerto-theta.vercel.app segue no ar, porque links já enviados, apps instalados, avisos no celular e dados do aparelho são daquele endereço)
+GitHub `gmuller1977/buscatime` (era `timecerto` até 30/12/2026) → Vercel
+(projeto `timecerto`), build automático no push para `main`.
+Produção: https://buscatime.vercel.app (desde 27/12/2026; o antigo timecerto-theta.vercel.app foi excluído)
 
 `vercel.json` define build, headers do manifest e cache dos assets.
 

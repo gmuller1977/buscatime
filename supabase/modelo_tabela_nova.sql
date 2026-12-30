@@ -7,7 +7,7 @@
 -- abaixo, o app recebe "permission denied for table ...".
 -- Tabelas criadas antes dessa data não mudam.
 --
--- Regra do TimeCerto:
+-- Regra do BuscaTime:
 --   anon           nada. Os links do WhatsApp passam pelas funções guest_*
 --                  (security definer), que não precisam de grant na tabela.
 --   authenticated  só os verbos que o app usa direto (.from()) e que têm

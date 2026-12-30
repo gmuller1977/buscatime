@@ -41,7 +41,7 @@ async function atualizar(preapprovalId: string) {
   const pa = await mp(`/preapproval/${preapprovalId}`);
   const [groupId, plano] = String(pa.external_reference ?? '').split(':');
   if (!groupId || (plano !== 'pago' && plano !== 'vip')) {
-    console.warn('assinatura sem referência do TimeCerto', preapprovalId);
+    console.warn('assinatura sem referência do BuscaTime', preapprovalId);
     return;
   }
   const proxima = pa.next_payment_date ? new Date(pa.next_payment_date) : null;

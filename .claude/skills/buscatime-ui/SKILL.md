@@ -1,9 +1,9 @@
 ---
-name: timecerto-ui
-description: Padrões de interface do TimeCerto — tokens, componentes, layout mobile e gráficos. Use ao criar ou alterar qualquer tela, componente ou visualização do app.
+name: buscatime-ui
+description: Padrões de interface do BuscaTime — tokens, componentes, layout mobile e gráficos. Use ao criar ou alterar qualquer tela, componente ou visualização do app.
 ---
 
-# Interface do TimeCerto
+# Interface do BuscaTime
 
 App de quadra: usado em pé, com o celular na mão, olhando para o jogo e não
 para a tela. Isso decide quase tudo abaixo.
