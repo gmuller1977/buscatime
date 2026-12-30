@@ -74,10 +74,9 @@ declare
 begin
   select pg_get_functiondef('public.rede_jogo_json(uuid)'::regprocedure) into src;
   if src not like '%organizador_joga%' then
-    src := replace(src, 'where g.so_agenda
-',
-                        'where g.so_agenda and coalesce(e.organizador_joga, true)
-');
+    -- sem depender da quebra de linha (o banco pode ter \r\n)
+    src := regexp_replace(src, 'where g\.so_agenda(\s)',
+                          'where g.so_agenda and coalesce(e.organizador_joga, true)\1');
     if src not like '%organizador_joga%' then
       raise exception 'rede_jogo_json mudou: a escolha não entrou.';
     end if;
@@ -109,11 +108,10 @@ declare
 begin
   select pg_get_functiondef('public.rede_jogadores_do_jogo_da_agenda(uuid)'::regprocedure) into src;
   if src not like '%organizador_joga%' then
-    src := replace(src, 'left join public.profiles pr on pr.id = auth.uid()
-',
+    -- sem depender da quebra de linha (o banco pode ter \r\n)
+    src := replace(src, 'left join public.profiles pr on pr.id = auth.uid()',
                         'left join public.profiles pr on pr.id = auth.uid()
-         where coalesce((select e.organizador_joga from public.events e where e.id = p_event), true)
-');
+         where coalesce((select e.organizador_joga from public.events e where e.id = p_event), true)');
     if src not like '%organizador_joga%' then
       raise exception 'rede_jogadores_do_jogo_da_agenda mudou: a escolha não entrou.';
     end if;
