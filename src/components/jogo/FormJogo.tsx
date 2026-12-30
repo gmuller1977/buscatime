@@ -167,6 +167,7 @@ export function FormJogo({
     return d;
   });
   const [time, setTime] = useState(jogo?.time ?? ultimo?.time ?? '20:00');
+  const datasDoMes = jogo || pro || !date ? [] : datasAteOFimDoMes(date);
   // Término opcional (106, Guilherme 30/12/2026); jogo novo repete o do último
   const [fim, setFim] = useState(jogo ? (jogo.fim ?? '') : (ultimo?.fim ?? ''));
   const fimDoForm = () => (pro ? {} : { fim: fim && fim !== time ? fim : null });
@@ -233,6 +234,13 @@ export function FormJogo({
   // No Grátis todo jogo é avulso (Guilherme, 25/12/2026: "Gratuito sempre
   // precisa montar a agenda e cobrar individual")
   const avulso = gratis || avulsoEscolhido;
+  /*
+   * Semanal monta os jogos do mês (Guilherme, 30/12/2026: "se o jogo acontece
+   * no domingo, quando crio o primeiro, seriam criados jogos de domingos até o
+   * final do mês"). Só no jogo novo; o mês é o da data do primeiro jogo.
+   */
+  const [repetirNoMes, setRepetirNoMes] = useState(true);
+  const repete = !jogo && !pro && !gratis && !avulso && datasDoMes.length > 1;
   const [valor, setValor] = useState(() =>
     jogo?.valorCents != null ? centavosParaCampo(jogo.valorCents) : '',
   );
@@ -423,23 +431,35 @@ export function FormJogo({
       editarJogo(jogo.id, patch);
       onDone({ ...jogo, ...patch });
     } else {
-      onDone(
-        criarJogo({
-          sport,
-          date,
-          time,
-          place: place.trim(),
-          vagas: n,
-          cobraDiaria,
-          ...cobranca.campos,
-          ...(pro ? { competicao, convocados: convocadosDoForm(), ...dadosDoConfronto() } : {}),
-          ...descricaoDoForm(),
-          ...promocaoDoForm(),
-          ...pisoDoForm(),
-          ...fimDoForm(),
-          ...naRedeDoForm.campos,
-        }),
-      );
+      const promocao = promocaoDoForm();
+      const base = {
+        sport,
+        date,
+        time,
+        place: place.trim(),
+        vagas: n,
+        cobraDiaria,
+        ...cobranca.campos,
+        ...(pro ? { competicao, convocados: convocadosDoForm(), ...dadosDoConfronto() } : {}),
+        ...descricaoDoForm(),
+        ...promocao,
+        ...pisoDoForm(),
+        ...fimDoForm(),
+        ...naRedeDoForm.campos,
+      };
+      const primeiro = criarJogo(base);
+      // Os outros jogos do mês: mesma semana a semana, a data dos convidados acompanha
+      if (repete && repetirNoMes) {
+        datasDoMes.slice(1).forEach((d, i) => {
+          const semanas = i + 1;
+          const promo =
+            'promoverEm' in promocao && promocao.promoverEm
+              ? { promoverEm: maisDias(promocao.promoverEm, semanas * 7) }
+              : {};
+          criarJogo({ ...base, date: d, ...promo });
+        });
+      }
+      onDone(primeiro);
     }
   }
 
@@ -524,6 +544,38 @@ export function FormJogo({
             <p className="mt-1.5 text-[11px] leading-relaxed text-amber-200">
               Virando convite, a lista abre para todo o elenco e a convocação deste jogo é desfeita.
             </p>
+          )}
+        </div>
+      )}
+      {/* Tipo do jogo no início (Guilherme, 30/12/2026): o semanal já monta os jogos do mês */}
+      {!pro && !gratis && (
+        <div>
+          <span className="text-sm font-medium text-ink-200">Tipo do jogo</span>
+          <Escolha
+            rotulo="Tipo do jogo"
+            opcoes={[
+              ['Semanal', !avulso, () => setAvulso(false)],
+              ['Avulso', avulso, () => setAvulso(true)],
+            ]}
+          />
+          {repete && (
+            <div className="mt-2 rounded-xl bg-ink-800 px-3 py-3">
+              <span className="block text-[14px] text-ink-50">
+                Criar {datasDoMes.length} jogos, {todoDia(date)}, até o fim do mês?
+              </span>
+              <Escolha
+                rotulo="Criar os jogos do mês"
+                opcoes={[
+                  ['Sim, até o fim do mês', repetirNoMes, () => setRepetirNoMes(true)],
+                  ['Só este', !repetirNoMes, () => setRepetirNoMes(false)],
+                ]}
+              />
+              <span className="mt-1 block text-[13px] leading-snug text-ink-300">
+                {repetirNoMes
+                  ? `Dias ${datasDoMes.map(ddmm).join(', ')}, com o mesmo horário, local, valor e lista. Cada um pode ser editado depois.`
+                  : 'Só o jogo desta data.'}
+              </span>
+            </div>
           )}
         </div>
       )}
@@ -630,18 +682,6 @@ export function FormJogo({
                 opcoes={[
                   ['Quadra', piso === 'quadra', () => setPiso('quadra')],
                   ['Areia', piso === 'areia', () => setPiso('areia')],
-                ]}
-              />
-            </div>
-          )}
-          {!gratis && (
-            <div>
-              <span className="text-sm font-medium text-ink-200">Tipo do jogo</span>
-              <Escolha
-                rotulo="Tipo do jogo"
-                opcoes={[
-                  ['Semanal', !avulso, () => setAvulso(false)],
-                  ['Avulso', avulso, () => setAvulso(true)],
                 ]}
               />
             </div>
@@ -980,4 +1020,27 @@ function Escolha({ rotulo, opcoes }: { rotulo: string; opcoes: [string, boolean,
       ))}
     </div>
   );
+}
+
+const DIAS_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const diaDaSemana = (data: string) => new Date(`${data}T12:00:00Z`).getUTCDay();
+/** "todo domingo", "toda quarta" */
+const todoDia = (data: string) => {
+  const d = diaDaSemana(data);
+  return `${d === 0 || d === 6 ? 'todo' : 'toda'} ${DIAS_DA_SEMANA[d]}`;
+};
+const ddmm = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
+
+/** A data e as do mesmo dia da semana até o fim do mês dela */
+function datasAteOFimDoMes(data: string): string[] {
+  const datas = [data];
+  for (let d = somarDias(data, 7); d.slice(0, 7) === data.slice(0, 7); d = somarDias(d, 7)) datas.push(d);
+  return datas;
+}
+
+/** Mesma hora local, N dias depois (a data dos convidados de cada semana) */
+function maisDias(iso: string, n: number): string {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + n);
+  return d.toISOString();
 }
