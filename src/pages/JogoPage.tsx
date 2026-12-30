@@ -1244,7 +1244,7 @@ function Confirmados({
 
   const sit = (p: Player) => dist.situacao.get(p.id);
   // Quem entrou por pedido do site (pedido do Guilherme, 27/12/2026): a
-  // lista diz "Convidado · site" em vez de "Convidado · link"
+  // lista diz "Convidado · site" em vez de "Convidado · <nome do grupo>"
   const vindosIds = useVindosDoSite((s) => (jogo.remoteId ? s.porJogo[jogo.remoteId] : undefined));
   const doSite = useMemo(() => new Set(vindosIds ?? []), [vindosIds]);
   // Marcados = disseram que vão, com vaga ou na fila
@@ -1903,7 +1903,7 @@ function Grupo({
   /** Só os nomes, sem toque (resumo da Lista de presença) */
   soLeitura?: boolean;
   /** Confirmados do amador: ids na nuvem de quem entrou pelo site; com ele, a
-   *  linha diz a origem por extenso (Mensalista, Convidado · link ou · site) */
+   *  linha diz a origem por extenso (Mensalista, Convidado · nome do grupo ou · site) */
   doSite?: Set<string>;
 }) {
   if (players.length === 0 && !filtro) return null;
@@ -1940,7 +1940,7 @@ function Grupo({
             situacao={sit(p)}
             onToggle={() => onToggle(p.id)}
             divida={dividas.get(p.id)}
-            origem={doSite ? (p.kind !== 'convidado' ? 'mensalista' : p.remoteId && doSite.has(p.remoteId) ? 'site' : 'link') : undefined}
+            origem={doSite ? (p.kind !== 'convidado' ? 'mensalista' : p.remoteId && doSite.has(p.remoteId) ? 'site' : 'grupo') : undefined}
           />
         ))}
       </div>
@@ -1964,11 +1964,13 @@ function PresenceRow({
   /** Em centavos, quando deve algo */
   divida?: number;
   /** Confirmados do amador: o selo por extenso no lugar do ícone */
-  origem?: 'mensalista' | 'link' | 'site';
+  origem?: 'mensalista' | 'grupo' | 'site';
 }) {
   const convidado = player.kind === 'convidado';
   // Profissional: todos são convocados; o ícone de mensalista/convidado não diz nada
   const pro = useAppStore((s) => s.mode) === 'profissional';
+  // Convidado do cadastro do grupo: "Convidado · <nome do grupo>" (Guilherme, 29/12/2026)
+  const nomeDoGrupo = useGrupoAtivo()?.name?.trim() || 'grupo';
   const vai = situacao?.tipo === 'confirmado' || situacao?.tipo === 'vaga';
   const naFila = situacao?.tipo === 'fila' || situacao?.tipo === 'espera';
   const chamado = situacao?.tipo === 'chamado';
@@ -2020,7 +2022,7 @@ function PresenceRow({
       {!pro && origem ? (
         <span
           className={cn(
-            'shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap',
+            'max-w-[45%] shrink-0 truncate rounded-md px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap',
             origem === 'mensalista'
               ? 'bg-ink-800 text-ink-300'
               : origem === 'site'
@@ -2028,7 +2030,7 @@ function PresenceRow({
                 : 'bg-amber-400/15 text-amber-200',
           )}
         >
-          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Convidado · site' : 'Convidado · link'}
+          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Convidado · site' : `Convidado · ${nomeDoGrupo}`}
         </span>
       ) : !pro && (
       <span
