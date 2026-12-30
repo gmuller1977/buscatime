@@ -400,7 +400,6 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
               {jaFoi ? <span className="text-xs font-semibold text-ink-400">Jogo encerrado</span> : <TextoDeVagas jogo={jogo} pedido={pedido} />}
               <NotaDoGrupo jogo={jogo} />
             </div>
-            {!jaFoi && <AvisoDeEspera jogo={jogo} className="mt-3" />}
           </div>
           <button
             onClick={compartilhar}
@@ -411,6 +410,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
             {gerando ? 'Gerando…' : copiado ? 'Imagem salva' : 'Divulgar'}
           </button>
         </div>
+        {!jaFoi && <AvisoDeEspera jogo={jogo} className="mt-3" />}
 
         {jaFoi && jogo.placar && (
           <div className="mt-4 rounded-2xl border border-ink-800 bg-ink-900 p-4">
