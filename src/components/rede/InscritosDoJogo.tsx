@@ -36,8 +36,10 @@ export default function InscritosDoJogo({ jogoId }: { jogoId: string }) {
   const organizador = lista?.find((i) => i.organizador);
   const inscritos = lista?.filter((i) => !i.organizador);
   // O organizador conta na lista, já confirmado (Guilherme: "deveria ser 3")
-  const total = (inscritos?.length ?? 0) + (organizador ? 1 : 0);
-  const totalConfirmados = confirmados + (organizador ? 1 : 0);
+  // 108: o organizador que não joga não conta
+  const orgConta = organizador && organizador.joga !== false ? 1 : 0;
+  const total = (inscritos?.length ?? 0) + orgConta;
+  const totalConfirmados = confirmados + orgConta;
   return (
     <section className="mt-4 rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
       <p className="font-semibold text-ink-50">Inscritos</p>
@@ -57,7 +59,9 @@ export default function InscritosDoJogo({ jogoId }: { jogoId: string }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-ink-50">{organizador.nome}</span>
-                <span className="block text-xs text-brand-300">Organizador · você</span>
+                <span className="block text-xs text-brand-300">
+                  {organizador.joga === false ? 'Organizador · você · não joga' : 'Organizador · você'}
+                </span>
               </span>
             </li>
           )}

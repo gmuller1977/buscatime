@@ -35,6 +35,8 @@ export interface JogoDaAgenda {
   vagas?: number | null;
   /** 107: as vagas estão todas confirmadas: lotou sozinho */
   cheio?: boolean;
+  /** 108: o organizador também joga (ocupa vaga); sem a 108, ausente = sim */
+  organizadorJoga?: boolean;
   /** 095: times e placar de quando finalizou */
   resultado?: ResultadoDoJogo | null;
 }
@@ -102,6 +104,8 @@ export interface JogoParaPublicar {
   valorCents: number | null;
   /** 107: vagas (conta o organizador); null = sem limite */
   vagas: number | null;
+  /** 108: o organizador também joga (ocupa vaga) */
+  organizadorJoga: boolean;
   nome: string;
   whatsapp: string;
   contato: ContatoDoSite;
@@ -208,6 +212,8 @@ export async function lerMeuRetrospecto(): Promise<Retrospecto | null> {
 export interface InscritoDoJogo {
   /** 098: o dono da agenda, primeiro da lista, sem pedido nem conversa */
   organizador?: boolean;
+  /** 108: o organizador também joga; sem a 108, ausente = sim */
+  joga?: boolean;
   pedidoId: string;
   nome: string;
   nomeCompleto: string | null;

@@ -724,6 +724,8 @@ function FormDaAgenda({
   const [valor, setValor] = useState(centavosParaCampo(jogo?.valorCents));
   // 107: vagas (vazio = sem limite); conta o organizador
   const [vagas, setVagas] = useState(jogo?.vagas ? String(jogo.vagas) : "");
+  // 108: o organizador também joga? (nem todo organizador é atleta)
+  const [euJogo, setEuJogo] = useState(jogo?.organizadorJoga ?? true);
   const [rede, setRede] = useState<DadosDaRede>(() => ({
     ...dadosIniciais(jogo?.local, 4, esporte),
     ...(jogo?.rede ?? {}),
@@ -899,6 +901,7 @@ function FormDaAgenda({
       descricao: descricao.trim(),
       valorCents: centavos,
       vagas: nVagas,
+      organizadorJoga: euJogo,
       nome: nome.trim(),
       whatsapp: contato === "whatsapp" ? zapComDdd(zap) : zap,
       contato,
@@ -1061,9 +1064,34 @@ function FormDaAgenda({
           className={`${input} mt-1`}
         />
         <span className="mt-1 block text-[13px] text-ink-300">
-          Conte você também. Quando você confirmar o último inscrito, o {evento ? "evento" : "jogo"} lota sozinho e o site para de aceitar inscrição.
+          {euJogo ? "Conte você também. " : ""}Quando você confirmar o último inscrito, o {evento ? "evento" : "jogo"} lota sozinho e o site para de aceitar inscrição.
         </span>
       </label>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={euJogo}
+        onClick={() => setEuJogo((v) => !v)}
+        className="flex w-full items-center gap-3 rounded-2xl bg-ink-900 px-3 py-3 text-left"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-ink-100">
+            Organizador irá {evento ? "participar" : "jogar"}?
+          </span>
+          <span className="block text-[13px] text-ink-300">
+            {euJogo
+              ? "Sim: você ocupa uma vaga e aparece entre os que vão."
+              : "Não: você só organiza, não ocupa vaga nem aparece entre os que vão."}
+          </span>
+        </span>
+        <span
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${euJogo ? "bg-brand-500" : "bg-ink-700"}`}
+        >
+          <span
+            className={`absolute top-1 size-5 rounded-full bg-white transition-all ${euJogo ? "left-6" : "left-1"}`}
+          />
+        </span>
+      </button>
 
       <div className="rounded-2xl bg-ink-900 px-3 pb-3">
         <CamposDaRede

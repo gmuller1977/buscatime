@@ -849,6 +849,12 @@ Grátis = vagas − quem vai. `rede_minha_agenda` devolve `vagas` e `cheio`; o
 "Lotou" manual só aparece no jogo sem vagas. Só a agenda do site: o jogo de
 grupo no Grátis segue sem confirmação de inscritos, então sem o campo.
 Sem a 107, o campo é ignorado pelo banco.
+**Organizador irá jogar?** (migração 108, Guilherme, 29/12/2026: "às vezes o
+organizador não é atleta"): seletor no formulário do jogo/evento da agenda
+(`events.organizador_joga`, nulo = sim). Desligado, o organizador não conta
+em `rede_vao_no_gratis` (não ocupa vaga), some das iniciais do site e dos
+jogadores do placar (095), e na lista de inscritos fica "Organizador · você ·
+não joga". Sem a 108, tudo como antes (o organizador sempre joga).
 
 ### Excluir a conta pelo perfil (migração 092, 25/12/2026)
 
