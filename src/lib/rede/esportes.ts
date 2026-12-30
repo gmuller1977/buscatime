@@ -25,6 +25,15 @@ export function seloDoEsporte(j: Pick<JogoAberto, 'esporte' | 'modalidade'>): st
   return `${SPORTS[id].emoji} ${nomeDaModalidade(id, j.modalidade)}`;
 }
 
+/** Só o emoji e só o nome, para o ícone grande do cartão (Guilherme, 30/12/2026) */
+export function emojiDoEsporte(j: Pick<JogoAberto, 'esporte' | 'modalidade'>): string {
+  return SPORTS[esporteDoJogo(j)].emoji;
+}
+export function nomeDoEsporte(j: Pick<JogoAberto, 'esporte' | 'modalidade'>): string {
+  const id = esporteDoJogo(j);
+  return nomeDaModalidade(id, j.modalidade);
+}
+
 /** Na raquete o formato é "Simples"/"Dupla"; no vôlei, "6x6" etc.; evento não tem */
 export function nomeDoFormato(f: Formato): string {
   return f === 'simples' ? 'Simples' : f === 'dupla' ? 'Dupla' : f === 'livre' ? '' : f;

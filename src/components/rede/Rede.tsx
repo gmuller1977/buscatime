@@ -5,7 +5,7 @@ import { ArrowLeft, CalendarCheck, Clock, Lock, MapPin, RotateCcw, Search, Spark
 import { LogoIcon } from '@/components/ui/Logo';
 import { cn, initials } from '@/lib/utils';
 import { nomeDoNivel } from '@/lib/nivel';
-import { esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
+import { emojiDoEsporte, esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
 import { hasSavedSession, isCloudAvailable } from '@/lib/sessao';
 import { lerResumoDaConta, ouvirResumoDaConta } from '@/lib/rede/resumoDaConta';
 import {
@@ -18,6 +18,7 @@ import {
   situacaoAtual,
   useRede,
   km,
+  horario,
   type JogoAberto,
   type Pedido,
 } from '@/lib/rede/demo';
@@ -290,9 +291,14 @@ export function CartaoJogoAberto({ jogo }: { jogo: JogoAberto }) {
     >
       {destaque && <SeloDeDestaque className="mb-2" />}
       <span className="flex items-start justify-between gap-2">
-        <span className="min-w-0">
-          <span className="block text-[13px] font-semibold text-brand-300">{quandoCurto(jogo.quando)}</span>
-          <span className="mt-0.5 block text-base leading-snug font-bold text-ink-50">{jogo.titulo}</span>
+        <span className="flex min-w-0 items-start gap-3">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sky-400/15 text-[34px] leading-none" aria-hidden>
+            {emojiDoEsporte(jogo)}
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold text-brand-300">{horario(jogo)}</span>
+            <span className="mt-0.5 block text-base leading-snug font-bold text-ink-50">{jogo.titulo}</span>
+          </span>
         </span>
         <span className="shrink-0 text-right">
           <span className="block text-base font-bold text-ink-50">{reais(jogo.valorCents)}</span>

@@ -1,17 +1,17 @@
 import { useJogosDaRede } from '@/lib/rede/jogos';
 import { isCloudAvailable } from '@/lib/sessao';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, ChevronDown, Download, Gauge, LocateFixed, MapPin, MessageCircle, Search, ShieldCheck, Volleyball, Wallet } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ChevronDown, Clock, Download, Gauge, List, Map as MapaIcone, LocateFixed, MapPin, MessageCircle, Search, ShieldCheck, Volleyball, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { nomeDoNivel } from '@/lib/nivel';
-import { esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
+import { emojiDoEsporte, esporteDoJogo, mostraPiso, nomeDoEsporte, nomeDoFormato } from '@/lib/rede/esportes';
 import {
   FILTROS_PADRAO,
+  horario,
   km,
   PISO,
   livres,
-  quandoCurto,
   reais,
   regrasDe,
   useRede,
@@ -20,6 +20,8 @@ import {
 } from '@/lib/rede/demo';
 import { destaquesPrimeiro, emDestaque, Pagina, SeloDeDestaque, TopoDaRede } from '@/components/rede/Rede';
 import { compararDistancia, pedirPosicao, RAIO_PERTO_KM, usePerto } from '@/lib/rede/perto';
+
+const MapaDosJogos = lazy(() => import('@/components/rede/MapaDosJogos'));
 
 /**
  * Página inicial do site, enxuta no estilo do Buscapé (Guilherme, 27/12/2026:
@@ -36,6 +38,8 @@ export function InicioRedePage() {
   const { setFiltros, pedidos, regras } = useRede();
   const { jogos: JOGOS } = useJogosDaRede();
   const [texto, setTexto] = useState('');
+  // Lista ou mapa (Guilherme, 30/12/2026: "no site não aparece o mapa")
+  const [modo, setModo] = useState<'lista' | 'mapa'>('lista');
 
   const daCidade = JOGOS.filter(
     (j) => (isCloudAvailable || j.cidade === CIDADE) && regrasDe(j, regras).aberto && new Date(j.quando).getTime() > Date.now() - 3600_000,
@@ -124,7 +128,25 @@ export function InicioRedePage() {
               <LocateFixed size={15} /> {lendo ? 'Procurando você…' : 'Mostrar os mais perto de mim'}
             </button>
           )}
-          {comVaga.length > 0 ? (
+          {comVaga.length > 0 && (
+            <div className="mb-3 inline-flex rounded-xl border border-ink-800 bg-ink-900 p-1 text-sm font-semibold">
+              {(['lista', 'mapa'] as const).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setModo(m)}
+                  className={cn('flex items-center gap-1.5 rounded-lg px-4 py-2', modo === m ? 'bg-ink-700 text-ink-50' : 'text-ink-400')}
+                >
+                  {m === 'lista' ? <List size={16} /> : <MapaIcone size={16} />}
+                  {m === 'lista' ? 'Lista' : 'Mapa'}
+                </button>
+              ))}
+            </div>
+          )}
+          {comVaga.length > 0 && modo === 'mapa' ? (
+            <Suspense fallback={<div className="h-[55vh] min-h-72 rounded-2xl border border-ink-800 bg-ink-900" />}>
+              <MapaDosJogos jogos={comVaga} />
+            </Suspense>
+          ) : comVaga.length > 0 ? (
             <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
               {comVaga.map((j) => (
                 <MiniCartao key={j.id} jogo={j} />
@@ -220,55 +242,75 @@ export function InicioRedePage() {
   );
 }
 
+// Cartão do início (Guilherme, 30/12/2026: "aumentar o ícone do esporte, colocar o local,
+// horário de início e fim")
 function MiniCartao({ jogo }: { jogo: JogoAberto }) {
   const pedido = useRede((s) => s.pedidos[jogo.id]);
   const l = livres(jogo, pedido);
   const pct = jogo.semLimite ? 0 : Math.round(((jogo.vagas - l) / jogo.vagas) * 100);
+  const detalhes = [mostraPiso(jogo) && PISO[jogo.piso], nomeDoFormato(jogo.formato), nomeDoNivel(jogo.nivel, esporteDoJogo(jogo))].filter(Boolean).join(' · ');
+  const onde = [jogo.bairro, jogo.cidade].filter(Boolean).join(', ');
   return (
     <Link
       to={`/j/${jogo.id}`}
       className={cn(
-        'block overflow-hidden rounded-2xl border bg-ink-900 transition-colors hover:border-ink-600 active:scale-[0.99]',
+        'block overflow-hidden rounded-2xl border bg-ink-900 p-4 transition-colors hover:border-ink-600 active:scale-[0.99]',
         emDestaque(jogo) ? 'border-brand-500/60' : 'border-ink-800',
+        l <= 0 && 'opacity-60',
       )}
     >
-      <span
-        className={cn(
-          'relative block h-20 bg-gradient-to-br',
-          jogo.piso === 'praia' ? 'from-amber-300/40 to-amber-600/10' : 'from-sky-400/30 to-ink-800',
-        )}
-      >
-        <span className="absolute top-2.5 left-3 rounded-md bg-ink-950/70 px-2 py-0.5 text-xs font-semibold text-ink-50">
-          {quandoCurto(jogo.quando)}
+      <span className="flex items-start gap-3">
+        <span
+          className={cn(
+            'flex size-16 shrink-0 items-center justify-center rounded-2xl text-[40px] leading-none',
+            jogo.piso === 'praia' && mostraPiso(jogo) ? 'bg-amber-400/15' : 'bg-sky-400/15',
+          )}
+          aria-hidden
+        >
+          {emojiDoEsporte(jogo)}
         </span>
-        <span className="absolute top-2.5 right-3 rounded-md bg-ink-950/70 px-2 py-0.5 text-xs font-bold text-ink-50">
-          {reais(jogo.valorCents).replace(',00', '')}
-        </span>
-        <span className="absolute bottom-2 left-3 text-xs font-semibold text-ink-100">
-          {[seloDoEsporte(jogo), mostraPiso(jogo) && PISO[jogo.piso], nomeDoFormato(jogo.formato)].filter(Boolean).join(' · ')}
+        <span className="min-w-0 flex-1">
+          <span className="flex items-start justify-between gap-2">
+            <span className="min-w-0">
+              <span className="block text-xs font-bold tracking-wide text-brand-300 uppercase">{nomeDoEsporte(jogo)}</span>
+              <span className="block line-clamp-2 text-[17px] leading-snug font-extrabold text-ink-50">{jogo.titulo}</span>
+            </span>
+            <span className="shrink-0 rounded-lg bg-ink-800 px-2 py-0.5 text-sm font-bold text-ink-50">
+              {reais(jogo.valorCents).replace(',00', '')}
+            </span>
+          </span>
+          {emDestaque(jogo) && <SeloDeDestaque className="mt-1" />}
         </span>
       </span>
-      <span className="block p-3">
-        {emDestaque(jogo) && <SeloDeDestaque className="mb-1.5" />}
-        <span className="block truncate font-bold text-ink-50">{jogo.titulo}</span>
-        <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-400">
-          <MapPin size={12} className="shrink-0" /> <span className="truncate">{jogo.bairro || jogo.cidade}{km(jogo)}</span>
+      <span className="mt-3 flex items-center gap-2 text-sm font-semibold text-ink-50">
+        <Clock size={16} className="shrink-0 text-brand-300" /> {horario(jogo)}
+      </span>
+      <span className="mt-1.5 flex items-start gap-2 text-sm text-ink-200">
+        <MapPin size={16} className="mt-0.5 shrink-0 text-brand-300" />
+        <span className="min-w-0">
+          <span className="block truncate">{jogo.local || onde}</span>
+          {jogo.local && onde && <span className="block truncate text-xs text-ink-400">{onde}{km(jogo)}</span>}
+          {!jogo.local && km(jogo) && <span className="block text-xs text-ink-400">{km(jogo).replace(' · ', '')}</span>}
         </span>
-        <span className="mt-1 flex items-center gap-1 text-xs text-ink-400">
-          <Gauge size={12} className="shrink-0" /> {nomeDoNivel(jogo.nivel, esporteDoJogo(jogo))}
+      </span>
+      {detalhes && (
+        <span className="mt-1.5 flex items-center gap-2 text-sm text-ink-300">
+          <Gauge size={16} className="shrink-0 text-ink-500" /> <span className="truncate">{detalhes}</span>
         </span>
-        <span className="mt-2.5 flex items-center justify-between text-xs">
-          <span className={cn('font-semibold', l === 1 ? 'text-amber-300' : 'text-brand-300')}>
-            {jogo.semLimite ? 'Vagas abertas' : l === 1 ? 'Última vaga' : `${l} vagas`}
-          </span>
-          <span className="text-ink-400">
-            {jogo.semLimite ? `${jogo.confirmados.length} vão` : `${jogo.vagas - l}/${jogo.vagas}`}
-          </span>
+      )}
+      <span className="mt-3 flex items-center justify-between text-xs">
+        <span className={cn('font-semibold', l <= 0 ? 'text-ink-400' : l === 1 ? 'text-amber-300' : 'text-brand-300')}>
+          {l <= 0 ? 'Lotado' : jogo.semLimite ? 'Vagas abertas' : l === 1 ? 'Última vaga' : `${l} vagas`}
         </span>
+        <span className="text-ink-400">
+          {jogo.semLimite ? `${jogo.confirmados.length} vão` : `${jogo.vagas - l}/${jogo.vagas}`}
+        </span>
+      </span>
+      {!jogo.semLimite && (
         <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-ink-800">
           <span className={cn('block h-full rounded-full', l === 1 ? 'bg-amber-400' : 'bg-brand-500')} style={{ width: `${pct}%` }} />
         </span>
-      </span>
+      )}
     </Link>
   );
 }
