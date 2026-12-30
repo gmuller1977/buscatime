@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useJogoStore } from '@/store/useJogoStore';
 import { useMatchStore } from '@/store/useMatchStore';
 import { useHydrated } from '@/store/useHydrated';
-import { hasSavedSession } from '@/lib/sessao';
+import { useSessaoSalva } from '@/lib/sessao';
 import { horarioDoJogo, proximoJogo, statusDoJogo } from '@/lib/jogo';
 import { faseNaTela } from '@/lib/promocao';
 import { vagasDoJogo } from '@/lib/vagas';
@@ -44,7 +44,7 @@ export default function ResumoPage() {
   const jogos = useJogoStore((s) => s.jogos);
   const live = useMatchStore((s) => s.live);
   const [agora] = useState(() => Date.now());
-  const [comSessao] = useState(hasSavedSession);
+  const comSessao = useSessaoSalva();
 
   const { jogo, outros } = useMemo(() => {
     const prox = proximoJogo(jogos, agora);

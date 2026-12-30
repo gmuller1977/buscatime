@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 /**
  * O Supabase está configurado nesta versão, e há sessão salva neste aparelho?
  *
@@ -37,4 +38,29 @@ export function emailDaSessaoSalva(): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * `hasSavedSession` que acompanha o login feito com a página aberta. A volta
+ * do Google chega com o ?code= e a sessão só é gravada DEPOIS que o app abre:
+ * ler uma vez só, na abertura, deixava a sincronização desligada a visita
+ * inteira (Guilherme, 30/12/2026: endereço novo, Resumo e Agenda vazios).
+ */
+export function useSessaoSalva(): boolean {
+  const [tem, setTem] = useState(hasSavedSession);
+  useEffect(() => {
+    if (tem || !supabaseUrl) return;
+    const conferir = () => {
+      if (hasSavedSession()) setTem(true);
+    };
+    const t = setInterval(conferir, 1500);
+    window.addEventListener('hashchange', conferir);
+    window.addEventListener('storage', conferir);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('hashchange', conferir);
+      window.removeEventListener('storage', conferir);
+    };
+  }, [tem]);
+  return tem;
 }

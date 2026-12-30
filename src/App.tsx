@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { unificarElenco } from "@/store/unificarElenco";
-import { hasSavedSession, isCloudAvailable } from "@/lib/sessao";
+import { hasSavedSession, isCloudAvailable, useSessaoSalva } from "@/lib/sessao";
 import { inicioNoSite } from "@/lib/abertura";
 import { useHydrated } from "@/store/useHydrated";
 import { useJogoStore } from "@/store/useJogoStore";
@@ -226,7 +226,7 @@ const SincronizacaoNuvem = lazy(() =>
  */
 function Nuvem() {
   const hydrated = useHydrated();
-  const [comSessao] = useState(hasSavedSession);
+  const comSessao = useSessaoSalva();
   if (!hydrated || !comSessao) return null;
   return (
     <Suspense fallback={null}>
