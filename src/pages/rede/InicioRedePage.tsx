@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarCheck, ChevronDown, Download, Gauge, LocateFixed, MapPin, MessageCircle, Search, ShieldCheck, Volleyball, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { nomeDoNivel } from '@/lib/nivel';
-import { ESPORTES_DA_BUSCA, esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
+import { esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
 import {
   FILTROS_PADRAO,
   km,
@@ -43,17 +43,22 @@ export function InicioRedePage() {
   // Com o GPS (perto.ts): só os jogos até 30 km (e os sem ponto no mapa, no fim), do mais perto
   const { posicao, lendo, falhou } = usePerto();
   const perto = isCloudAvailable && !!posicao;
-  const comVaga = destaquesPrimeiro(
-    daCidade
-      .filter((j) => livres(j, pedidos[j.id]) > 0)
-      .filter((j) => !perto || j.distanciaKm == null || j.distanciaKm <= RAIO_PERTO_KM)
-      .sort((a, b) => (perto ? compararDistancia(a, b) : 0) || a.quando.localeCompare(b.quando)),
-  );
-  const pertoDeMim = async () => {
-    if (!isCloudAvailable) return buscar({ cidade: CIDADE, raioKm: 10 });
-    const pos = await pedirPosicao();
-    buscar({ cidade: '', raioKm: pos ? RAIO_PERTO_KM : null });
-  };
+  // Todos os jogos e eventos abertos perto da pessoa (Guilherme, 29/12/2026: "deve aparecer
+  // todos os jogos e eventos perto da pessoa; se quiser filtrar, clica no Buscar"). Com vaga
+  // primeiro (destaque na frente), os lotados no fim.
+  const ordenados = daCidade
+    .filter((j) => !perto || j.distanciaKm == null || j.distanciaKm <= RAIO_PERTO_KM)
+    .sort((a, b) => (perto ? compararDistancia(a, b) : 0) || a.quando.localeCompare(b.quando));
+  const comVaga = [
+    ...destaquesPrimeiro(ordenados.filter((j) => livres(j, pedidos[j.id]) > 0)),
+    ...ordenados.filter((j) => livres(j, pedidos[j.id]) <= 0),
+  ];
+  // Pede a localização ao abrir (uma vez por visita); negou, segue com todos os jogos
+  useEffect(() => {
+    if (!isCloudAvailable || usePerto.getState().posicao || sessionStorage.getItem('timecerto:pediu-posicao')) return;
+    sessionStorage.setItem('timecerto:pediu-posicao', '1');
+    void pedirPosicao();
+  }, []);
 
   const buscar = (f: Partial<Filtros>) => {
     setFiltros({ ...FILTROS_PADRAO, ...f });
@@ -95,31 +100,10 @@ export function InicioRedePage() {
               <Search size={22} />
             </button>
           </form>
-          <button
-            onClick={() => void pertoDeMim()}
-            className="mt-2 flex items-center gap-1.5 py-1.5 text-sm font-semibold text-ink-100"
-          >
-            <LocateFixed size={16} className="text-brand-300" /> {lendo ? 'Procurando você…' : 'Perto de mim'}
-          </button>
           {falhou && isCloudAvailable && (
             <p className="text-xs text-ink-300">Não deu para usar sua localização. Libere no navegador ou digite a cidade.</p>
           )}
 
-          {/* Esportes como atalhos (085) */}
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            {ESPORTES_DA_BUSCA.map((sp) => (
-              <button
-                key={sp.id}
-                onClick={() => buscar({ cidade: texto.trim() || cidadePadrao, esportes: [sp.id] })}
-                className="flex flex-col items-center gap-1.5 rounded-2xl py-2 active:scale-[0.97]"
-              >
-                <span className="flex size-14 items-center justify-center rounded-full border border-ink-700 bg-ink-900 text-[28px]">
-                  {sp.emoji}
-                </span>
-                <span className="text-center text-xs leading-tight font-semibold text-ink-100">{sp.name}</span>
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -127,7 +111,7 @@ export function InicioRedePage() {
         {/* Jogos com vaga */}
         <section className="mt-6">
           <div className="mb-3 flex items-end justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-ink-50">{perto ? 'Perto de você' : 'Jogos com vaga'}</h2>
+            <h2 className="text-lg font-extrabold text-ink-50">{perto ? 'Jogos e eventos perto de você' : 'Jogos e eventos'}</h2>
             <button onClick={() => buscar(perto ? { cidade: '', raioKm: RAIO_PERTO_KM } : { cidade: cidadePadrao })} className="shrink-0 text-sm font-semibold text-brand-300">
               Ver todos
             </button>
@@ -141,14 +125,14 @@ export function InicioRedePage() {
             </button>
           )}
           {comVaga.length > 0 ? (
-            <div className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-3">
-              {comVaga.slice(0, 6).map((j) => (
+            <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+              {comVaga.map((j) => (
                 <MiniCartao key={j.id} jogo={j} />
               ))}
             </div>
           ) : (
             <p className="rounded-2xl border border-ink-800 bg-ink-900 p-4 text-sm text-ink-300">
-              Nenhum jogo com vaga agora. Volte mais tarde ou publique o seu.
+              Nenhum jogo ou evento aberto agora. Volte mais tarde ou publique o seu.
             </p>
           )}
         </section>
@@ -244,7 +228,7 @@ function MiniCartao({ jogo }: { jogo: JogoAberto }) {
     <Link
       to={`/j/${jogo.id}`}
       className={cn(
-        'w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-ink-900 transition-colors hover:border-ink-600 active:scale-[0.99] md:w-auto',
+        'block overflow-hidden rounded-2xl border bg-ink-900 transition-colors hover:border-ink-600 active:scale-[0.99]',
         emDestaque(jogo) ? 'border-brand-500/60' : 'border-ink-800',
       )}
     >
