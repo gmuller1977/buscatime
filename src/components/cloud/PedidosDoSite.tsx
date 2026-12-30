@@ -92,11 +92,13 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
     if (error) return; // sem a 067, ou jogo ainda não subiu
     const lista = (data ?? []) as PedidoDoJogo[];
     setPedidos(lista);
-    // Para a lista de confirmados dizer "Convidado site"
+    // Para a lista de confirmados dizer "Convidado · site": só quem o site
+    // criou como convidado novo. Já cadastrado no grupo (ou ligado pelo "É
+    // ele") mostra o nome do grupo, venha de onde vier (Guilherme, 29/12/2026)
     guardarVindos(
       id,
       lista
-        .filter((p) => p.situacao === 'confirmado' && p.cadastro?.id)
+        .filter((p) => p.situacao === 'confirmado' && p.cadastro?.id && p.cadastro.doSite)
         .map((p) => p.cadastro!.id)
         .sort(),
     );
