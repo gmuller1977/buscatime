@@ -836,6 +836,19 @@ Guilherme: "Pode fazer tudo" (lista do que faltava no Grátis).
   este jogo" com "Ver inscritos e conversas" (agenda) ou "Abrir o grupo no
   app"; sem "Tirar dúvida".
 Sem a 093, o botão "Lotou" e o cartão de avisos não aparecem.
+**Vagas com lotação automática** (migração 107, Guilherme, 29/12/2026: "o
+lotou deveria ser automático após fechar as vagas"; "quanto mais automático
+melhor"): o jogo/evento da agenda tem "Vagas (opcional)" (`events.slots`,
+2 a 500, conta o organizador; vazio = sem limite, como antes). No Grátis
+quem vai é o organizador + os inscritos confirmados (`rede_vao_no_gratis`);
+chegando às vagas, `rede_lotado_no_gratis` lota sozinho: o site recebe
+`listaFechada` e mostra "Lotado", o gatilho `pedido_no_jogo_lotado` recusa
+inscrição nova e `rede_confirmar_inscrito` recusa confirmar além das vagas.
+Desconfirmar alguém ou aumentar as vagas reabre sozinho. `rede_livres` no
+Grátis = vagas − quem vai. `rede_minha_agenda` devolve `vagas` e `cheio`; o
+"Lotou" manual só aparece no jogo sem vagas. Só a agenda do site: o jogo de
+grupo no Grátis segue sem confirmação de inscritos, então sem o campo.
+Sem a 107, o campo é ignorado pelo banco.
 
 ### Excluir a conta pelo perfil (migração 092, 25/12/2026)
 

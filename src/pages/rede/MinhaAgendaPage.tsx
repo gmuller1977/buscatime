@@ -228,7 +228,7 @@ function CartaoDaAgenda({
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-[13px] font-semibold text-brand-300">
             {quandoCurto(j.quando)}
-            {j.lotado && (
+            {(j.lotado || j.cheio) && (
               <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-bold text-red-300">
                 Lotado
               </span>
@@ -250,7 +250,11 @@ function CartaoDaAgenda({
               <span>
                 {doSite.confirmados.length}{" "}
                 {doSite.confirmados.length === 1 ? "vai" : "vão"} ·{" "}
-                {j.lotado ? "lotado" : "vagas abertas"}
+                {j.lotado || j.cheio
+                  ? "lotado"
+                  : j.vagas
+                    ? `${Math.max(0, j.vagas - doSite.confirmados.length)} de ${j.vagas} vagas`
+                    : "vagas abertas"}
               </span>
             )}
             {confirmar > 0 && (
@@ -314,12 +318,21 @@ export function AcoesDoJogoDaAgenda({
             : `${ev ? "O evento" : "O jogo"} já aconteceu. Finalize com os times e o placar para contar nos jogos, vitórias e derrotas de cada um.`}
         </p>
       )}
-      {j.lotado && !j.passou && (
+      {j.cheio && !j.passou && (
+        <p className="mt-1 text-sm text-red-300">
+          Lotado: as {j.vagas} vagas estão confirmadas e o site não aceita
+          inscrição nova. Para abrir vaga, desfaça uma confirmação ou aumente
+          as vagas no Editar.
+        </p>
+      )}
+      {j.lotado && !j.cheio && !j.passou && (
         <p className="mt-1 text-sm text-red-300">
           Lotado: o site não aceita inscrição nova. Quem já está continua.
         </p>
       )}
-      {!confirmar && j.lotado !== undefined && !j.passou && (
+      {/* 107: com vagas, lota sozinho; o botão fica para o jogo sem vagas (ou
+          para reabrir o que foi lotado à mão) */}
+      {!confirmar && j.lotado !== undefined && !j.passou && (!j.vagas || j.lotado) && (
         <button
           onClick={lotar}
           disabled={lotando}
@@ -709,6 +722,8 @@ function FormDaAgenda({
   const [local, setLocal] = useState(jogo?.local ?? "");
   const [descricao, setDescricao] = useState(jogo?.descricao ?? "");
   const [valor, setValor] = useState(centavosParaCampo(jogo?.valorCents));
+  // 107: vagas (vazio = sem limite); conta o organizador
+  const [vagas, setVagas] = useState(jogo?.vagas ? String(jogo.vagas) : "");
   const [rede, setRede] = useState<DadosDaRede>(() => ({
     ...dadosIniciais(jogo?.local, 4, esporte),
     ...(jogo?.rede ?? {}),
@@ -857,6 +872,9 @@ function FormDaAgenda({
     }
     const centavos = valor.trim() ? reaisParaCentavos(valor) : null;
     if (valor.trim() && centavos == null) return setErro("Valor inválido.");
+    const nVagas = vagas.trim() ? Number(vagas.trim()) : null;
+    if (nVagas != null && (!Number.isInteger(nVagas) || nVagas < 2 || nVagas > 500))
+      return setErro("Vagas: um número de 2 a 500, ou em branco para sem limite.");
     const quando = new Date(`${data}T${hora}:00`);
     // Término antes do início = passa da meia-noite (ex.: 22:00 às 01:00)
     let duracaoMin: number | null = null;
@@ -880,6 +898,7 @@ function FormDaAgenda({
       local: local.trim(),
       descricao: descricao.trim(),
       valorCents: centavos,
+      vagas: nVagas,
       nome: nome.trim(),
       whatsapp: contato === "whatsapp" ? zapComDdd(zap) : zap,
       contato,
@@ -1028,6 +1047,21 @@ function FormDaAgenda({
         />
         <span className="mt-1 block text-[13px] text-ink-300">
           Você cobra cada um direto; nada é pago pelo site.
+        </span>
+      </label>
+      <label className="block">
+        <span className="text-sm font-medium text-ink-200">
+          Vagas <span className="text-ink-400">(opcional)</span>
+        </span>
+        <input
+          value={vagas}
+          onChange={(e) => setVagas(e.target.value.replace(/\D/g, "").slice(0, 3))}
+          inputMode="numeric"
+          placeholder="Em branco, sem limite"
+          className={`${input} mt-1`}
+        />
+        <span className="mt-1 block text-[13px] text-ink-300">
+          Conte você também. Quando você confirmar o último inscrito, o {evento ? "evento" : "jogo"} lota sozinho e o site para de aceitar inscrição.
         </span>
       </label>
 

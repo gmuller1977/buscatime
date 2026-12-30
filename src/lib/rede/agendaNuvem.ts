@@ -31,6 +31,10 @@ export interface JogoDaAgenda {
   naoLidas: number;
   /** 093: o organizador marcou que lotou (sem a 093, ausente) */
   lotado?: boolean;
+  /** 107: vagas do jogo (conta o organizador); vazio = sem limite */
+  vagas?: number | null;
+  /** 107: as vagas estão todas confirmadas: lotou sozinho */
+  cheio?: boolean;
   /** 095: times e placar de quando finalizou */
   resultado?: ResultadoDoJogo | null;
 }
@@ -96,6 +100,8 @@ export interface JogoParaPublicar {
   local: string;
   descricao: string;
   valorCents: number | null;
+  /** 107: vagas (conta o organizador); null = sem limite */
+  vagas: number | null;
   nome: string;
   whatsapp: string;
   contato: ContatoDoSite;
