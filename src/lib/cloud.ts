@@ -28,6 +28,7 @@ import type {
   Sexo,
   Naipe,
 } from '@/types';
+import { enderecoDoSite } from '@/lib/endereco';
 
 /**
  * Tudo o que fala com o banco em nome do ORGANIZADOR (logado, sob RLS).
@@ -1169,7 +1170,7 @@ export async function fetchAttendance(eventId: string): Promise<Attendance> {
 // ── Links ───────────────────────────────────────────────────
 
 function base(): string {
-  return `${location.origin}${location.pathname}`;
+  return enderecoDoSite();
 }
 /** Link dos mensalistas */
 export const groupLink = (code: string) => `${base()}#/c/${code}`;
@@ -3106,7 +3107,7 @@ export async function encerrarPartidaAoVivo(id: string, partida: Match | null): 
   if (error) throw error;
 }
 
-export const linkDoScout = (token: string) => `${location.origin}${location.pathname}#/s/${token}`;
+export const linkDoScout = (token: string) => `${enderecoDoSite()}#/s/${token}`;
 
 export type AberturaDoScout =
   | { situacao: 'aberta'; grupo: string; estado: LiveMatch; elenco: Player[]; atualizadaEm: string }

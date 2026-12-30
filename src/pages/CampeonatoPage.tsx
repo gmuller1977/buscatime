@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import type { Campeonato, Jogo } from '@/types';
 import { CampoLocal } from '@/components/jogo/CampoLocal';
 import { linhasDoLocal, nomeDoLocal } from '@/lib/mapa';
+import { enderecoDoSite } from '@/lib/endereco';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoLocal = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -41,7 +42,7 @@ export const dataCurta = (v: string) => {
  * 14/12/2026: "falta link para compartilhar a tabela de jogos do
  * campeonato"). Cancelados ficam de fora; jogos encerrados levam ✅.
  */
-export const linkDaTabela = (c: Campeonato) => `${location.origin}${location.pathname}#/t/${c.remoteId}`;
+export const linkDaTabela = (c: Campeonato) => `${enderecoDoSite()}#/t/${c.remoteId}`;
 
 export function textoDaTabela(c: Campeonato, tabela: Jogo[], time?: string, link?: string): string {
   const cab = [`🏆 *${c.nome}*`];

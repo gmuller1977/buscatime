@@ -1,5 +1,6 @@
 import { nomeDoLocal } from '@/lib/mapa';
 import type { DadosDaLista, LinhaDaLista } from '@/lib/listaDoJogo';
+import { hostDoSite } from '@/lib/endereco';
 
 /**
  * A lista do jogo como IMAGEM (pedido do Guilherme, 22/12/2026): no grupo do
@@ -305,7 +306,7 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
   // O endereço do BuscaTime no rodapé (pedido do Guilherme, 22/12/2026)
   ctx.fillStyle = COR.marcaClara;
   ctx.font = fonte(700, 30);
-  ctx.fillText(location.host || 'buscatime.vercel.app', PAD, y + 146);
+  ctx.fillText(hostDoSite(), PAD, y + 146);
 
   return new Promise((ok, erro) => canvas.toBlob((b) => (b ? ok(b) : erro(new Error('Não deu para gerar a imagem'))), 'image/png'));
 }

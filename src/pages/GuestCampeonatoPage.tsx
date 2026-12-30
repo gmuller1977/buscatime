@@ -7,6 +7,7 @@ import { copyToClipboard, shareOnWhatsApp } from '@/lib/share';
 import { Button } from '@/components/ui/Button';
 import { LocalComMapa } from '@/components/jogo/CampoLocal';
 import { linhasDoLocal } from '@/lib/mapa';
+import { enderecoDaTela } from '@/lib/endereco';
 
 const dataCurta = (v: string | null) => {
   if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
@@ -82,7 +83,7 @@ export function GuestCampeonatoPage() {
       </Frame>
     );
 
-  const link = location.href;
+  const link = enderecoDaTela();
   const texto = textoPublico(t, link);
   const d = new Date();
   const hoje = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

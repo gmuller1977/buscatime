@@ -44,6 +44,7 @@ import { abrirWhatsappComTexto, ehAndroid, lembrarWhatsapp, whatsappPreferido } 
 import { LogoIcon } from '@/components/ui/Logo';
 import { BotaoLocalizacao } from '@/components/jogo/CampoLocal';
 import { nomeDoLocal } from '@/lib/mapa';
+import { enderecoDoSite, enderecoDaTela } from '@/lib/endereco';
 
 /** Quem este aparelho é, por link. Conveniência — errar custa um toque. */
 const meKey = (code: string) => `timecerto:guest:${code.toUpperCase()}`;
@@ -341,7 +342,7 @@ export function GuestGroupPage() {
   const tipoDe = (id: string) => sit(id)?.tipo;
   const listaParaOGrupo: DadosDaLista | null = dadosDaListaDoLink(
     data,
-    `${location.origin}${location.pathname}#/${viaConvidados ? 'v' : 'c'}/${code.toUpperCase()}`,
+    `${enderecoDoSite()}#/${viaConvidados ? 'v' : 'c'}/${code.toUpperCase()}`,
   );
 
   // No link de convidados, "eu" só pode ser um convidado; no do jogo, qualquer um
@@ -1243,7 +1244,7 @@ function MeuPagamento({
       .catch((e) => console.warn('lista do jogo pelo link', e));
   }, [code, meuId, convidado]);
   useEffect(() => lerDiarias(), [lerDiarias]);
-  const linkDoPagamento = `${location.href.split('?')[0]}?aba=pagamento`;
+  const linkDoPagamento = `${enderecoDaTela().split('?')[0]}?aba=pagamento`;
   const listasDoJogo = (diarias?.jogos ?? [])
     .filter((j) => j.eu)
     .map((j) => ({
@@ -1271,7 +1272,7 @@ function MeuPagamento({
             nome: m.name,
             ok: m.pago || Boolean(m.informadoEm) || Boolean(m.isento),
           })),
-          link: `${location.origin}${location.pathname}#/c/${code.toUpperCase()}?aba=pagamento`,
+          link: `${enderecoDoSite()}#/c/${code.toUpperCase()}?aba=pagamento`,
         })
       : null;
 

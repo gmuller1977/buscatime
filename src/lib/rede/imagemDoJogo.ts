@@ -4,6 +4,7 @@ import { nomeDoNivel } from '@/lib/nivel';
 import { esporteDoJogo, mostraPiso, nomeDoFormato } from '@/lib/rede/esportes';
 import { nomeDaModalidade } from '@/lib/sports';
 import { PISO, PUBLICO, reais, type JogoAberto } from '@/lib/rede/demo';
+import { hostDoSite } from '@/lib/endereco';
 
 /**
  * Imagem de divulgação do jogo do site (pedido do Guilherme, 22/12/2026),
@@ -316,7 +317,7 @@ function desenhar(
   ctx.font = fonte(600, 30);
   ctx.fillText('Quero jogar? Inscreva-se em', PAD, H - 90);
   ctx.font = fonte(800, 42);
-  ctx.fillText(caber(ctx, location.host || 'buscatime.vercel.app', W - PAD * 2), PAD, H - 44);
+  ctx.fillText(caber(ctx, hostDoSite(), W - PAD * 2), PAD, H - 44);
   ctx.textBaseline = 'alphabetic';
   return fimDoConteudo;
 }

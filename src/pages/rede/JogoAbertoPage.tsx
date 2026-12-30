@@ -55,6 +55,7 @@ import {
   TopoDaRede,
   useAgora,
 } from '@/components/rede/Rede';
+import { enderecoDoSite, enderecoDaTela } from '@/lib/endereco';
 
 /**
  * Página pública de um jogo (v2, demonstração). É a que o organizador
@@ -115,7 +116,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
   const [gerando, setGerando] = useState(false);
   useEffect(() => prepararImagemDoJogo(), []);
   const compartilhar = async () => {
-    const url = window.location.href;
+    const url = enderecoDaTela();
     setGerando(true);
     try {
       const r = await compartilharImagemDoJogo(jogo, jogo.semLimite ? null : l, url);
@@ -726,7 +727,7 @@ function CompartilharAListaDoSite({ jogoId }: { jogoId: string }) {
       .then((m) => m.listaDoJogoNoSite(jogoId))
       .then((g) => {
         if (!vivo || !g) return;
-        const d = dadosDaListaDoLink(g, `${location.origin}${location.pathname}#/j/${jogoId}`);
+        const d = dadosDaListaDoLink(g, `${enderecoDoSite()}#/j/${jogoId}`);
         setDados(d);
       })
       .catch(() => {});

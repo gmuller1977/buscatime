@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       .limit(1);
     if (jaTem?.length) return erro('Este grupo já tem essa assinatura ativa.');
 
-    const app = Deno.env.get('APP_URL') ?? 'https://buscatime.vercel.app';
+    const app = Deno.env.get('APP_URL') ?? 'https://buscatime.com.br';
     const valor = PRECO_CENTS[plano] / 100;
     const pa = await mp('/preapproval', {
       method: 'POST',
