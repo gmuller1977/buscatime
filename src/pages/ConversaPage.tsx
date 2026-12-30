@@ -110,25 +110,40 @@ export function ConversaPage() {
       <Topo
         voltar={voltar}
         titulo={c.outro}
-        sub={souAtleta ? `Organizador · jogo de ${quando}` : `Inscrito no seu jogo de ${quando}`}
+        sub={
+          souAtleta
+            ? `Organizador · jogo de ${quando}`
+            : c.duvida
+              ? `Dúvida sobre o seu jogo de ${quando}`
+              : `Inscrito no seu jogo de ${quando}`
+        }
         iniciais={initials(c.outro)}
       />
 
       <main className="mx-auto flex w-full max-w-lg min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
         <p className="mx-auto mb-3 flex max-w-xs items-start gap-1.5 rounded-xl bg-ink-900 px-3 py-2 text-center text-[11px] leading-relaxed text-ink-400">
           <Lock size={12} className="mt-0.5 shrink-0" />
-          {souAtleta
-            ? `Combine a vaga e o pagamento com ${primeiro} por aqui. O seu WhatsApp não aparece para o organizador.`
-            : `Conversa com quem se inscreveu pelo site. O seu WhatsApp não aparece para ${primeiro}.`}
+          {c.duvida
+            ? souAtleta
+              ? `Tire a sua dúvida com ${primeiro} antes de se inscrever. O seu WhatsApp não aparece para o organizador.`
+              : `${primeiro} ainda não se inscreveu: quer tirar uma dúvida sobre o jogo. O seu WhatsApp não aparece.`
+            : souAtleta
+              ? `Combine a vaga e o pagamento com ${primeiro} por aqui. O seu WhatsApp não aparece para o organizador.`
+              : `Conversa com quem se inscreveu pelo site. O seu WhatsApp não aparece para ${primeiro}.`}
         </p>
 
         {c.mensagens.length === 0 && souAtleta && c.aberta && (
-          <button
-            onClick={() => setTexto('Oi! Me inscrevi pelo BuscaTime. Ainda tem vaga?')}
-            className="mx-auto mt-6 rounded-2xl border border-ink-700 px-4 py-2.5 text-sm text-ink-200 active:bg-ink-800"
-          >
-            “Oi! Me inscrevi pelo BuscaTime. Ainda tem vaga?”
-          </button>
+          <div className="mx-auto mt-6 flex flex-col items-center gap-2">
+            {(c.duvida ? SUGESTOES_DE_DUVIDA : ['Oi! Me inscrevi pelo BuscaTime. Ainda tem vaga?']).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTexto(t)}
+                className="rounded-2xl border border-ink-700 px-4 py-2.5 text-sm text-ink-200 active:bg-ink-800"
+              >
+                “{t}”
+              </button>
+            ))}
+          </div>
         )}
 
         <div className="mt-auto flex flex-col gap-1.5">
@@ -144,7 +159,7 @@ export function ConversaPage() {
                     "no chat não tem diferença de quem enviou a mensagem") */}
                 {(!anterior || anterior.minha !== m.minha || diaDe(anterior.criadaEm) !== dia) && (
                   <p className={cn('mt-1.5 mb-0.5 text-[11px] font-semibold', m.minha ? 'self-end text-brand-300' : 'self-start text-sky-300')}>
-                    {m.minha ? 'Você' : `${primeiro} · ${souAtleta ? 'organizador' : 'inscrito'}`}
+                    {m.minha ? 'Você' : `${primeiro} · ${souAtleta ? 'organizador' : c.duvida ? 'interessado' : 'inscrito'}`}
                   </p>
                 )}
                 <div
@@ -170,6 +185,15 @@ export function ConversaPage() {
         <div className="mx-auto max-w-lg">
           {c.aberta ? (
             <>
+              {/* 110: da dúvida para a inscrição, sem procurar o jogo de novo */}
+              {c.duvida && souAtleta && (
+                <Link
+                  to={`/j/${c.jogoId}`}
+                  className="mb-2 block text-center text-xs font-semibold text-brand-300"
+                >
+                  Ver o jogo e se inscrever
+                </Link>
+              )}
               {erroEnvio && <p className="mb-2 text-xs text-red-300">{erroEnvio}</p>}
               <div className="flex items-end gap-2">
                 <textarea
@@ -197,7 +221,7 @@ export function ConversaPage() {
             </>
           ) : (
             <p className="py-1 text-center text-xs text-ink-400">
-              {c.situacao === 'contato' ? 'O jogo já passou.' : 'A inscrição foi cancelada.'} A conversa ficou só para ler.
+              {c.situacao === 'contato' || c.duvida ? 'O jogo já passou.' : 'A inscrição foi cancelada.'} A conversa ficou só para ler.
             </p>
           )}
         </div>
@@ -226,6 +250,12 @@ function Topo({ voltar, titulo, sub, iniciais }: { voltar: () => void; titulo: s
     </header>
   );
 }
+
+// 110: frases prontas para quem pergunta antes de se inscrever
+const SUGESTOES_DE_DUVIDA = [
+  'Oi! Vi o jogo no BuscaTime. Ele é aberto para quem não é do grupo?',
+  'Oi! Ainda tem vaga? Qual o nível da turma?',
+];
 
 const hora = (iso: string) =>
   new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });

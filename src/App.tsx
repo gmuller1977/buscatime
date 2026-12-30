@@ -91,6 +91,10 @@ const InicioRedePage = rede("InicioRedePage");
 const JogoAbertoPage = rede("JogoAbertoPage");
 const PedirVagaPage = rede("PedirVagaPage");
 const PagarVagaPage = rede("PagarVagaPage");
+// 110: traz o cliente do Supabase sob demanda (conversa de dúvida)
+const TirarDuvidaPage = lazy(() =>
+  import("@/pages/rede/TirarDuvidaPage").then((m) => ({ default: m.TirarDuvidaPage })),
+);
 // Fora do pacote da rede: traz o cliente do Supabase (login do atleta)
 const ContasDoGrupoPage = lazy(() =>
   import("@/pages/rede/ContasDoGrupoPage").then((m) => ({ default: m.ContasDoGrupoPage })),
@@ -278,6 +282,7 @@ export default function App() {
             <Route path="/j/:id" element={<ExigeFicha linkDeFora><JogoAbertoPage /></ExigeFicha>} />
             <Route path="/j/:id/vaga" element={<ExigeFicha><PedirVagaPage /></ExigeFicha>} />
             <Route path="/j/:id/pagar" element={<ExigeFicha><PagarVagaPage /></ExigeFicha>} />
+            <Route path="/j/:id/duvida" element={<ExigeFicha><TirarDuvidaPage /></ExigeFicha>} />
             <Route path="/j/:id/avaliar" element={<AvaliarJogoPage />} />
             <Route path="/rede/entrar" element={<EntrarRedePage />} />
             <Route path="/rede/excluir-conta" element={<ExcluirContaPage />} />

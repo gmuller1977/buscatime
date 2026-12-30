@@ -43,3 +43,6 @@ grant select, insert, update, delete on public.avaliacoes_de_convidado to servic
 
 -- Conversa pelo site (090): sem política, só as funções mexem
 grant select, insert, update, delete on public.mensagens_do_pedido to service_role;
+-- 110: dúvida antes da inscrição (só funções)
+grant select, insert, update, delete on public.duvidas_do_jogo to service_role;
+grant select, insert, update, delete on public.mensagens_da_duvida to service_role;

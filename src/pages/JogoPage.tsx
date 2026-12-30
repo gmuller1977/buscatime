@@ -89,6 +89,9 @@ const LinksDoJogo = lazy(() =>
 const PedidosDoSite = lazy(() =>
   import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.PedidosDoSite })),
 );
+const DuvidasDoSite = lazy(() =>
+  import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.DuvidasDoSite })),
+);
 const CompartilharALista = lazy(() =>
   import('@/components/cloud/LinksDoJogo').then((m) => ({ default: m.CompartilharALista })),
 );
@@ -3628,6 +3631,7 @@ function PassoAPasso({
           <Suspense fallback={null}>
             {/* Pedidos de vaga pela busca do site (067) */}
             <PedidosDoSite jogo={jogo} />
+            <DuvidasDoSite jogo={jogo} />
             <LinksDoJogo jogo={jogo} proximo={proximo} />
           </Suspense>
         ) : (

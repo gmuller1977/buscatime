@@ -142,6 +142,31 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
       ? 'grupo'
       : null;
   const pedir = () => navigate(conta ? `/j/${jogo.id}/vaga` : `/rede/entrar?volta=/j/${jogo.id}/vaga`);
+  // 110: dúvida com o organizador antes de se inscrever (conversa pelo site)
+  const [minhaDuvida, setMinhaDuvida] = useState<{ id: string; naoLidas: number } | null>(null);
+  useEffect(() => {
+    if (!isCloudAvailable || !conta || souOrganizador) return;
+    let vivo = true;
+    const ler = () =>
+      import('@/lib/rede/conversaNuvem')
+        .then((m) => m.minhaDuvida(jogo.id))
+        .then((d) => vivo && setMinhaDuvida(d))
+        .catch(() => {});
+    void ler();
+    const t = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void ler();
+    }, 30_000);
+    return () => {
+      vivo = false;
+      window.clearInterval(t);
+    };
+  }, [jogo.id, conta, souOrganizador]);
+  const tirarDuvida = () => {
+    if (contato?.whatsapp) return falarComOrganizador();
+    if (porConversa) return abrirConversa();
+    if (!isCloudAvailable) return setDuvida(true);
+    navigate(minhaDuvida ? `/conversa/${minhaDuvida.id}?volta=/j/${jogo.id}` : `/j/${jogo.id}/duvida`);
+  };
   // 086: inscrito num jogo de grupo no Grátis fala com o organizador. O número
   // só chega com o pedido da própria conta, nunca na página pública
   const contato = s === 'inscrito' ? pedido?.organizador : undefined;
@@ -571,8 +596,11 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
           {!souOrganizador && (s !== 'inscrito' || !jogo.soContato) && (
             <div className={cn('mt-3 grid gap-2', !jogo.soContato && s !== 'inscrito' && 'grid-cols-2')}>
               {s !== 'inscrito' && (
-                <Button variant="secondary" onClick={() => (contato?.whatsapp ? falarComOrganizador() : porConversa ? abrirConversa() : setDuvida(true))}>
+                <Button variant="secondary" className="relative" onClick={tirarDuvida}>
                   <MessageCircle size={16} /> Tirar dúvida
+                  {(minhaDuvida?.naoLidas ?? 0) > 0 && (
+                    <span className="ml-1 rounded-full bg-brand-500 px-1.5 text-xs font-bold text-white">{minhaDuvida!.naoLidas}</span>
+                  )}
                 </Button>
               )}
               {!jogo.soContato && (
@@ -582,6 +610,13 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
                 </Button>
               )}
             </div>
+          )}
+          {isCloudAvailable && s !== 'inscrito' && !mensalista && (
+            <p className="mt-2 text-xs text-ink-400">
+              {minhaDuvida?.naoLidas
+                ? `${jogo.organizador.nome.split(' ')[0]} respondeu a sua dúvida.`
+                : 'Pergunte ao organizador antes de se inscrever, pelo site. O seu WhatsApp não aparece.'}
+            </p>
           )}
           {duvida && (
             <p className="mt-2 text-xs text-ink-400">

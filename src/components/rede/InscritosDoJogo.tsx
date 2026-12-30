@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, MessageCircle } from 'lucide-react';
 import { confirmarInscrito, inscritosDoJogo, type InscritoDoJogo } from '@/lib/rede/agendaNuvem';
 import { cn, initials } from '@/lib/utils';
+import DuvidasDoJogo from '@/components/rede/DuvidasDoJogo';
 
 /**
  * Os inscritos do jogo da agenda (097), na página do jogo, só para quem
@@ -31,6 +32,7 @@ export default function InscritosDoJogo({ jogoId }: { jogoId: string }) {
 
   // Sem a 097 (ou não é o dono): não mostra nada
   if (lista === null) return null;
+  const duvidas = <DuvidasDoJogo eventId={jogoId} volta={`/j/${jogoId}`} />;
   const confirmados = (lista ?? []).filter((i) => i.confirmadoEm).length;
   // 098: o organizador vem primeiro, sem pedido; não conta como inscrito
   const organizador = lista?.find((i) => i.organizador);
@@ -41,6 +43,7 @@ export default function InscritosDoJogo({ jogoId }: { jogoId: string }) {
   const total = (inscritos?.length ?? 0) + orgConta;
   const totalConfirmados = confirmados + orgConta;
   return (
+    <>
     <section className="mt-4 rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
       <p className="font-semibold text-ink-50">Inscritos</p>
       <p className="mt-0.5 text-xs text-ink-400">
@@ -104,5 +107,7 @@ export default function InscritosDoJogo({ jogoId }: { jogoId: string }) {
       )}
       {erro && <p className="mt-2 text-sm text-red-300">{erro}</p>}
     </section>
+    {duvidas}
+    </>
   );
 }

@@ -753,6 +753,28 @@ atletas são iguais", "só faz a ponte"): o formulário não tem "Lista" (sem
 lista de espera, sem vagas: o site mostra "Vagas abertas"); no site, com
 `soContato`, o preço é "por pessoa" e o aviso e a fase de espera somem.
 
+### Dúvida antes de se inscrever (migração 110, 30/12/2026)
+
+Pedido do Guilherme: "poderia ter a opção de falar com o organizador antes de
+se inscrever, se o jogo está aberto para visitantes ou fechado somente para o
+grupo". O "Tirar dúvida" da página do jogo (`/j/:id`) deixou de ser
+demonstração: abre `/j/:id/duvida` (`TirarDuvidaPage`, com `ExigeFicha`), que
+chama `rede_abrir_duvida` e vai para a mesma tela da conversa
+(`/conversa/<id>`). Uma conversa de dúvida por jogo e conta, em tabela
+própria (`duvidas_do_jogo`, `mensagens_da_duvida`, sem grant), para não
+contar vaga nem mexer nos gatilhos de `pedidos_de_vaga`. `rede_conversa` e
+`rede_mandar_mensagem` aceitam o id de um pedido OU de uma dúvida
+(`duvida: true`, `situacao 'duvida'`); `rede_conversas_do_jogo` devolve as
+duas. Vale para todo jogo do site (Grátis e com plano), mesmo com o
+organizador no WhatsApp: a dúvida é sempre pelo site, o número não sai.
+Organizador (e_admin_do_grupo) não abre dúvida no próprio jogo. Mensagem do
+atleta avisa no celular dos administradores. O organizador vê as dúvidas:
+na agenda do site, em `DuvidasDoJogo` abaixo dos Inscritos; no Grátis do
+grupo, nas conversas de "Divulgação no site" ("· dúvida antes de se
+inscrever"); no jogo com plano, no Convite (`DuvidasDoSite`). O botão mostra
+as não lidas (`rede_minha_duvida`). Sem a 110, o botão leva a uma tela que
+pede a migração.
+
 ### Agenda do site (migração 091, 25/12/2026)
 
 Visão do Guilherme para o Grátis: "não precisa criar um grupo, somente uma

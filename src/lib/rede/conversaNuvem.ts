@@ -27,6 +27,8 @@ export interface Conversa {
   /** Inscrição viva e jogo de até ontem: dá para escrever */
   aberta: boolean;
   situacao: string;
+  /** 110: conversa de dúvida, antes da inscrição */
+  duvida?: boolean;
   mensagens: Mensagem[];
 }
 
@@ -96,4 +98,37 @@ export async function salvarContatoDoSite(groupId: string, contato: ContatoDoSit
   }
   if (!data || data.length === 0) return 'Só quem administra o grupo pode mudar isto.';
   return null;
+}
+
+/**
+ * 110: dúvida ANTES de se inscrever (Guilherme, 30/12/2026). Abre (ou devolve)
+ * a conversa da conta com o organizador deste jogo, sem pedir vaga. O id vale
+ * na mesma tela /conversa/:id.
+ */
+export async function abrirDuvida(jogoId: string): Promise<{ ok: true; id: string } | { ok: false; erro: string; semConta?: boolean }> {
+  if (!supabase) return { ok: false, erro: 'Sem nuvem' };
+  const { data: s } = await supabase.auth.getSession();
+  if (!s.session) return { ok: false, erro: 'Entre com a sua conta para falar com o organizador.', semConta: true };
+  const { data, error } = await supabase.rpc('rede_abrir_duvida', { p_event: jogoId });
+  if (error) {
+    if (semFuncao(error.code)) return { ok: false, erro: 'A conversa antes da inscrição ainda não está ligada neste servidor (migração 110).' };
+    return { ok: false, erro: mensagem(error) };
+  }
+  return { ok: true, id: (data as { id: string }).id };
+}
+
+export interface MinhaDuvida {
+  id: string;
+  mensagens: number;
+  naoLidas: number;
+}
+
+/** A dúvida da conta neste jogo, se já abriu uma. null = nenhuma ou sem a 110 */
+export async function minhaDuvida(jogoId: string): Promise<MinhaDuvida | null> {
+  if (!supabase) return null;
+  const { data: s } = await supabase.auth.getSession();
+  if (!s.session) return null;
+  const { data, error } = await supabase.rpc('rede_minha_duvida', { p_event: jogoId });
+  if (error || !data) return null;
+  return data as MinhaDuvida;
 }

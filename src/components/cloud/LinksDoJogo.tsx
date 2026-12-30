@@ -1005,7 +1005,11 @@ export function DivulgacaoDoGratis({ jogo }: { jogo: Jogo }) {
                     <span className="flex items-baseline justify-between gap-2">
                       <span className={cn('truncate text-sm', c.naoLidas ? 'font-bold text-ink-50' : 'font-semibold text-ink-200')}>
                         {c.nome}
-                        {c.situacao !== 'contato' && <span className="font-normal text-ink-500"> · cancelou</span>}
+                        {c.situacao === 'duvida' ? (
+                          <span className="font-normal text-sky-300"> · dúvida antes de se inscrever</span>
+                        ) : (
+                          c.situacao !== 'contato' && <span className="font-normal text-ink-500"> · cancelou</span>
+                        )}
                       </span>
                       <span className="shrink-0 text-[11px] text-ink-500">{quandoFoi(c.ultimaEm)}</span>
                     </span>
@@ -1026,7 +1030,7 @@ export function DivulgacaoDoGratis({ jogo }: { jogo: Jogo }) {
         </div>
       )}
       {porConversa && conversas && conversas.length === 0 && (
-        <p className="mt-2 text-xs text-ink-500">Nenhuma conversa ainda. Quem se inscrever e escrever aparece aqui.</p>
+        <p className="mt-2 text-xs text-ink-500">Nenhuma conversa ainda. Quem se inscrever ou tirar uma dúvida pelo site aparece aqui.</p>
       )}
 
       {linkDoSite && group && temContato ? (

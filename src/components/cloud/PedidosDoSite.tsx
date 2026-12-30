@@ -7,6 +7,7 @@ import { abrirWhatsappComTexto } from '@/lib/whatsapp';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/useAppStore';
 import { useGratisNoJogo } from '@/store/usePlano';
+import DuvidasDoJogo from '@/components/rede/DuvidasDoJogo';
 import { nomeDeExibicao } from '@/lib/nome';
 import type { Jogo } from '@/types';
 import { SeloDaNota } from '@/components/jogo/NotaDoConvidado';
@@ -446,4 +447,11 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
       )}
     </section>
   );
+}
+
+/** 110: dúvidas de quem ainda não se inscreveu (no Grátis ficam em "Divulgação no site") */
+export function DuvidasDoSite({ jogo }: { jogo: Jogo }) {
+  const gratis = useGratisNoJogo(jogo);
+  if (gratis || !jogo.remoteId) return null;
+  return <DuvidasDoJogo eventId={jogo.remoteId} />;
 }
