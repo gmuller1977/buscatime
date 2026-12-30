@@ -219,6 +219,12 @@ export interface Jogo {
    */
   piso?: 'quadra' | 'areia' | null;
   /**
+   * Término opcional, HH:MM (migração 106, Guilherme 30/12/2026). Na nuvem vai
+   * como minutos depois do início (`events.duracao_min`); antes do início =
+   * passa da meia-noite. Nulo/ausente = sem término
+   */
+  fim?: string | null;
+  /**
    * "Abrir vagas na rede" pedido no Novo jogo (migração 066), guardado até o
    * jogo subir: a sincronização grava em `jogos_na_rede` e limpa. Só no aparelho
    */

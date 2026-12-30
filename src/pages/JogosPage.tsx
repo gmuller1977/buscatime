@@ -15,6 +15,7 @@ import { FormJogo } from '@/components/jogo/FormJogo';
 import { SeloStatus } from '@/components/jogo/SeloStatus';
 import { Button } from '@/components/ui/Button';
 import {
+  horarioDoJogo,
   inicioDo,
   JANELA_PROXIMO_MS,
   proximoJogo,
@@ -511,7 +512,7 @@ function CartaoJogo({
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold capitalize text-ink-50">
-          {fmtDia(jogo)} · {jogo.time}
+          {fmtDia(jogo)} · {horarioDoJogo(jogo)}
         </span>
         {/* Tabela do campeonato (056): contra quem e de qual campeonato */}
         {(jogo.adversario || jogo.campeonato) && (

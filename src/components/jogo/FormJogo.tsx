@@ -21,6 +21,12 @@ import { hasSavedSession } from '@/lib/sessao';
 import { acharOnde, guardarOnde, ondeGuardado } from '@/lib/mapa';
 import type { SituacaoDoOnde } from '@/components/jogo/CamposDaRede';
 
+/** Onde a roleta do término abre: 2 h depois do início */
+function somaDuasHoras(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${String(((h || 0) + 2) % 24).padStart(2, '0')}:${String(m || 0).padStart(2, '0')}`;
+}
+
 /**
  * Criar ou editar um jogo. Novo vem preenchido: o esporte em que o app está,
  * hoje, 20:00, local em branco e vagas = jogadores por time × times. Vagas em
@@ -161,6 +167,9 @@ export function FormJogo({
     return d;
   });
   const [time, setTime] = useState(jogo?.time ?? ultimo?.time ?? '20:00');
+  // Término opcional (106, Guilherme 30/12/2026); jogo novo repete o do último
+  const [fim, setFim] = useState(jogo ? (jogo.fim ?? '') : (ultimo?.fim ?? ''));
+  const fimDoForm = () => (pro ? {} : { fim: fim && fim !== time ? fim : null });
   const [place, setPlace] = useState(jogo?.place ?? ultimo?.place ?? '');
   /*
    * Cidade e bairro da busca do site saem do local (pedido do Guilherme,
@@ -408,6 +417,7 @@ export function FormJogo({
         ...descricaoDoForm(),
         ...promocaoDoForm(),
         ...pisoDoForm(),
+        ...fimDoForm(),
         ...naRedeDoForm.campos,
       };
       editarJogo(jogo.id, patch);
@@ -426,6 +436,7 @@ export function FormJogo({
           ...descricaoDoForm(),
           ...promocaoDoForm(),
           ...pisoDoForm(),
+          ...fimDoForm(),
           ...naRedeDoForm.campos,
         }),
       );
@@ -565,10 +576,25 @@ export function FormJogo({
           />
         </div>
         <div className="min-w-0 flex-[2]">
-          <span className="text-sm font-medium text-ink-200">Horário</span>
-          <CampoHorario titulo="Horário do jogo" value={time} onChange={setTime} className="mt-1" />
+          <span className="text-sm font-medium text-ink-200">{pro ? 'Horário' : 'Começa às'}</span>
+          <CampoHorario titulo={pro ? 'Horário do jogo' : 'Começa às'} value={time} onChange={setTime} className="mt-1" />
         </div>
       </div>
+      {!pro && (
+        <div>
+          <span className="text-sm font-medium text-ink-200">
+            Termina às <span className="text-ink-400">(opcional)</span>
+          </span>
+          <CampoHorario
+            titulo="Termina às"
+            value={fim}
+            onChange={setFim}
+            opcional="Sem término"
+            padrao={somaDuasHoras(time)}
+            className="mt-1"
+          />
+        </div>
+      )}
       <CampoLocal value={place} onChange={setPlace} input={input} />
       {!pro && (
         <label>

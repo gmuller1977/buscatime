@@ -46,7 +46,7 @@ import { Etapa, type EstadoDaEtapa } from '@/components/jogo/Etapa';
 import { formatResultText, shareOnWhatsApp } from '@/lib/share';
 import { FormJogo } from '@/components/jogo/FormJogo';
 import { SeloStatus } from '@/components/jogo/SeloStatus';
-import { haQuantoChamado, hoje, inicioDo, statusDoJogo } from '@/lib/jogo';
+import { haQuantoChamado, hoje, horarioDoJogo, inicioDo, statusDoJogo } from '@/lib/jogo';
 import {
   diaJaTeveJogo,
   jogosQueFaltam,
@@ -746,7 +746,7 @@ function Pagina({
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-bold">{tituloDaEtapa(etapa, pro, convocacaoDoPro)}</h1>
             <p className="truncate text-sm text-ink-400 capitalize">
-              {fmtDia(jogo)} · {jogo.time}
+              {fmtDia(jogo)} · {horarioDoJogo(jogo)}
             </p>
           </div>
         </header>
@@ -878,7 +878,7 @@ function Pagina({
               <span className="capitalize">{fmtDia(jogo)}</span>
               <span className="text-ink-600">·</span>
               <Clock size={16} className="shrink-0 text-brand-400" />
-              {jogo.time}
+              {horarioDoJogo(jogo)}
             </p>
             {/* Local com o "Editar" ao lado (pedido do Guilherme, 13/12/2026): abre ?etapa=editar */}
             <div className="mt-1.5 flex items-center gap-2">

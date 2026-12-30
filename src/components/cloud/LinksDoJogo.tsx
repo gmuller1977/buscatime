@@ -15,7 +15,7 @@ import { useAuth } from '@/store/useAuth';
 import { useJogoStore } from '@/store/useJogoStore';
 import { useAppStore } from '@/store/useAppStore';
 import { vagasDoJogo } from '@/lib/vagas';
-import { haQuantoChamado } from '@/lib/jogo';
+import { duracaoDoJogo, haQuantoChamado } from '@/lib/jogo';
 import { textoDaLista, type DadosDaLista } from '@/lib/listaDoJogo';
 import { nomeDeExibicao } from '@/lib/nome';
 import {
@@ -48,7 +48,7 @@ const fmtData = (jogo: Jogo) =>
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-  });
+  }) + (jogo.fim ? ` às ${jogo.fim}` : '');
 
 /**
  * Os links do WhatsApp de UM jogo, dentro da página dele. Carregado sob
@@ -275,6 +275,7 @@ function BotaoDeDivulgacao({
                 titulo: group.name,
                 grupo: group.name,
                 quando: new Date(`${jogo.date}T${jogo.time}`).toISOString(),
+                duracaoMin: duracaoDoJogo(jogo.time, jogo.fim),
                 local: nomeDoLocal(jogo.place),
                 cidade: cidadeDoLocal(jogo.place ?? undefined) || undefined,
                 valorCents: jogo.cobraDiaria === false ? 0 : (jogo.valorCents ?? 0),

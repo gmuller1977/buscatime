@@ -9,7 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useJogoStore } from '@/store/useJogoStore';
 import { useMatchStore, type LiveMatch } from '@/store/useMatchStore';
 import { nomeDeExibicao } from '@/lib/nome';
-import { inicioDo, pendentesDeEnvio } from '@/lib/jogo';
+import { duracaoDoJogo, fimPelaDuracao, inicioDo, pendentesDeEnvio } from '@/lib/jogo';
 import { uid as novoIdLocal } from '@/lib/utils';
 import type { InscricaoDeAviso } from '@/lib/avisos';
 import type { Cobranca, Despesa, Pagamento } from '@/lib/financeiro';
@@ -1541,6 +1541,8 @@ interface LinhaJogo {
   valor_cents?: number | null;
   /** Migração 102 */
   piso?: 'quadra' | 'areia' | null;
+  /** Migração 106: término, em minutos depois do início */
+  duracao_min?: number | null;
   updated_at: string;
   synced_at: string;
   created_at: string;
@@ -1562,9 +1564,19 @@ let semColunaDescricao = false;
 let semColunaAvulso = false;
 /* piso (quadra/areia) nasce na 102 */
 let semColunaPiso = false;
+/* duracao_min (término) nasce na 106 */
+let semColunaDuracao = false;
 async function lerEventos<T>(
   consulta: (cols: string) => PromiseLike<{ data: T | null; error: { code?: string } | null }>,
 ): Promise<T | null> {
+  if (!semColunaConvocados && !semColunaCampeonato && !semColunaPedir && !semColunaDescricao && !semColunaAvulso && !semColunaPiso && !semColunaDuracao) {
+    const r = await consulta(
+      `${EVENT_SYNC_COLS}, convocados, motivo_cancelamento, convocacao_final, campeonato, adversario, pedir_confirmacao, descricao, avulso, valor_cents, piso, duracao_min`,
+    );
+    if (!r.error) return r.data;
+    if (r.error.code !== '42703') throw r.error;
+    semColunaDuracao = true;
+  }
   if (!semColunaConvocados && !semColunaCampeonato && !semColunaPedir && !semColunaDescricao && !semColunaAvulso && !semColunaPiso) {
     const r = await consulta(
       `${EVENT_SYNC_COLS}, convocados, motivo_cancelamento, convocacao_final, campeonato, adversario, pedir_confirmacao, descricao, avulso, valor_cents, piso`,
@@ -1677,6 +1689,7 @@ function doEvento(r: LinhaJogo, jogoId: string) {
     ...(r.descricao !== undefined ? { descricao: r.descricao } : {}),
     ...(r.avulso !== undefined ? { avulso: Boolean(r.avulso), valorCents: r.valor_cents ?? null } : {}),
     ...(r.piso !== undefined ? { piso: r.piso ?? null } : {}),
+    ...(r.duracao_min !== undefined ? { fim: fimPelaDuracao(`${pad(d.getHours())}:${pad(d.getMinutes())}`, r.duracao_min) } : {}),
     promoverEm: r.promover_em,
     promovidoEm: r.promovido_em,
     preferenciaPermanente: Boolean(r.preferencia_permanente),
@@ -1973,6 +1986,7 @@ async function enviarJogos(groupId: string) {
     avulso: Boolean(j.avulso),
     valor_cents: j.valorCents ?? null,
     piso: j.piso ?? null,
+    duracao_min: duracaoDoJogo(j.time, j.fim),
     promover_em: j.promoverEm ?? null,
     promovido_em: j.promovidoEm ?? null,
     preferencia_permanente: Boolean(j.preferenciaPermanente),

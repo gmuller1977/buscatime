@@ -158,6 +158,29 @@ export function abrirJogo(jogos: Jogo[], jogo: Jogo): Jogo[] {
   return [jogo, ...jogos].slice(0, 200);
 }
 
+const emMinutos = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+const doisDigitos = (n: number) => String(n).padStart(2, '0');
+
+/** Minutos do início ao término (106). Término antes do início = passa da meia-noite; igual = sem término */
+export function duracaoDoJogo(time: string, fim?: string | null): number | null {
+  if (!fim || !time) return null;
+  const d = (emMinutos(fim) - emMinutos(time) + 1440) % 1440;
+  return d === 0 ? null : d;
+}
+
+/** O término a partir dos minutos guardados na nuvem */
+export function fimPelaDuracao(time: string, duracao?: number | null): string | null {
+  if (!duracao || !time) return null;
+  const t = (emMinutos(time) + duracao) % 1440;
+  return `${doisDigitos(Math.floor(t / 60))}:${doisDigitos(t % 60)}`;
+}
+
+/** "19:00" ou "19:00 às 21:00" */
+export const horarioDoJogo = (j: Pick<Jogo, 'time' | 'fim'>) => (j.fim ? `${j.time} às ${j.fim}` : j.time);
+
 /** Quando o jogo começa, em ms */
 export const inicioDo = (j: Jogo) => new Date(`${j.date}T${j.time}`).getTime();
 
