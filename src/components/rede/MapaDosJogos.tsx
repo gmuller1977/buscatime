@@ -15,14 +15,16 @@ import { emDestaque } from '@/components/rede/Rede';
  * Carregado sob demanda: o Leaflet não entra no pacote da busca.
  */
 type Ponto = { lat: number; lon: number };
-const CHAVE = 'timecerto:pontos-dos-locais';
+const CHAVE = 'timecerto:pontos-dos-locais:v2';
 
 /** O texto que se procura no mapa quando o local não tem link com o ponto */
 function consulta(j: JogoAberto): string {
   return [j.local, j.bairro, j.cidade].filter(Boolean).join(', ');
 }
 
-function guardados(): Record<string, Ponto | null> {
+type Guardado = { p: Ponto | null; em: number };
+
+function guardados(): Record<string, Guardado> {
   try {
     return JSON.parse(localStorage.getItem(CHAVE) ?? '{}');
   } catch {
@@ -30,26 +32,46 @@ function guardados(): Record<string, Ponto | null> {
   }
 }
 
+/** Nominatim (OpenStreetMap): busca de endereço completa, para quando o Photon não acha */
+async function pelaNominatim(q: string): Promise<Ponto | null> {
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(q)}`);
+  if (!r.ok) return null;
+  const [l] = (await r.json()) as { lat: string; lon: string }[];
+  return l ? { lat: Number(l.lat), lon: Number(l.lon) } : null;
+}
+
+async function pelaPhoton(q: string): Promise<Ponto | null> {
+  const [primeiro] = await buscarLocais(q);
+  return primeiro ? coordenadasDoLink(primeiro.link) : null;
+}
+
 /**
  * Jogo sem ponto no link do local (link curto do Maps ou só o nome): procura o
- * nome do local no OpenStreetMap e, sem achar, a cidade. Guarda no aparelho.
+ * local no OpenStreetMap (Photon e, sem achar, Nominatim) e, sem achar, a
+ * cidade. Guarda no aparelho; o "não achei" vale só por um dia.
  */
 async function acharPonto(j: JogoAberto): Promise<Ponto | null> {
   const q = consulta(j);
-  const cache = guardados();
-  if (q in cache) return cache[q];
+  const g = guardados()[q];
+  if (g && (g.p || Date.now() - g.em < 86_400_000)) return g.p;
+  const cidade = [j.cidade, j.uf].filter(Boolean).join(', ');
   let ponto: Ponto | null = null;
-  for (const tentativa of [q, [j.cidade, j.uf].filter(Boolean).join(', ')]) {
+  let falhas = 0;
+  for (const [tentativa, busca] of [
+    [q, pelaPhoton],
+    [q, pelaNominatim],
+    [cidade, pelaPhoton],
+    [cidade, pelaNominatim],
+  ] as const) {
     if (!tentativa) continue;
     try {
-      const [primeiro] = await buscarLocais(tentativa);
-      ponto = primeiro ? coordenadasDoLink(primeiro.link) : null;
+      ponto = await busca(tentativa);
     } catch {
-      return null; // sem rede: tenta de novo outro dia
+      falhas++;
     }
     if (ponto) break;
   }
-  localStorage.setItem(CHAVE, JSON.stringify({ ...guardados(), [q]: ponto }));
+  if (ponto || falhas === 0) localStorage.setItem(CHAVE, JSON.stringify({ ...guardados(), [q]: { p: ponto, em: Date.now() } }));
   return ponto;
 }
 
@@ -65,20 +87,20 @@ export default function MapaDosJogos({ jogos }: { jogos: JogoAberto[] }) {
   const camada = useRef<L.LayerGroup | null>(null);
   const [achados, setAchados] = useState<Record<string, Ponto | null>>({});
 
+  const chaveDosJogos = jogos.map((j) => j.id).join(',');
   useEffect(() => {
     let vivo = true;
     const faltam = jogos.filter((j) => !(j.mapaLink && coordenadasDoLink(j.mapaLink)) && consulta(j)).slice(0, 20);
-    void (async () => {
-      for (const j of faltam) {
-        const p = await acharPonto(j);
-        if (!vivo) return;
-        setAchados((a) => ({ ...a, [j.id]: p }));
-      }
-    })();
+    for (const j of faltam) {
+      void acharPonto(j).then((p) => {
+        if (vivo) setAchados((a) => (a[j.id] === p ? a : { ...a, [j.id]: p }));
+      });
+    }
     return () => {
       vivo = false;
     };
-  }, [jogos]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveDosJogos]);
 
   useEffect(() => {
     if (!caixa.current || mapa.current) return;
