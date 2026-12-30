@@ -50,7 +50,7 @@ const AGENDA_AMADOR: Aba = {
   label: 'Agenda',
   icon: CalendarDays,
   root: '/amador',
-  prefixes: ['/amador', '/jogo', '/resultado', '/partida', '/historico'],
+  prefixes: ['/amador', '/resumo', '/jogo', '/resultado', '/partida', '/historico'],
 };
 
 export const TABS: Aba[] = [

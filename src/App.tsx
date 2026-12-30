@@ -18,6 +18,7 @@ import { HomePage } from "@/pages/HomePage";
 import { NovoGrupoPage } from "@/pages/NovoGrupoPage";
 import { AberturaPage } from "@/pages/AberturaPage";
 import { JogosPage } from "@/pages/JogosPage";
+const ResumoPage = lazy(() => import("@/pages/ResumoPage"));
 import { JogoPage } from "@/pages/JogoPage";
 import { AbrirPedidoPage } from "@/pages/AbrirPedidoPage";
 import { RosterPage } from "@/pages/RosterPage";
@@ -320,6 +321,8 @@ export default function App() {
                 {/* Início: a lista de grupos, com a barra (14/12/2026) */}
                 <Route path="/modo" element={<HomePage />} />
                 <Route path="/amador" element={<JogosPage />} />
+                {/* Resumo do grupo ao entrar (Guilherme, 30/12/2026) */}
+                <Route path="/resumo" element={<ResumoPage />} />
                 {/* Profissional, com as mesmas abas (30/09/2026) */}
                 <Route path="/profissional/jogo" element={<JogosPage />} />
                 <Route path="/profissional" element={<ElencoDoTime />} />

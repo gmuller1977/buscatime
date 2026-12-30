@@ -13,7 +13,7 @@ import type { AppMode } from '@/types';
 import { cn } from '@/lib/utils';
 import { LogoIcon } from '@/components/ui/Logo';
 
-const INICIO: Record<AppMode, string> = { amador: '/amador', profissional: '/profissional/jogo' };
+const INICIO: Record<AppMode, string> = { amador: '/resumo', profissional: '/profissional/jogo' };
 const NOME_DO_TIPO: Record<AppMode, string> = { amador: 'Amador', profissional: 'Profissional' };
 
 const NOME_DO_TIPO_ICONE = { amador: Shuffle, profissional: ClipboardList } as const;

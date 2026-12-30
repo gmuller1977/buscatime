@@ -13,7 +13,7 @@ import type { AgeGroup, AppMode, Naipe, SportId } from '@/types';
 import { cn } from '@/lib/utils';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INICIO: Record<AppMode, string> = { amador: '/amador', profissional: '/profissional/jogo' };
+const INICIO: Record<AppMode, string> = { amador: '/resumo', profissional: '/profissional/jogo' };
 
 const MODES: {
   id: AppMode;

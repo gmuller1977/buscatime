@@ -8,7 +8,7 @@ import type { AppMode } from '@/types';
 import { cn } from '@/lib/utils';
 import { EtiquetaDeArea } from '@/components/ui/EtiquetaDeArea';
 
-const INICIO: Record<AppMode, string> = { amador: '/amador', profissional: '/profissional/jogo' };
+const INICIO: Record<AppMode, string> = { amador: '/resumo', profissional: '/profissional/jogo' };
 const NOME_DO_TIPO: Record<AppMode, string> = { amador: 'Amador', profissional: 'Profissional' };
 
 /**

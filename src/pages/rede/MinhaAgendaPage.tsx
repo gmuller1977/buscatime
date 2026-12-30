@@ -1233,7 +1233,7 @@ export function MeusGruposDoSitePage() {
   async function abrirNoApp(g: GrupoDaConta) {
     const { ativarGrupo } = await import("@/store/trocarGrupo");
     await ativarGrupo({ id: g.id, mode: g.modo, name: g.nome });
-    navigate(g.modo === "profissional" ? "/profissional/jogo" : "/amador");
+    navigate(g.modo === "profissional" ? "/profissional/jogo" : "/resumo");
   }
 
   return (
