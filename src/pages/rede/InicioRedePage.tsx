@@ -1,8 +1,8 @@
 import { useJogosDaRede } from '@/lib/rede/jogos';
 import { isCloudAvailable } from '@/lib/sessao';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, Gauge, LocateFixed, MapPin, Search, Volleyball, Wallet } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ChevronDown, Download, Gauge, LocateFixed, MapPin, MessageCircle, Search, ShieldCheck, Volleyball, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { nomeDoNivel } from '@/lib/nivel';
 import { ESPORTES_DA_BUSCA, esporteDoJogo, mostraPiso, nomeDoFormato, seloDoEsporte } from '@/lib/rede/esportes';
@@ -164,6 +164,46 @@ export function InicioRedePage() {
           </ol>
         </section>
 
+        {/* Blocos inspirados no site do amigo (safesex.com.br), pedidos pelo
+            Guilherme em 29/12/2026: grátis logo de cara, confiança, perguntas
+            curtas e como usar como app. Recolhidos para a página seguir curta. */}
+        <section className="mt-8 rounded-2xl border border-brand-500/40 bg-brand-500/10 p-4">
+          <h2 className="text-lg font-extrabold text-ink-50">É grátis para quem joga</h2>
+          <p className="mt-1 text-sm text-ink-200">
+            Buscar, pedir a vaga e se inscrever não custa nada. Você paga só o jogo, direto para quem organiza.
+          </p>
+        </section>
+
+        <section className="mt-8">
+          <h2 className="mb-3 text-lg font-extrabold text-ink-50">Jogue com segurança</h2>
+          <ul className="grid gap-2 md:grid-cols-3">
+            <Confianca icone={<Wallet size={18} />} titulo="Pix direto" texto="O dinheiro vai para quem organiza. O BuscaTime não fica com nada." />
+            <Confianca icone={<MessageCircle size={18} />} titulo="Seu número guardado" texto="Muitos jogos têm conversa pelo próprio site, sem trocar WhatsApp com estranho." />
+            <Confianca icone={<ShieldCheck size={18} />} titulo="Sem expor ninguém" texto="Na página do jogo só aparecem as iniciais de quem vai." />
+          </ul>
+        </section>
+
+        <section className="mt-8">
+          <h2 className="mb-3 text-lg font-extrabold text-ink-50">Perguntas rápidas</h2>
+          <div className="space-y-2">
+            <Pergunta titulo="Preciso instalar algum app?">
+              Não. O BuscaTime funciona no navegador do celular ou do computador. Se quiser, ponha na tela inicial e ele abre como um app (veja abaixo).
+            </Pergunta>
+            <Pergunta titulo="Como pago a vaga?">
+              Por Pix, direto para quem organiza, antes do jogo. Em alguns jogos você combina o pagamento com o organizador pela conversa.
+            </Pergunta>
+            <Pergunta titulo="E se eu não puder ir?">
+              Antes de pagar, é só cancelar no site. Depois de pagar, fale com o organizador: ele devolve ou deixa crédito para o próximo jogo.
+            </Pergunta>
+            <Pergunta titulo="Organizo um jogo. Quanto custa?">
+              Publicar um jogo avulso é grátis. Para o grupo de sempre, com lista, Pix e times no app, veja os{' '}
+              <Link to="/planos" className="font-semibold text-brand-300">planos</Link>: o primeiro mês é grátis.
+            </Pergunta>
+          </div>
+        </section>
+
+        <UsarComoApp />
+
         {/* Para quem organiza: a busca é a isca, o grupo é o plano (Guilherme,
             27/12/2026: "todo atleta tem ou participa de um grupo, então o
             sistema de busca é uma isca para assinatura") */}
@@ -262,5 +302,87 @@ function Passo({ n, icone, titulo, texto }: { n: number; icone: React.ReactNode;
         <span className="block text-xs leading-snug text-ink-400">{texto}</span>
       </span>
     </li>
+  );
+}
+
+function Confianca({ icone, titulo, texto }: { icone: React.ReactNode; titulo: string; texto: string }) {
+  return (
+    <li className="flex items-start gap-3 rounded-2xl border border-ink-800 bg-ink-900 p-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink-800 text-brand-300" aria-hidden>
+        {icone}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-bold text-ink-50">{titulo}</span>
+        <span className="block text-xs leading-snug text-ink-300">{texto}</span>
+      </span>
+    </li>
+  );
+}
+
+function Pergunta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-2xl border border-ink-800 bg-ink-900 px-4 py-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-ink-50">
+        {titulo}
+        <ChevronDown size={18} className="shrink-0 text-ink-400 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <p className="mt-2 text-sm leading-relaxed text-ink-300">{children}</p>
+    </details>
+  );
+}
+
+/** O evento do Chrome que permite oferecer "Instalar" (não existe no iPhone) */
+interface PedidoDeInstalar extends Event {
+  prompt: () => Promise<void>;
+}
+
+/**
+ * Como pôr o BuscaTime na tela inicial. No Android com Chrome, quando o
+ * navegador deixa, um botão "Instalar o app" faz direto; senão, o passo a passo.
+ * Some quando o site já está aberto como app.
+ */
+function UsarComoApp() {
+  const [pedido, setPedido] = useState<PedidoDeInstalar | null>(null);
+  const [instalado, setInstalado] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches,
+  );
+  useEffect(() => {
+    const guardar = (e: Event) => {
+      e.preventDefault();
+      setPedido(e as PedidoDeInstalar);
+    };
+    const pronto = () => setInstalado(true);
+    window.addEventListener('beforeinstallprompt', guardar);
+    window.addEventListener('appinstalled', pronto);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', guardar);
+      window.removeEventListener('appinstalled', pronto);
+    };
+  }, []);
+  if (instalado) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg font-extrabold text-ink-50">Use como app</h2>
+      <p className="mt-1 text-sm text-ink-300">Ponha o BuscaTime na tela inicial: ganha um ícone e abre em tela cheia.</p>
+      {pedido && (
+        <button
+          onClick={() => {
+            void pedido.prompt();
+            setPedido(null);
+          }}
+          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 font-bold text-ink-950 active:scale-[0.99]"
+        >
+          <Download size={18} /> Instalar o app
+        </button>
+      )}
+      <div className="mt-3 grid gap-2 md:grid-cols-2">
+        <Pergunta titulo="iPhone (Safari)">
+          Abra o site no Safari, toque em Compartilhar (o quadrado com a seta para cima), escolha "Adicionar à Tela de Início" e toque em Adicionar.
+        </Pergunta>
+        <Pergunta titulo="Android (Chrome)">
+          Abra o site no Chrome, toque no menu ⋮ no canto de cima e escolha "Instalar app" ou "Adicionar à tela inicial".
+        </Pergunta>
+      </div>
+    </section>
   );
 }
