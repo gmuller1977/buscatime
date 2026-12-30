@@ -52,7 +52,7 @@ export function pagaNoJogo(o: Pick<OpcoesDoJogo, 'avulso' | 'cobraDe'>, kind?: '
 /** "para todos (mensalistas e convidados)" / "só para convidados" / "só para mensalistas" */
 export function paraQuem(o: Pick<OpcoesDoJogo, 'avulso' | 'cobraDe'>): string {
   const q = quemPaga(o);
-  return q === 'todos' ? 'para todos (mensalistas e convidados)' : q === 'convidados' ? 'só para convidados' : 'só para mensalistas';
+  return q === 'todos' ? 'para todos (mensalistas, membros e visitantes)' : q === 'convidados' ? 'só para membros e visitantes' : 'só para mensalistas';
 }
 
 /** "Quadra" / "Areia" (102); null sem a marca ou na raquete */
@@ -82,7 +82,7 @@ export function detalhesParaALista(o: OpcoesDoJogo): string[] {
 /** "Lista de espera: convidados entram domingo (27/12) às 18h" ou "Lista aberta" */
 export function listaDoJogoEmPalavras(o: OpcoesDoJogo, agora = Date.now()): string {
   if (o.promoverEm && new Date(o.promoverEm).getTime() > agora) {
-    return `Lista de espera: convidados entram ${diaDaPromocao(o.promoverEm)}`;
+    return `Lista de espera: membros e visitantes entram ${diaDaPromocao(o.promoverEm)}`;
   }
   return 'Lista aberta';
 }

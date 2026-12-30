@@ -134,7 +134,7 @@ export function ConvidarParaOGrupo() {
             onClick={() => setQuem(k)}
             className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${quem === k ? 'border-brand-500 bg-brand-500/10 text-brand-300' : 'border-ink-800 bg-ink-950 text-ink-300'}`}
           >
-            {k === 'mensalista' ? 'Mensalista' : 'Convidado'}
+            {k === 'mensalista' ? 'Mensalista' : 'Membro'}
           </button>
         ))}
       </div>
@@ -145,24 +145,24 @@ export function ConvidarParaOGrupo() {
         <>
           {escolha}
           <p className="text-sm leading-relaxed text-ink-400">
-            O convidado não precisa se cadastrar antes: pelo link ele coloca o nome na lista do jogo aberto.
+            O membro não precisa se cadastrar antes: pelo link ele coloca o nome na lista do jogo aberto.
             Mensalistas têm prioridade; se sobrar vaga, ele entra por ordem de chegada.
           </p>
           {link ? (
             <ShareRow
-              label="Enviar link de convidado"
+              label="Enviar link de membro"
               link={link}
               onShare={() =>
                 shareOnWhatsApp(
                   `⚡ ${group.name}
 
-Quer jogar com a gente? Coloque seu nome na lista de convidados. Mensalistas têm prioridade; se sobrar vaga, entra por ordem de chegada.
+Quer jogar com a gente? Coloque seu nome na lista de membros. Mensalistas têm prioridade; se sobrar vaga, entra por ordem de chegada.
 ${link}`,
                 )
               }
             />
           ) : (
-            <p className="mt-3 text-sm text-ink-400">O link de convidados ainda não existe para este grupo.</p>
+            <p className="mt-3 text-sm text-ink-400">O link de membros ainda não existe para este grupo.</p>
           )}
         </>
       );

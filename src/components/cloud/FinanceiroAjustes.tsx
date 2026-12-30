@@ -166,7 +166,7 @@ export function FinanceiroAjustes() {
             </label>
           </div>
           <label>
-            <span className={rotulo}>Diária do convidado (R$)</span>
+            <span className={rotulo}>Diária de membro e visitante (R$)</span>
             <input
               value={f.diaria}
               onChange={(e) => setF({ ...f, diaria: e.target.value })}
@@ -176,7 +176,7 @@ export function FinanceiroAjustes() {
             />
           </label>
           <div>
-            <span className={rotulo}>Quando cobrar a diária do convidado</span>
+            <span className={rotulo}>Quando cobrar a diária de membro e visitante</span>
             <div className="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Quando cobrar a diária">
               {[
                 { v: false, t: 'Depois do jogo', d: 'Ao encerrar, você confirma quem jogou' },
@@ -280,7 +280,7 @@ export function FinanceiroAjustes() {
             </strong>
           </p>
           <p>
-            Diária do convidado:{' '}
+            Diária de membro e visitante:{' '}
             <strong className="text-ink-100">
               {config.diariaCents ? formatBRL(config.diariaCents) : 'não configurada'}
             </strong>

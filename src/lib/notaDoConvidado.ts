@@ -126,7 +126,7 @@ async function cliente() {
 }
 
 const semMigracao = (code?: string) => code === 'PGRST202' || code === '42883';
-export const AVISO_084 = 'Falta rodar a migração 084 no banco para avaliar os convidados.';
+export const AVISO_084 = 'Falta rodar a migração 084 no banco para avaliar membros e visitantes.';
 
 interface NotasState {
   grupo: string | null;

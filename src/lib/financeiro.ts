@@ -266,7 +266,7 @@ export function mensagemDosConvidados(m: {
     .join('\n');
   const pix = m.pixChave ? `\n\nPix: ${m.pixChave}` : '';
   return (
-    `⚡ ${m.grupo} · Convidados\n\n` +
+    `⚡ ${m.grupo} · Membros e visitantes\n\n` +
     `${linhas}${pix}\n\n` +
     `Quem já pagou, desconsidere. 🙏` +
     (m.link ? `\n\nQuando fizer o pagamento, entre no link abaixo e confirme o pagamento.\n${m.link}` : '')

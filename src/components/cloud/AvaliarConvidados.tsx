@@ -53,8 +53,8 @@ export function AvaliarConvidados({ jogo, players }: { jogo: Jogo; players: Play
     return (
       <div className="mt-4">
         <SoNoAmador
-          titulo="Avaliar os convidados"
-          texto="A nota do convidado é do plano Amador. Seu grupo está no Grátis."
+          titulo="Avaliar membros e visitantes"
+          texto="A nota de membros e visitantes é do plano Amador. Seu grupo está no Grátis."
         />
       </div>
     );
@@ -64,7 +64,7 @@ export function AvaliarConvidados({ jogo, players }: { jogo: Jogo; players: Play
     <section className="mt-4 rounded-2xl border border-ink-800 bg-ink-900 p-4">
       <div className="flex items-center gap-2">
         <Star size={18} className="shrink-0 text-amber-300" />
-        <p className="min-w-0 flex-1 font-semibold text-ink-50">Avaliar os convidados</p>
+        <p className="min-w-0 flex-1 font-semibold text-ink-50">Avaliar membros e visitantes</p>
         {faltam != null && (
           <span
             className={cn(

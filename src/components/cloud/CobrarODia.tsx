@@ -106,7 +106,7 @@ export function CobrarODia({ jogo, players, onFechar }: { jogo: Jogo; players: P
         ) : (
           <p className="mt-2 text-sm text-ink-400">
             {convidados.length === 0
-              ? 'Nenhum convidado jogou neste dia.'
+              ? 'Nenhum membro ou visitante jogou neste dia.'
               : 'Ninguém deste dia está devendo a diária. Para cobrar mesmo assim, informe o valor da diária no Menu ☰ › Financeiro.'}
           </p>
         )
@@ -142,7 +142,7 @@ function SemDiariaLancada({ texto }: { texto: string }) {
   return (
     <>
       <p className="mt-1 text-xs leading-relaxed text-ink-500">
-        Nenhuma diária deste dia está em aberto no Financeiro. A mensagem sai com todos os convidados que jogaram.
+        Nenhuma diária deste dia está em aberto no Financeiro. A mensagem sai com todos os membros e visitantes que jogaram.
       </p>
       <p className="mt-3 whitespace-pre-wrap rounded-xl bg-ink-950 px-3 py-2.5 text-xs leading-relaxed text-ink-300">
         {texto}

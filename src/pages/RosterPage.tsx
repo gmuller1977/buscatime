@@ -169,7 +169,7 @@ export function RosterPage() {
               [
                 ['todos', 'Todos', totalMensalistas + totalConvidados],
                 ['mensalista', 'Mensalistas', totalMensalistas],
-                ['convidado', 'Convidados', totalConvidados],
+                ['convidado', 'Membros', totalConvidados],
               ] as const
             ).map(([id, label, n]) => (
               <button
@@ -194,14 +194,14 @@ export function RosterPage() {
         <Secao titulo="Mensalistas" players={mensalistas} onOpen={setEditing} />
       )}
       {filtro !== 'mensalista' && (
-        <Secao titulo="Base de convidados" players={convidados} onOpen={setEditing} />
+        <Secao titulo="Membros" players={convidados} onOpen={setEditing} />
       )}
       {players.length > 0 && visiveis === 0 && (
         <p className="mt-6 text-center text-sm text-ink-500">
           {query.trim()
             ? `Ninguém com "${query.trim()}"${filtro !== 'todos' ? ' neste filtro' : ''}.`
             : filtro === 'convidado'
-              ? 'Nenhum convidado na base ainda.'
+              ? 'Nenhum membro na base ainda.'
               : 'Nenhum mensalista cadastrado ainda.'}
         </p>
       )}

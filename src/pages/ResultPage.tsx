@@ -355,7 +355,7 @@ export function ResultPage() {
           <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
             {publishMsg ??
               (published
-                ? 'Quem abrir o link de mensalistas ou de convidados já vê os times, sem os níveis.'
+                ? 'Quem abrir o link de mensalistas ou de membros já vê os times, sem os níveis.'
                 : '"Publicar e mandar" põe os times no link (sem os níveis) e abre o WhatsApp com eles prontos para o grupo.')}
           </p>
         </div>

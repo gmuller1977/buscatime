@@ -114,7 +114,7 @@ const SECOES: Secao[] = [
   {
     id: 'inscricao',
     titulo: 'Inscrição em duas fases',
-    resumo: 'Quando os convidados entram na lista',
+    resumo: 'Quando membros e visitantes entram na lista',
     icone: CalendarClock,
     conta: true,
     pelada: true,

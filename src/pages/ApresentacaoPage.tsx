@@ -165,7 +165,7 @@ export function ApresentacaoPage() {
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ['A lista no grupo', 'Copia, cola, apaga nome, copia de novo. Quarenta mensagens para saber quem vai.'],
-              ['O furo de última hora', 'Confirmou e não apareceu. O convidado que queria jogar ficou de fora.'],
+              ['O furo de última hora', 'Confirmou e não apareceu. O visitante que queria jogar ficou de fora.'],
               ['O time montado', 'Os dois levantadores do mesmo lado e um set que acaba 25 a 8.'],
               ['O fim do mês', 'Cobrar um por um, ouvir "te passo amanhã" e fechar a quadra no prejuízo.'],
             ].map(([t, x]) => (
@@ -195,10 +195,10 @@ export function ApresentacaoPage() {
             titulo="A lista se organiza sozinha"
             texto="Mande um link no grupo do WhatsApp. Cada um confirma com um toque, sem baixar app nem criar conta. Encheu? O resto vai para a espera, e quando alguém desiste o próximo é chamado automaticamente."
             itens={[
-              'Mensalista tem vaga garantida, convidado entra na fila',
+              'Mensalista tem vaga garantida, membro e visitante entram na fila',
               'Lista de espera com chamada automática',
               'Aviso no celular quando abre vaga ou sai o time',
-              'Convidado recebe o link do grupo do WhatsApp',
+              'Membro recebe o link do grupo do WhatsApp',
             ]}
           />
           <Beneficio
@@ -218,7 +218,7 @@ export function ApresentacaoPage() {
             numero="3"
             icone={Wallet}
             titulo="O caixa fecha no azul"
-            texto="A mensalidade é gerada todo mês, a diária do convidado é lançada sozinha e a cobrança vai pelo WhatsApp com o Pix já com o valor. Quem está em atraso não consegue entrar na lista até acertar."
+            texto="A mensalidade é gerada todo mês, a diária de membros e visitantes é lançada sozinha e a cobrança vai pelo WhatsApp com o Pix já com o valor. Quem está em atraso não consegue entrar na lista até acertar."
             itens={[
               'Pix copia e cola com valor, direto na sua conta',
               'Bloqueio automático de quem está devendo',
@@ -331,7 +331,7 @@ export function ApresentacaoPage() {
               <ul className="mt-6 flex flex-col gap-2.5 text-sm text-ink-200">
                 {[
                   'Lista e confirmação pelo link',
-                  'Convidados e lista de espera',
+                  'Membros, visitantes e lista de espera',
                   'Sorteio equilibrado com levantadores',
                   'Financeiro com Pix e recibo',
                   'Bloqueio de quem está em atraso',

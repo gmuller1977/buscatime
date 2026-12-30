@@ -34,7 +34,7 @@ export function ConviteDoAmador({ atleta, onFechar }: { atleta?: boolean; onFech
           "Lista de presença: cada um confirma sozinho, sem você anotar",
           "Vagas, fila e lista de espera que andam sozinhas",
           "Pix e cobrança de quem vai, com quem pagou e quem deve",
-          "Mensalistas e convidados, com aviso no celular",
+          "Mensalistas, membros e visitantes, com aviso no celular",
           "Sorteio dos times equilibrado e placar",
         ].map((t) => (
           <li key={t} className="flex gap-2">

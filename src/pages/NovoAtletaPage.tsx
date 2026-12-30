@@ -127,7 +127,7 @@ export function NovoAtletaPage() {
                   : 'border-ink-800 bg-ink-950 text-ink-400',
               )}
             >
-              {k === 'mensalista' ? 'Mensalista' : 'Convidado'}
+              {k === 'mensalista' ? 'Mensalista' : 'Membro'}
             </button>
           ))}
         </div>

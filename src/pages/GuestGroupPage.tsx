@@ -267,7 +267,7 @@ export function GuestGroupPage() {
   // Convocação do profissional (053): o banco já manda só os convocados, e
   // todos valem igual — nada de convidado, fila ou "levar alguém"
   const convocacao = Boolean(event?.convocacao);
-  const tituloDaLista = convocacao ? 'Convocação' : viaConvidados ? 'Lista de convidados' : 'Lista do jogo';
+  const tituloDaLista = convocacao ? 'Convocação' : viaConvidados ? 'Lista de membros' : 'Lista do jogo';
 
   const fechada = Boolean(event?.listClosed);
   const promocaoDoJogo = {
@@ -480,7 +480,7 @@ export function GuestGroupPage() {
               </>
             ) : (
               <>
-                <strong>{p.name}</strong> já é convidado do grupo. É essa pessoa?
+                <strong>{p.name}</strong> já está no cadastro do grupo. É essa pessoa?
               </>
             )}
           </span>
@@ -574,7 +574,7 @@ export function GuestGroupPage() {
                 ? lotado
                   ? 'Entrar na fila'
                   : 'Quero jogar'
-                : 'Incluir convidado'}
+                : 'Incluir na lista'}
         </button>
       </div>
     </form>
@@ -627,7 +627,7 @@ export function GuestGroupPage() {
   if (!mine && viaConvidados && assunto === 'pagamento') {
     return (
       <Frame>
-        <p className="text-xs font-semibold tracking-wide text-brand-400 uppercase">Lista de convidados</p>
+        <p className="text-xs font-semibold tracking-wide text-brand-400 uppercase">Lista de membros</p>
         <h1 className="text-2xl font-bold tracking-tight">{data.group.name}</h1>
         <section className="mt-4 rounded-2xl border border-ink-800 bg-ink-900 p-4">
           <p className="text-[15px] font-semibold text-ink-50">Confirmar pagamento: quem é você?</p>
@@ -655,7 +655,7 @@ export function GuestGroupPage() {
             </div>
           )}
           {termo.length >= 3 && convidadosDaBusca.length === 0 && (
-            <p className="mt-2 text-xs text-ink-500">Nenhum convidado com esse nome.</p>
+            <p className="mt-2 text-xs text-ink-500">Nenhum membro com esse nome.</p>
           )}
           <button onClick={() => setAssunto('jogo')} className="mt-3 text-xs text-ink-500 underline">
             ir para a lista do jogo
@@ -755,7 +755,7 @@ export function GuestGroupPage() {
             <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm leading-relaxed text-amber-100">
               <p className="font-semibold">Lista aberta para mensalistas.</p>
               {/* Texto do Guilherme (20/12/2026) */}
-              <p>A lista para convidados abrirá na {diaDaAbertura}.</p>
+              <p>A lista para membros e visitantes abrirá na {diaDaAbertura}.</p>
               <p>Coloque seu nome na lista de espera.</p>
               <p>Seu nome será confirmado automaticamente pela ordem de inscrição.</p>
             </div>
@@ -999,7 +999,7 @@ export function GuestGroupPage() {
                   className="flex items-center gap-2 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3 py-2.5"
                 >
                   <span className="min-w-0 flex-1 text-sm text-brand-100">
-                    Você é <strong>{p.name}</strong>? <span className="text-brand-100/70">(convidado)</span>
+                    Você é <strong>{p.name}</strong>? <span className="text-brand-100/70">(membro)</span>
                   </span>
                   <button
                     onClick={() => {
@@ -1026,7 +1026,7 @@ export function GuestGroupPage() {
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-700 py-3.5 text-sm font-medium text-brand-300"
                 >
                   <UserPlus size={17} />
-                  Não sou mensalista — quero jogar como convidado
+                  Não sou mensalista — quero jogar como membro
                 </button>
               )}
             </div>
@@ -1084,9 +1084,9 @@ export function GuestGroupPage() {
       {event &&
         [
           // Sem ninguém esperando, os confirmados já estão na lista única acima
-          { titulo: 'Convidados confirmados', lista: semEspera ? [] : comVaga, fila: false },
-          { titulo: 'Convidados na fila', lista: fila, fila: true },
-          { titulo: 'Convidados que não vão', lista: naoVao, fila: false },
+          { titulo: 'Membros e visitantes confirmados', lista: semEspera ? [] : comVaga, fila: false },
+          { titulo: 'Membros e visitantes na fila', lista: fila, fila: true },
+          { titulo: 'Membros e visitantes que não vão', lista: naoVao, fila: false },
         ]
           .filter((g) => g.lista.length > 0)
           .map((g) => (
@@ -1108,7 +1108,7 @@ export function GuestGroupPage() {
       {event && fechada && (chamados.length > 0 || espera.length > 0) && (
         <section className="mt-6">
           <p className="mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">
-            Convidados na lista de espera
+            Membros e visitantes na lista de espera
           </p>
           <div className="flex flex-col gap-1.5">
             {chamados.map((p) => (
@@ -1124,7 +1124,7 @@ export function GuestGroupPage() {
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-ink-500">
             Se alguém com vaga sair, o primeiro da espera é chamado para confirmar. Mensalistas vêm antes
-            dos convidados.
+            de membros e visitantes.
           </p>
         </section>
       )}

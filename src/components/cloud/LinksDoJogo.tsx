@@ -292,7 +292,7 @@ function BotaoDeDivulgacao({
                       tipo: tipoDoJogo(jogo),
                       orientacao: [
                         ['Mensalista', 'procure seu nome e confirme presença.'],
-                        ['Convidado', chamadaDoConvidado(jogo)],
+                        ['Membro ou visitante', chamadaDoConvidado(jogo)],
                       ] as [string, string][],
                     }
                   : {}),
@@ -541,7 +541,7 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                 livres={dadosDaLista(jogo, players, group).livres}
                 comOrientacao
                 legenda={`⚡ *${group.name}*: confirme sua presença no link 👉 ${linkDoSite ?? groupLink(group.code)}`}
-                textoSemImagem={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
+                textoSemImagem={`⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Membro ou visitante:* ${chamadaDoConvidado(jogo)}\n\n👉 ${linkDoSite ?? groupLink(group.code)}`}
                 onEnviado={() => group && sincronizar(group).catch((e) => setError(explain(e)))}
               />
               <BotaoDaLista
@@ -562,7 +562,7 @@ function ComGrupo({ jogo, proximo }: { jogo: Jogo; proximo: Jogo | null }) {
                       ? `📣 *Convite · ${group.name}*\n${detalhes}\n\n✅ Quer jogar? Procure seu nome no link e confirme presença.\n\n👉 ${link}`
                       : convocacao
                       ? textoDaConvocacao(jogo, players, group)
-                      : `⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Convidado:* ${chamadaDoConvidado(jogo)}\n\n👉 ${groupLink(group.code)}`,
+                      : `⚡ *${group.name}*\n${detalhes}\n\n✅ *Mensalista:* procure seu nome e confirme presença.\n📝 *Membro ou visitante:* ${chamadaDoConvidado(jogo)}\n\n👉 ${groupLink(group.code)}`,
                   )
                 }
               >

@@ -302,7 +302,7 @@ export function CartaoJogoAberto({ jogo }: { jogo: JogoAberto }) {
         </span>
         <span className="shrink-0 text-right">
           <span className="block text-base font-bold text-ink-50">{reais(jogo.valorCents)}</span>
-          <span className="block text-[11px] text-ink-400">{(jogo.avulso && (jogo.cobraDe ?? 'todos') === 'todos') || jogo.soContato ? 'por pessoa' : 'convidado'}</span>
+          <span className="block text-[11px] text-ink-400">{(jogo.avulso && (jogo.cobraDe ?? 'todos') === 'todos') || jogo.soContato ? 'por pessoa' : 'visitante'}</span>
           <NotaDoGrupo jogo={jogo} />
         </span>
       </span>
@@ -349,16 +349,16 @@ export function AvisoDeEspera({ jogo, compacto, className }: { jogo: JogoAberto;
   return (
     <span className={cn('block rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-left', className)}>
       <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
-        <Clock size={13} aria-hidden /> Lista de espera para convidados
+        <Clock size={13} aria-hidden /> Lista de espera para visitantes
       </span>
       {!compacto && (
         <span className="mt-0.5 block text-xs leading-relaxed text-ink-300">
           {quando
-            ? `Até ${dia} a lista é só dos mensalistas. Depois, as vagas que sobrarem vão para os convidados, pela ordem.`
-            : 'A lista do grupo está fechada. Convidados entram se abrir vaga, pela ordem.'}
+            ? `Até ${dia} a lista é só dos mensalistas. Depois, as vagas que sobrarem vão para os visitantes, pela ordem.`
+            : 'A lista do grupo está fechada. Visitantes entram se abrir vaga, pela ordem.'}
         </span>
       )}
-      {compacto && quando && <span className="mt-0.5 block text-[11px] text-ink-300">Convidados a partir de {dia}</span>}
+      {compacto && quando && <span className="mt-0.5 block text-[11px] text-ink-300">Visitantes a partir de {dia}</span>}
     </span>
   );
 }

@@ -753,6 +753,19 @@ atletas são iguais", "só faz a ponte"): o formulário não tem "Lista" (sem
 lista de espera, sem vagas: o site mostra "Vagas abertas"); no site, com
 `soContato`, o preço é "por pessoa" e o aviso e a fase de espera somem.
 
+### Mensalista, Membro e Visitante (30/12/2026, migração 111)
+
+Guilherme escolheu os nomes no cartão: **Mensalista**, **Membro** (está no
+grupo e paga por jogo) e **Visitante** (vem do site). "Convidado" saiu das
+telas, convites e links do amador. Só o nome: no código e no banco o tipo
+continua `kind = 'convidado'`, `cobra_de = 'convidados'`, `/v/` etc.
+Regra dos textos: cadastro do grupo e link /v = "membro"; frase geral de quem
+não é mensalista (valor, espera, diária, Financeiro, "Quem paga") = "membros
+e visitantes"; no site (quem lê veio de fora) = "visitante"; o selo da
+Confirmação = "Membro · grupo" ou "Visitante · site". O profissional e o
+"convidado para ser administrador" não mudaram. A 111 troca os textos que o
+banco escreve (avisos e erros dos links) por `pg_get_functiondef`.
+
 ### Dúvida antes de se inscrever (migração 110, 30/12/2026)
 
 Pedido do Guilherme: "poderia ter a opção de falar com o organizador antes de

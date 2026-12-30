@@ -106,7 +106,7 @@ function Levantadores({ presentes, aberto }: { presentes: Player[]; aberto: bool
           >
             {sim && <Check size={12} />}
             {nomeDeExibicao(p)}
-            {p.kind === 'convidado' && <span className="text-[10px] text-ink-500">conv.</span>}
+            {p.kind === 'convidado' && <span className="text-[10px] text-ink-500">membro</span>}
           </button>
         );
       })}

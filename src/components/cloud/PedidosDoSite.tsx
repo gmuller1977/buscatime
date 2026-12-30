@@ -263,7 +263,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
               <>
                 <p className="text-xs text-ink-300">
                   {p.cadastro?.doSite
-                    ? 'Entrou como convidado novo. Já é do grupo? Toque em "É ele" para juntar no cadastro dele.'
+                    ? 'Entrou como visitante novo. Já é do grupo? Toque em "É ele" para juntar no cadastro dele.'
                     : 'Já é do grupo? Ligue ao cadastro dele: da próxima vez, a conta já é reconhecida.'}
                 </p>
                 {p.cadastro?.doSite && <SeloDaNota remoteId={p.cadastro.id} className="mt-0.5" />}
@@ -414,7 +414,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
       <p className="mt-1 text-xs leading-relaxed text-ink-400">
         {gratis
           ? 'Quem se inscreve pelo site recebe o seu WhatsApp para combinar a vaga e o pagamento. Toque no balão para chamar a pessoa.'
-          : 'Quem vem pela busca paga antes, pelo Pix do grupo. Confirmado, entra na lista como convidado e o Pix aparece no Financeiro.'}
+          : 'Quem vem pela busca paga antes, pelo Pix do grupo. Confirmado, entra na lista como visitante e o Pix aparece no Financeiro.'}
       </p>
       {erro && <p className="mt-2 text-sm text-red-300">{erro}</p>}
       {vivos.length === 0 && (

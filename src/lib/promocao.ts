@@ -72,7 +72,7 @@ export function faseNaTela(jogo: Jogo, agora: Date = new Date()): Fase {
 
 /** A linha curta da fase, para o cartão e o cabeçalho do jogo */
 export function textoDaFase(f: Fase): string | null {
-  if (f.tipo === 'mensalistas') return `Mensalistas confirmando · convidados entram ${f.quando}`;
+  if (f.tipo === 'mensalistas') return `Mensalistas confirmando · membros e visitantes entram ${f.quando}`;
   if (f.tipo === 'aberto') return 'Aberto para todos';
   return null;
 }

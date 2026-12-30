@@ -524,7 +524,7 @@ function Conteudo({
               <div key={tipo} className="flex flex-col gap-2">
                 <p className="mt-2 text-xs font-semibold tracking-wide text-ink-400 uppercase">
                   <span aria-hidden className="mr-1.5">{iconeDoTipo(tipo)}</span>
-                  {tipo === 'convidado' ? 'Convidados' : 'Mensalistas'} ({doTipo.length})
+                  {tipo === 'convidado' ? 'Membros e visitantes' : 'Mensalistas'} ({doTipo.length})
                 </p>
                 {doTipo.map((s) => (
                   <Devedor
@@ -686,13 +686,13 @@ export function CobrarVarios({
             {convidados.length > 0 && (
               <Button variant="secondary" onClick={() => setAlvo({ tipo: 'convidados' })}>
                 <span aria-hidden>{iconeDoTipo('convidado')}</span>
-                Convidados: todos os pendentes ({convidados.length})
+                Membros e visitantes: todos os pendentes ({convidados.length})
               </Button>
             )}
           </div>
           {porJogo.length > 0 && (
             <>
-              <p className="mt-4 mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">Convidados por jogo</p>
+              <p className="mt-4 mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">Membros e visitantes por jogo</p>
               <div className="flex flex-col gap-2">
                 {porJogo.map((j) => (
                   <button
@@ -754,9 +754,9 @@ export function CobrarVarios({
     const titulo = dia
       ? 'Cobrar no grupo'
       : doJogo
-        ? `Convidados do jogo ${dm(doJogo.data)}`
+        ? `Membros e visitantes do jogo ${dm(doJogo.data)}`
         : alvo?.tipo === 'convidados'
-          ? 'Convidados: todos os pendentes'
+          ? 'Membros e visitantes: todos os pendentes'
           : 'Mensalistas';
     const copiavel = Boolean(doDia || dosConvidados);
     return (
@@ -1570,7 +1570,7 @@ function CobrancaAvulsa({
               [
                 ['todos', 'Todos'],
                 ['mensalista', `${iconeDoTipo('mensalista')} Mensalistas`],
-                ['convidado', `${iconeDoTipo('convidado')} Convidados`],
+                ['convidado', `${iconeDoTipo('convidado')} Membros e visitantes`],
               ] as const
             ).map(([id, rotulo]) => (
               <button

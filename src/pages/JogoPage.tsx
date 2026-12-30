@@ -597,7 +597,7 @@ function Pagina({
   const esperaLigada = fase.tipo === 'mensalistas';
   function trocarEspera() {
     if (esperaLigada) {
-      if (!window.confirm('Desligar a lista de espera? Os convidados entram na lista pela ordem de inscrição, se houver vaga.')) return;
+      if (!window.confirm('Desligar a lista de espera? Membros e visitantes entram na lista pela ordem de inscrição, se houver vaga.')) return;
       editarJogo(jogo.id, { promoverEm: null });
       return;
     }
@@ -613,7 +613,7 @@ function Pagina({
         (c) => c.status === 'confirmado' && allPlayers.find((p) => p.id === c.playerId)?.kind === 'convidado',
       );
       if (convidadoConfirmado) {
-        window.alert('Já há convidado confirmado neste dia: a lista de espera não volta para não tirar a vaga dele.');
+        window.alert('Já há membro ou visitante confirmado neste dia: a lista de espera não volta para não tirar a vaga dele.');
         return;
       }
       // A nuvem primeiro: se a sincronização subisse antes, o salvar_jogos
@@ -640,9 +640,9 @@ function Pagina({
         <span className="mt-0.5 block text-xs leading-snug text-ink-400">
           {esperaLigada
             ? fase.tipo === 'mensalistas' && jogo.promoverEm && new Date(jogo.promoverEm).getTime() < inicioDo(jogo)
-              ? `Ligada: convidados esperam; entram ${fase.quando}, ou quando você desligar.`
-              : 'Ligada: convidados esperam até você desligar. Mensalista confirma direto.'
-            : 'Desligada: convidado entra na lista sem espera, pela ordem de inscrição, se houver vaga.'}
+              ? `Ligada: membros e visitantes esperam; entram ${fase.quando}, ou quando você desligar.`
+              : 'Ligada: membros e visitantes esperam até você desligar. Mensalista confirma direto.'
+            : 'Desligada: membro e visitante entram na lista sem espera, pela ordem de inscrição, se houver vaga.'}
         </span>
       </span>
       <span className={cn('relative inline-block h-6 w-11 shrink-0 rounded-full transition-colors', esperaLigada ? 'bg-brand-500' : 'bg-ink-600')}>
@@ -675,7 +675,7 @@ function Pagina({
               size="sm"
               variant="secondary"
               onClick={() => {
-                if (!window.confirm('Abrir agora para os convidados? Os da espera sobem pela ordem de inscrição.')) return;
+                if (!window.confirm('Abrir agora para membros e visitantes? Os da espera sobem pela ordem de inscrição.')) return;
                 editarJogo(jogo.id, { promovidoEm: new Date().toISOString() });
               }}
             >
@@ -965,7 +965,7 @@ function Pagina({
           </Button>
           {jogo.status === 'encerrado' && jogo.remoteId && comSessao && jogo.cobraDiaria !== false && !diarias && (
             <Button variant="secondary" size="sm" className="min-h-11" onClick={() => setDiarias(true)}>
-              {jogo.avulso ? 'Lançar o valor do jogo' : 'Lançar a diária dos convidados'}
+              {jogo.avulso ? 'Lançar o valor do jogo' : 'Lançar a diária de membros e visitantes'}
             </Button>
           )}
           {jogo.status === 'encerrado' && jogo.remoteId && comSessao && jogo.cobraDiaria !== false && !cobrando && (
@@ -977,7 +977,7 @@ function Pagina({
       )}
       {avisoSemConta && jogo.status === 'encerrado' && (
         <p className="mt-3 rounded-xl border border-ink-800 bg-ink-900 px-3 py-2.5 text-sm leading-relaxed text-ink-300">
-          Dia encerrado. Para lançar a diária dos convidados e cobrar pelo app, entre com a sua conta no Menu ☰ ›
+          Dia encerrado. Para lançar a diária de membros e visitantes e cobrar pelo app, entre com a sua conta no Menu ☰ ›
           Conta: o financeiro fica guardado na nuvem.
         </p>
       )}
@@ -1559,7 +1559,7 @@ function Confirmados({
           sit={sit}
           onToggle={onToggle}
           dividas={dividas}
-          vazio={filtroAusentes === 'convidado' ? 'Nenhum convidado ausente.' : 'Nenhum mensalista ausente.'}
+          vazio={filtroAusentes === 'convidado' ? 'Nenhum membro ausente.' : 'Nenhum mensalista ausente.'}
           filtro={
             pro ? undefined : (
             <div className="no-scrollbar mb-2 flex gap-1.5 overflow-x-auto" aria-label="Filtrar ausentes">
@@ -1567,7 +1567,7 @@ function Confirmados({
                 [
                   ['todos', 'Todos', grupos.ausentes.length],
                   ['mensalista', 'Mensalistas', ausentesMensalistas.length],
-                  ['convidado', 'Convidados', ausentesConvidados.length],
+                  ['convidado', 'Membros', ausentesConvidados.length],
                 ] as const
               ).map(([id, rotulo, n]) => (
                 <button
@@ -1623,7 +1623,7 @@ function AvulsoForm({
                 ? convocacao
                   ? 'Entra na convocação, já confirmado. Posição e dados você completa em Atletas.'
                   : 'Entra confirmado. Posição e dados você completa em Atletas.'
-                : 'Entra confirmado, como convidado. Nível e posição você completa em Atletas.'}
+                : 'Entra confirmado, como membro. Nível e posição você completa em Atletas.'}
             </p>
             <div className="mt-3 flex gap-2">
               <Button type="button" variant="secondary" size="sm" onClick={() => { setAberto(false); setValor(''); }}>
@@ -1720,8 +1720,8 @@ function ListaCorrida({
               )}
               {!semTipo && <span
                 role="img"
-                aria-label={p.kind === 'convidado' ? 'Convidado' : 'Mensalista'}
-                title={p.kind === 'convidado' ? 'Convidado' : 'Mensalista'}
+                aria-label={p.kind === 'convidado' ? 'Membro ou visitante' : 'Mensalista'}
+                title={p.kind === 'convidado' ? 'Membro ou visitante' : 'Mensalista'}
                 className="shrink-0 text-lg leading-none"
               >
                 {iconeDoTipo(p.kind)}
@@ -1921,7 +1921,7 @@ function Grupo({
             <span key={p.id}>
               {i > 0 && <span className="text-ink-600"> · </span>}
               {nomeDeExibicao(p)}
-              {p.kind === 'convidado' && <span className="text-xs text-ink-500"> (conv.)</span>}
+              {p.kind === 'convidado' && <span className="text-xs text-ink-500"> (membro)</span>}
             </span>
           ))}
         </p>
@@ -2033,13 +2033,13 @@ function PresenceRow({
                 : 'bg-amber-400/15 text-amber-200',
           )}
         >
-          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Convidado · site' : `Convidado · ${nomeDoGrupo}`}
+          {origem === 'mensalista' ? 'Mensalista' : origem === 'site' ? 'Visitante · site' : `Membro · ${nomeDoGrupo}`}
         </span>
       ) : !pro && (
       <span
         role="img"
-        aria-label={convidado ? 'Convidado' : 'Mensalista'}
-        title={convidado ? 'Convidado' : 'Mensalista'}
+        aria-label={convidado ? 'Membro ou visitante' : 'Mensalista'}
+        title={convidado ? 'Membro ou visitante' : 'Mensalista'}
         className="shrink-0 text-lg leading-none"
       >
         {iconeDoTipo(player.kind)}
@@ -4385,12 +4385,12 @@ function PassoAPasso({
               ? gratis ? 'Finalizar o jogo tira ele do site e guarda em Anteriores.' : 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores.'
               : jogo.avulso
                 ? 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores. Escolha se cobra o valor avulso de todos os confirmados.'
-                : 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores. Escolha se cobra a diária dos convidados que jogaram.'
+                : 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores. Escolha se cobra a diária de membros e visitantes que jogaram.'
             : jogo.cobraDiaria === false
             ? 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores.'
             : jogo.avulso
             ? 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores. Escolha se cobra o valor avulso de todos os confirmados.'
-            : 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores. Escolha se cobra a diária dos convidados que jogaram.'}
+            : 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores. Escolha se cobra a diária de membros e visitantes que jogaram.'}
           {jogando && (pro ? ' Há uma partida em andamento: encerre a partida antes.' : ' Há uma partida em andamento: finalize o placar antes.')}
           {semPartida && !jogando && ' Libera depois que a primeira partida for finalizada em Partida.'}
         </p>
@@ -4588,7 +4588,7 @@ function PassoAPasso({
               ? 'Depois do jogo: tira o jogo dos links e guarda a lista'
               : jogo.avulso
                 ? 'Depois do jogo: com ou sem cobrar o valor avulso de todos'
-                : 'Depois do jogo: com ou sem cobrar a diária dos convidados'
+                : 'Depois do jogo: com ou sem cobrar a diária de membros e visitantes'
           }
           estado={jogam ? 'agora' : 'depois'}
           onAbrir={() => onAbrir('encerrar')}
@@ -4648,7 +4648,7 @@ function PassoAPasso({
               ? 'Tira o jogo dos links e guarda as partidas'
               : jogo.avulso
                 ? 'Com ou sem cobrar o valor avulso de todos'
-                : 'Com ou sem cobrar a diária dos convidados'
+                : 'Com ou sem cobrar a diária de membros e visitantes'
         }
         // Só com partida finalizada e nenhuma em andamento (Guilherme, 20/12/2026:
         // "habilitado somente depois que o jogo foi encerrado em partida")

@@ -229,7 +229,7 @@ export function ContasDoGrupoPage() {
                     <span className={`block truncate font-semibold ${ativo ? 'text-brand-200' : 'text-ink-50'}`}>{n.nome}</span>
                     {n.completo && <span className="block truncate text-xs text-ink-400">{n.completo}</span>}
                   </span>
-                  <span className="shrink-0 text-xs text-ink-400">{n.tipo === 'convidado' ? '🎟️ convidado' : 'M mensalista'}</span>
+                  <span className="shrink-0 text-xs text-ink-400">{n.tipo === 'convidado' ? '🎟️ membro' : 'M mensalista'}</span>
                 </button>
               </li>
             );

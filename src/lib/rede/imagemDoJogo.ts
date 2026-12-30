@@ -266,11 +266,11 @@ function desenhar(
   ctx.font = fonte(500, 30);
   if (o.doApp && j.valorCents > 0) {
     const q = j.avulso ? (j.cobraDe ?? 'todos') : 'convidados';
-    ctx.fillText(q === 'todos' ? 'para todos' : q === 'mensalistas' ? 'só para mensalistas' : 'só para convidados', PAD + 44, cy + 136);
-    if (q === 'todos') ctx.fillText('(mensalistas e convidados)', PAD + 44, cy + 176);
+    ctx.fillText(q === 'todos' ? 'para todos' : q === 'mensalistas' ? 'só para mensalistas' : 'só para visitantes', PAD + 44, cy + 136);
+    if (q === 'todos') ctx.fillText('(mensalistas e visitantes)', PAD + 44, cy + 176);
   } else {
     ctx.fillText(
-      j.valorCents > 0 ? (j.avulso ? 'por pessoa, todos pagam (Pix)' : 'só convidados pagam (Pix)') : 'para convidados',
+      j.valorCents > 0 ? (j.avulso ? 'por pessoa, todos pagam (Pix)' : 'só visitantes pagam (Pix)') : 'para visitantes',
       PAD + 44,
       cy + 136,
     );
@@ -294,7 +294,7 @@ function desenhar(
   ctx.font = fonte(500, 30);
   ctx.fillText(
     espera
-      ? 'convidados entram depois'
+      ? 'visitantes entram depois'
       : livres == null
         ? o.doApp ? 'lista aberta' : 'sem limite de vagas'
         : livres === 0

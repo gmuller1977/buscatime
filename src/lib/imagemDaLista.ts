@@ -290,7 +290,7 @@ export async function gerarImagemDaLista(d: DadosDaLista, op: Opcoes = {}): Prom
   // ── Rodapé ──
   ctx.fillStyle = COR.apagado;
   ctx.font = fonte(500, 26);
-  ctx.fillText('M mensalista · C convidado', PAD, y + 30);
+  ctx.fillText('M mensalista · C membro ou visitante', PAD, y + 30);
   const agora = new Date();
   ctx.textAlign = 'right';
   ctx.fillText(

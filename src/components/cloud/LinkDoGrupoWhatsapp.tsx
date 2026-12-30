@@ -75,7 +75,7 @@ export function LinkDoGrupoWhatsapp() {
         Grupo do WhatsApp
       </p>
       <p className="mt-1 text-xs leading-relaxed text-ink-400">
-        O convidado que se inscreve pelo link de convidados ganha o botão "Acesso ao grupo". No WhatsApp: dados do
+        O membro que se inscreve pelo link de membros ganha o botão "Acesso ao grupo". No WhatsApp: dados do
         grupo › Convidar via link › Copiar link.
       </p>
       {editando ? (

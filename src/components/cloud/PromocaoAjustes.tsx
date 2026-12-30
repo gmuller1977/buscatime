@@ -99,7 +99,7 @@ export function PromocaoAjustes() {
       {ligada && (
         <div className="mt-3 flex flex-col gap-3">
           <div>
-            <span className="text-xs font-medium text-ink-400">Convidados entram quantos dias antes do jogo</span>
+            <span className="text-xs font-medium text-ink-400">Membros e visitantes entram quantos dias antes do jogo</span>
             <div className="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Dias antes do jogo">
               {DIAS_OPCOES.map((d) => (
                 <button
@@ -127,7 +127,7 @@ export function PromocaoAjustes() {
             <div className="mt-1 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Preferência do mensalista">
               {[
                 { v: false, t: 'Ordem de chegada', d: 'Mensalista atrasado entra na espera como qualquer um' },
-                { v: true, t: 'Mensalista na frente', d: 'Ele entra e o último convidado volta para a espera' },
+                { v: true, t: 'Mensalista na frente', d: 'Ele entra e o último membro ou visitante volta para a espera' },
               ].map((o) => (
                 <button
                   key={o.t}

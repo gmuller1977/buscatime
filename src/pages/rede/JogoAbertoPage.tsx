@@ -463,14 +463,14 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
               </>
             ) : !mensalista && jogo.avulso && jogo.cobraDe === 'mensalistas' && !jogo.soContato ? (
               <>
-                Convidado: sem cobrança
+                Visitante: sem cobrança
                 <span className="block text-[13px] text-ink-400">Neste jogo só os mensalistas pagam.</span>
               </>
             ) : mensalista ? (
               <>
                 Mensalista: sem cobrança pelo site
                 <span className="block text-[13px] text-ink-400">
-                  {reais(jogo.valorCents)} é o valor para convidados. A sua mensalidade segue com o organizador.
+                  {reais(jogo.valorCents)} é o valor para visitantes. A sua mensalidade segue com o organizador.
                 </span>
               </>
             ) : jogo.soContato ? (
@@ -491,7 +491,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
                 <span className="text-ink-400">
                   {jogo.avulso && (jogo.cobraDe ?? 'todos') === 'todos'
                     ? 'por pessoa (jogo diário, todos pagam). Quem vem pelo site paga por Pix ao organizador, antes do jogo'
-                    : 'para convidados, por Pix ao organizador, antes do jogo'}
+                    : 'para visitantes, por Pix ao organizador, antes do jogo'}
                 </span>
                 <span className="block text-[13px] text-ink-400">
                   Pague em até {prazoTexto(r.prazoPagamentoMin)} depois de pedir.{' '}
@@ -691,7 +691,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
                 : 'Sua inscrição sai da lista do organizador. Se já combinou a vaga com ele, avise pelo WhatsApp.'
               : s === 'fila'
               ? faseEspera
-                ? 'Você sai da lista de espera e não recebe o Pix quando os convidados entrarem.'
+                ? 'Você sai da lista de espera e não recebe o Pix quando os visitantes entrarem.'
                 : 'Você sai da lista de espera e não é chamado quando abrir vaga.'
               : s === 'confirmada'
               ? 'Seu nome sai da lista do jogo e a vaga fica livre. O valor pago fica com o organizador: ele combina com você se vira crédito para o próximo jogo ou se devolve.'

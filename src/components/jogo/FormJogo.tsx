@@ -581,7 +581,7 @@ export function FormJogo({
             {avulso
               ? 'Um jogo só, nesta data.'
               : jogo
-                ? 'Jogo do mês. Só o convidado paga o valor: o mensalista já paga a mensalidade.'
+                ? 'Jogo do mês. Só membro e visitante pagam o valor: o mensalista já paga a mensalidade.'
                 : `Ao criar, você marca os dias do mês em que tem jogo, ${todoDia(date)}. Cada um pode ser editado depois.`}
           </span>
           {avulso && (
@@ -593,7 +593,7 @@ export function FormJogo({
                 opcoes={[
                   ['Todos', cobraDe === 'todos', () => setCobraDe('todos')],
                   ['Mensalistas', cobraDe === 'mensalistas', () => setCobraDe('mensalistas')],
-                  ['Convidados', cobraDe === 'convidados', () => setCobraDe('convidados')],
+                  ['Membros e visitantes', cobraDe === 'convidados', () => setCobraDe('convidados')],
                 ]}
               />
               {cobraDe !== 'convidados' && (
@@ -714,7 +714,7 @@ export function FormJogo({
           )}
           <label>
             <span className="text-sm font-medium text-ink-200">
-              {gratis ? 'Valor por pessoa (R$)' : !avulso || cobraDe === 'convidados' ? 'Valor dos convidados (R$)' : cobraDe === 'mensalistas' ? 'Valor dos mensalistas (R$)' : 'Valor do jogo (R$)'}
+              {gratis ? 'Valor por pessoa (R$)' : !avulso || cobraDe === 'convidados' ? 'Valor de membros e visitantes (R$)' : cobraDe === 'mensalistas' ? 'Valor dos mensalistas (R$)' : 'Valor do jogo (R$)'}
             </span>
             <input
               value={valor}
@@ -730,12 +730,12 @@ export function FormJogo({
               {gratis
                 ? 'Aparece no site como valor por pessoa. No Grátis você cobra cada um direto, pelo WhatsApp ou pela conversa no site; cobrar pelo app é do plano Amador.'
                 : !avulso
-                ? 'Cobrado só dos convidados. Mensalista não paga a mais.'
+                ? 'Cobrado só de membros e visitantes. Mensalista não paga a mais.'
                 : cobraDe === 'todos'
                   ? 'Cobrado de todos os confirmados, mensalistas também, ao finalizar o jogo.'
                   : cobraDe === 'mensalistas'
                     ? 'Cobrado só dos mensalistas confirmados, ao finalizar o jogo.'
-                    : 'Cobrado só dos convidados, ao finalizar o jogo.'}
+                    : 'Cobrado só de membros e visitantes, ao finalizar o jogo.'}
             </span>
           </label>
           {/* Grátis: sem mensalista nem convidado, todos iguais, sem lista de espera (Guilherme, 25/12/2026) */}
@@ -754,7 +754,7 @@ export function FormJogo({
                   ? 'O site mostra quantas vagas o jogo tem. Quem entra você combina direto com a pessoa: a lista de presença no app é do plano Amador.'
                   : 'O site mostra "Vagas abertas", sem limite. Quem entra você combina direto com a pessoa.'
                 : comEspera
-                ? 'Mensalista confirma primeiro; convidado entra na espera até a data abaixo.'
+                ? 'Mensalista confirma primeiro; membro e visitante entram na espera até a data abaixo.'
                 : 'Todos entram pela ordem de inscrição, sem limite de vagas.'}
             </span>
           </div>}
@@ -785,7 +785,7 @@ export function FormJogo({
             />
             <span className="mt-1 block text-[13px] leading-snug text-ink-300">
               {preferenciaPermanente
-                ? 'Mensalista que confirmar continua passando na frente dos convidados.'
+                ? 'Mensalista que confirmar continua passando na frente de membros e visitantes.'
                 : 'Ordem de chegada para todos.'}
             </span>
           </div>
@@ -860,7 +860,7 @@ export function FormJogo({
       )}
       {!jogo && !pro && !gratis && (
         <p className="text-[13px] leading-relaxed text-ink-300">
-          Mensalista que confirma sempre joga. Convidado entra numa fila e joga se sobrar
+          Mensalista que confirma sempre joga. Membro e visitante entram numa fila e jogam se sobrar
           vaga, por ordem de chegada. Os links do WhatsApp mostram sempre o próximo jogo.
         </p>
       )}

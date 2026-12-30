@@ -46,7 +46,7 @@ export function OrganizadorDemoPage() {
             Pedidos e Pix
           </Chip>
           <Chip ativo={aba === 'avaliar'} onClick={() => setAba('avaliar')}>
-            Avaliar convidados
+            Avaliar visitantes
           </Chip>
           <Chip ativo={aba === 'regras'} onClick={() => setAba('regras')}>
             Regras do jogo
@@ -242,7 +242,7 @@ function AvaliarConvidados() {
   return (
     <div className="mt-5">
       <p className="text-sm text-ink-300">
-        Convidados de {quandoCurto(JOGO_PASSADO.quando).split(' · ')[0]}. Você tem 48 h para avaliar. A nota de cada um
+        Visitantes de {quandoCurto(JOGO_PASSADO.quando).split(' · ')[0]}. Você tem 48 h para avaliar. A nota de cada um
         só aparece depois de 3 avaliações, e só para organizadores.
       </p>
       <div className="mt-4 space-y-3">

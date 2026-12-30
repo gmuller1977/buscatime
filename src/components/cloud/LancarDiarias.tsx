@@ -90,16 +90,16 @@ export function LancarDiarias({
     <section className="mt-3 rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
       <p className="flex items-center gap-2 text-[15px] font-semibold text-ink-50">
         <Wallet size={17} className="text-brand-400" />
-        {quemPaga(jogo) === 'todos' ? 'Valor do jogo diário' : quemPaga(jogo) === 'mensalistas' ? 'Valor do jogo (mensalistas)' : 'Diária dos convidados'}
+        {quemPaga(jogo) === 'todos' ? 'Valor do jogo diário' : quemPaga(jogo) === 'mensalistas' ? 'Valor do jogo (mensalistas)' : 'Diária de membros e visitantes'}
       </p>
       {antecipada ? (
         <p className="mt-2 text-sm leading-relaxed text-ink-400">
-          A diária é antecipada: cada convidado foi cobrado quando ganhou a vaga, e quem desistiu antes do jogo
+          A diária é antecipada: cada membro ou visitante foi cobrado quando ganhou a vaga, e quem desistiu antes do jogo
           teve a cobrança cancelada sozinha. Em "Cobrar agora", quem deste dia ainda deve.
         </p>
       ) : convidados.length === 0 ? (
         <p className="mt-2 text-sm text-ink-400">
-          {quemPaga(jogo) === 'todos' ? 'Ninguém confirmado neste jogo.' : quemPaga(jogo) === 'mensalistas' ? 'Nenhum mensalista jogou neste dia.' : 'Nenhum convidado jogou neste dia.'}
+          {quemPaga(jogo) === 'todos' ? 'Ninguém confirmado neste jogo.' : quemPaga(jogo) === 'mensalistas' ? 'Nenhum mensalista jogou neste dia.' : 'Nenhum membro ou visitante jogou neste dia.'}
         </p>
       ) : lancadas === null && !erro ? (
         <p className="mt-2 text-sm text-ink-500">Carregando…</p>
