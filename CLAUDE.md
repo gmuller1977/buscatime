@@ -763,7 +763,9 @@ Regra dos textos: cadastro do grupo e link /v = "membro"; frase geral de quem
 não é mensalista (valor, espera, diária, Financeiro, "Quem paga") = "membros
 e visitantes"; no site (quem lê veio de fora) = "visitante"; o selo da
 Confirmação = "Membro · grupo" ou "Visitante · site". O profissional e o
-"convidado para ser administrador" não mudaram. A 111 troca os textos que o
+"convidado para ser administrador" não mudaram. **Quem o mensalista leva**
+continua "Convidado" ("convidado de X", "Incluir convidado"; escolha do
+Guilherme no cartão). A 111 troca os textos que o
 banco escreve (avisos e erros dos links) por `pg_get_functiondef`.
 
 ### Dúvida antes de se inscrever (migração 110, 30/12/2026)

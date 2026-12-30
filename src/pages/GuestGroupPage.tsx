@@ -574,7 +574,7 @@ export function GuestGroupPage() {
                 ? lotado
                   ? 'Entrar na fila'
                   : 'Quero jogar'
-                : 'Incluir na lista'}
+                : 'Incluir convidado'}
         </button>
       </div>
     </form>
