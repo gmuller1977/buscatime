@@ -11,7 +11,7 @@ import DuvidasDoJogo from '@/components/rede/DuvidasDoJogo';
 import { nomeDeExibicao } from '@/lib/nome';
 import type { Jogo } from '@/types';
 import { SeloDaNota } from '@/components/jogo/NotaDoConvidado';
-import { useVindosDoSite } from '@/store/useVindosDoSite';
+import { useVindosDoSite, type PedidosEmAberto } from '@/store/useVindosDoSite';
 
 /**
  * Pedidos de vaga que chegaram pela busca do site (migração 067), na página
@@ -71,6 +71,33 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: 
 /** Pede uma rodada da sincronização (a lista do jogo traz quem foi confirmado) */
 const sincronizar = () => window.dispatchEvent(new Event('timecerto:sincronizar'));
 
+function contarAbertos(lista: PedidoDoJogo[]): PedidosEmAberto {
+  const n = (sit: PedidoDoJogo['situacao']) => lista.filter((p) => p.situacao === sit).length;
+  return { espera: n('espera'), pagar: n('pagar'), conferir: n('conferir'), aprovar: n('aprovacao') };
+}
+
+/**
+ * Sem tela: lê os pedidos do site para o cartão Confirmação da lista de
+ * etapas mostrar a espera e os pagamentos a confirmar (Guilherme, 30/12/2026)
+ */
+export function LeitorDosPedidos({ jogo }: { jogo: Jogo }) {
+  const id = jogo.remoteId;
+  const guardarAbertos = useVindosDoSite((s) => s.guardarAbertos);
+  useEffect(() => {
+    if (!supabase || !id) return;
+    const ler = async () => {
+      const { data, error } = await supabase!.rpc('rede_pedidos_do_jogo', { p_event: id });
+      if (!error) guardarAbertos(id, contarAbertos((data ?? []) as PedidoDoJogo[]));
+    };
+    void ler();
+    const t = setInterval(() => {
+      if (!document.hidden) void ler();
+    }, 30_000);
+    return () => clearInterval(t);
+  }, [id, guardarAbertos]);
+  return null;
+}
+
 export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
   const id = jogo.remoteId;
   const [pedidos, setPedidos] = useState<PedidoDoJogo[] | null>(null);
@@ -85,6 +112,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
   const [verConfirmados, setVerConfirmados] = useState(false);
   const elenco = useAppStore((s) => s.players);
   const guardarVindos = useVindosDoSite((s) => s.guardar);
+  const guardarAbertos = useVindosDoSite((s) => s.guardarAbertos);
   const gratis = useGratisNoJogo(jogo);
 
   const ler = useCallback(async () => {
@@ -93,6 +121,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
     if (error) return; // sem a 067, ou jogo ainda não subiu
     const lista = (data ?? []) as PedidoDoJogo[];
     setPedidos(lista);
+    guardarAbertos(id, contarAbertos(lista));
     // Para a lista de confirmados dizer "Convidado · site": só quem o site
     // criou como convidado novo. Já cadastrado no grupo (ou ligado pelo "É
     // ele") mostra o nome do grupo, venha de onde vier (Guilherme, 29/12/2026)
@@ -113,7 +142,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
       }
     }
     setLinks(novos);
-  }, [id, guardarVindos]);
+  }, [id, guardarVindos, guardarAbertos]);
 
   useEffect(() => {
     void ler();

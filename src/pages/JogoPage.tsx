@@ -92,6 +92,9 @@ const PedidosDoSite = lazy(() =>
 const DuvidasDoSite = lazy(() =>
   import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.DuvidasDoSite })),
 );
+const LeitorDosPedidos = lazy(() =>
+  import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.LeitorDosPedidos })),
+);
 const CompartilharALista = lazy(() =>
   import('@/components/cloud/LinksDoJogo').then((m) => ({ default: m.CompartilharALista })),
 );
@@ -3456,6 +3459,7 @@ function PassoAPasso({
   // Partida no placar que é de OUTRO jogo (ou partida rápida): escalar fica
   // travado, e antes o toque em "Escalar" não fazia nada (Guilherme, 13/12/2026)
   const liveQualquer = useMatchStore((st) => st.live);
+  const doSite = useVindosDoSite((st) => (jogo.remoteId ? st.abertos[jogo.remoteId] : undefined));
   const outraNoPlacar = Boolean(liveQualquer) && !jogando;
   const [avisoOutra, setAvisoOutra] = useState(false);
   // Escalação salva (14/12/2026): o Escalar salva, a Partida começa com ela
@@ -3614,6 +3618,30 @@ function PassoAPasso({
   const vagas =
     jogo.vagas != null ? ` · ${dist.livres ?? 0} ${dist.livres === 1 ? 'vaga' : 'vagas'}` : ' · sem limite de vagas';
   const resumo1 = `${jogam} ${jogam === 1 ? 'confirmado' : 'confirmados'}${vagas}${dist.naFila > 0 ? ` · ${dist.naFila} na fila` : ''}${jogo.listaFechada ? ' · lista fechada' : ''}`;
+  // Cartão Confirmação (Guilherme, 30/12/2026): quantos na lista de espera
+  // (grupo e site) e aviso dos pagamentos que faltam para confirmar a entrada
+  const naEsperaDoGrupo = dist.naFila + dist.naEspera + dist.chamados;
+  const naEspera = naEsperaDoGrupo + (doSite?.espera ?? 0);
+  const linhaDaLista = `${jogam} ${jogam === 1 ? 'confirmado' : 'confirmados'}${vagas}${
+    naEspera > 0 ? ` · ${naEspera} na lista de espera` : ''
+  }${jogo.listaFechada ? ' · lista fechada' : ''}`;
+  const avisosDePagamento = [
+    doSite?.conferir
+      ? `${doSite.conferir} Pix para conferir: confirme a entrada`
+      : '',
+    doSite?.pagar ? `${doSite.pagar} aguardando o pagamento para entrar` : '',
+    doSite?.aprovar ? `${doSite.aprovar} ${doSite.aprovar === 1 ? 'pedido de vaga' : 'pedidos de vaga'} para aprovar` : '',
+  ].filter(Boolean);
+  const resumoDaConfirmacao = (
+    <>
+      {linhaDaLista}
+      {avisosDePagamento.map((a) => (
+        <span key={a} className="mt-1 block font-semibold text-amber-300">
+          {a}
+        </span>
+      ))}
+    </>
+  );
   const nomesDosTimes = s ? s.teams.map((t) => t.name.replace(/^Time /, '')).join(' × ') : '';
   const placarAoVivo = liveDoJogo
     ? `${liveDoJogo.sets[liveDoJogo.sets.length - 1].scoreA} × ${liveDoJogo.sets[liveDoJogo.sets.length - 1].scoreB}`
@@ -4572,6 +4600,11 @@ function PassoAPasso({
   if (soBusca(jogo.sport))
     return (
       <div className="mt-4 flex flex-col gap-2">
+        {comSessao && (
+          <Suspense fallback={null}>
+            <LeitorDosPedidos jogo={jogo} />
+          </Suspense>
+        )}
         <Etapa
           n={1}
           titulo="Convite"
@@ -4579,7 +4612,7 @@ function PassoAPasso({
           estado={jogam ? 'opcional' : 'agora'}
           onAbrir={() => onAbrir('lista')}
         />
-        <Etapa n={2} titulo="Confirmação" resumo={resumo1} estado="agora" onAbrir={() => onAbrir('confirmar')} />
+        <Etapa n={2} titulo="Confirmação" resumo={resumoDaConfirmacao} estado="agora" onAbrir={() => onAbrir('confirmar')} />
         <Etapa
           n={3}
           titulo="Finalizar o jogo"
@@ -4597,6 +4630,11 @@ function PassoAPasso({
     );
   return (
     <div className="mt-4 flex flex-col gap-2">
+      {comSessao && (
+        <Suspense fallback={null}>
+          <LeitorDosPedidos jogo={jogo} />
+        </Suspense>
+      )}
       <Etapa
         n={1}
         titulo="Convite"
@@ -4604,7 +4642,7 @@ function PassoAPasso({
         estado={comTimes ? 'feito' : jogam ? 'opcional' : 'agora'}
         onAbrir={() => onAbrir('lista')}
       />
-      <Etapa n={2} titulo="Confirmação" resumo={resumo1} estado={e1} onAbrir={() => onAbrir('confirmar')} />
+      <Etapa n={2} titulo="Confirmação" resumo={resumoDaConfirmacao} estado={e1} onAbrir={() => onAbrir('confirmar')} />
       <Etapa
         n={3}
         titulo={TITULO_DA_ETAPA.sorteio}
