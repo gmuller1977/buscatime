@@ -2,7 +2,8 @@ import { centavosParaCampo, reaisParaCentavos, somarDias } from '@/lib/financeir
 import { CampoData, CampoDataHora, CampoHorario } from '@/components/ui/Seletores';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Trophy } from 'lucide-react';
+import { Check, ChevronRight, Trophy, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { usePlano, useGratisNoJogo } from '@/store/usePlano';
 import { promoverEmPadrao, usaPromocao, type PromocaoDoGrupo } from '@/lib/promocao';
 import { NOME_DA_COMPETICAO, type TipoDeJogo } from '@/types';
@@ -242,7 +243,9 @@ export function FormJogo({
    */
   // Diário (109): quem paga. Mensal: só o convidado (o mensalista já paga a mensalidade)
   const [cobraDe, setCobraDe] = useState<QuemPaga>(jogo?.cobraDe ?? 'todos');
-  const repete = !jogo && !pro && !gratis && !avulso && datasDoMes.length > 1;
+  const mensalNovo = !jogo && !pro && !gratis && !avulso;
+  // Folha "Dias do mês" aberta ao criar o Mensal (null = fechada)
+  const [doMes, setDoMes] = useState<{ base: object; promoverEm: string | null; marcados: string[] } | null>(null);
   const [valor, setValor] = useState(() =>
     jogo?.valorCents != null ? centavosParaCampo(jogo.valorCents) : '',
   );
@@ -451,20 +454,32 @@ export function FormJogo({
         ...fimDoForm(),
         ...naRedeDoForm.campos,
       };
-      const primeiro = criarJogo(base);
-      // Os outros jogos do mês: mesma semana a semana, a data dos convidados acompanha
-      if (repete) {
-        datasDoMes.slice(1).forEach((d, i) => {
-          const semanas = i + 1;
-          const promo =
-            'promoverEm' in promocao && promocao.promoverEm
-              ? { promoverEm: maisDias(promocao.promoverEm, semanas * 7) }
-              : {};
-          criarJogo({ ...base, date: d, ...promo });
+      // Mensal (Guilherme, 30/12/2026): "ao finalizar poderia abrir uma tela, com
+      // os dias do mês para selecionar". Os do mesmo dia da semana vêm marcados.
+      if (mensalNovo) {
+        const comJogo = new Set(useJogoStore.getState().jogos.filter((j) => j.status !== 'cancelado').map((j) => j.date));
+        setDoMes({
+          base,
+          promoverEm: 'promoverEm' in promocao ? (promocao.promoverEm ?? null) : null,
+          marcados: datasDoMes.filter((d) => !comJogo.has(d)),
         });
+        return;
       }
-      onDone(primeiro);
+      onDone(criarJogo(base));
     }
+  }
+
+  /** Cria um jogo em cada dia marcado; a data dos convidados anda junto com o dia */
+  function criarDoMes() {
+    if (!doMes || doMes.marcados.length === 0) return;
+    const datas = [...doMes.marcados].sort();
+    const criados = datas.map((d) => {
+      const dias = Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${date}T12:00:00Z`)) / 86400000);
+      const promo = doMes.promoverEm ? { promoverEm: maisDias(doMes.promoverEm, dias) } : {};
+      return criarJogo({ ...(doMes.base as Parameters<typeof criarJogo>[0]), date: d, ...promo });
+    });
+    setDoMes(null);
+    onDone(criados[0]);
   }
 
   const input =
@@ -567,9 +582,7 @@ export function FormJogo({
               ? 'Um jogo só, nesta data.'
               : jogo
                 ? 'Jogo do mês. Só o convidado paga o valor: o mensalista já paga a mensalidade.'
-                : repete
-                  ? `Cria ${datasDoMes.length} jogos, ${todoDia(date)}: ${datasDoMes.map(ddmm).join(', ')}. Cada um pode ser editado depois.`
-                  : `Cria o jogo de ${ddmm(date)}, ${ultimaDoMes(date)} do mês.`}
+                : `Ao criar, você marca os dias do mês em que tem jogo, ${todoDia(date)}. Cada um pode ser editado depois.`}
           </span>
           {avulso && (
             <div className="mt-3">
@@ -834,7 +847,7 @@ export function FormJogo({
           </Button>
         )}
         <Button type="submit" className="flex-1">
-          {jogo ? 'Salvar' : 'Criar jogo'}
+          {jogo ? 'Salvar' : mensalNovo ? 'Escolher os dias' : 'Criar jogo'}
         </Button>
       </div>
       {!jogo && pro && (
@@ -850,6 +863,15 @@ export function FormJogo({
           Mensalista que confirma sempre joga. Convidado entra numa fila e joga se sobrar
           vaga, por ordem de chegada. Os links do WhatsApp mostram sempre o próximo jogo.
         </p>
+      )}
+      {doMes && (
+        <DiasDoMes
+          primeiro={date}
+          marcados={doMes.marcados}
+          onMarcar={(m) => setDoMes({ ...doMes, marcados: m })}
+          onFechar={() => setDoMes(null)}
+          onCriar={criarDoMes}
+        />
       )}
     </form>
   );
@@ -1046,11 +1068,6 @@ const todoDia = (data: string) => {
   const d = diaDaSemana(data);
   return `${d === 0 || d === 6 ? 'todo' : 'toda'} ${DIAS_DA_SEMANA[d]}`;
 };
-/** "a última quarta" / "o último domingo" */
-const ultimaDoMes = (data: string) => {
-  const d = diaDaSemana(data);
-  return `${d === 0 || d === 6 ? 'o último' : 'a última'} ${DIAS_DA_SEMANA[d]}`;
-};
 const ddmm = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
 
 /** A data e as do mesmo dia da semana até o fim do mês dela */
@@ -1058,6 +1075,105 @@ function datasAteOFimDoMes(data: string): string[] {
   const datas = [data];
   for (let d = somarDias(data, 7); d.slice(0, 7) === data.slice(0, 7); d = somarDias(d, 7)) datas.push(d);
   return datas;
+}
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/**
+ * Os dias do mês com o mesmo dia da semana do primeiro jogo (Guilherme,
+ * 30/12/2026: "se foi criado domingo, irá aparecer somente os domingos").
+ * Toca para marcar ou desmarcar; dia que já passou fica apagado.
+ */
+function DiasDoMes({ primeiro, marcados, onMarcar, onFechar, onCriar }: {
+  primeiro: string;
+  marcados: string[];
+  onMarcar: (m: string[]) => void;
+  onFechar: () => void;
+  onCriar: () => void;
+}) {
+  const m = Number(primeiro.slice(5, 7));
+  const hj = hoje();
+  let d1 = primeiro;
+  while (somarDias(d1, -7).slice(0, 7) === primeiro.slice(0, 7)) d1 = somarDias(d1, -7);
+  // Só os que ainda vêm; o dia que já tem jogo aparece travado
+  const dias = datasAteOFimDoMes(d1).filter((d) => d >= hj);
+  const jaTem = new Set(
+    useJogoStore.getState().jogos.filter((j) => j.status !== 'cancelado').map((j) => j.date),
+  );
+  const nome = DIAS_DA_SEMANA[diaDaSemana(primeiro)];
+  const dsem = diaDaSemana(primeiro);
+  const plural = `${dsem === 0 || dsem === 6 ? 'os' : 'as'} ${nome}s`;
+  const alternar = (d: string) =>
+    onMarcar(marcados.includes(d) ? marcados.filter((x) => x !== d) : [...marcados, d]);
+  const n = marcados.length;
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex flex-col justify-end md:items-center md:justify-center md:p-6">
+      <div className="absolute inset-0 bg-black/70" onClick={onFechar} />
+      <div
+        role="dialog"
+        aria-label="Dias do mês"
+        className="relative max-h-[90vh] overflow-y-auto rounded-t-3xl border-t border-ink-700 bg-ink-900 px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:w-full md:max-w-sm md:rounded-3xl md:border md:px-5"
+      >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-ink-700 md:hidden" />
+        <div className="mb-1 flex items-center justify-between">
+          <p className="text-[17px] font-semibold text-ink-50">
+            Jogos de {MESES[m - 1]}
+          </p>
+          <button type="button" onClick={onFechar} className="toque p-1 text-ink-500" aria-label="Fechar">
+            <X size={20} />
+          </button>
+        </div>
+        <p className="mb-3 text-[13px] leading-snug text-ink-300">
+          Marque {plural} em que tem jogo. Todos ficam com o mesmo horário, local e valor.
+        </p>
+        <div className="flex flex-col gap-2">
+          {dias.map((d) => {
+            const passou = jaTem.has(d);
+            const on = !passou && marcados.includes(d);
+            return (
+              <button
+                key={d}
+                type="button"
+                disabled={passou}
+                onClick={() => alternar(d)}
+                aria-pressed={on}
+                className={cn(
+                  'flex h-12 items-center gap-3 rounded-xl border px-3 text-left text-[15px] font-semibold',
+                  passou
+                    ? 'border-ink-800 text-ink-600'
+                    : on
+                      ? 'border-brand-500 bg-brand-500/15 text-brand-100'
+                      : 'border-ink-700 bg-ink-800 text-ink-100',
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex size-6 shrink-0 items-center justify-center rounded-md border-2',
+                    on ? 'border-brand-500 bg-brand-500 text-white' : 'border-ink-500',
+                  )}
+                >
+                  {on && <Check size={16} strokeWidth={3} />}
+                </span>
+                <span>
+                  <span className="capitalize">{nome}</span>, {ddmm(d)}
+                </span>
+                {passou && <span className="ml-auto text-[13px] font-normal">já tem jogo</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4 flex gap-2">
+          <Button type="button" variant="secondary" onClick={onFechar}>
+            Voltar
+          </Button>
+          <Button type="button" className="flex-1" disabled={n === 0} onClick={onCriar}>
+            {n === 0 ? 'Marque um dia' : n === 1 ? 'Criar o jogo' : `Criar ${n} jogos`}
+          </Button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 /** Mesma hora local, N dias depois (a data dos convidados de cada semana) */
