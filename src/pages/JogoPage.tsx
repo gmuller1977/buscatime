@@ -1556,7 +1556,7 @@ function Confirmados({
                 {esperaDoSite.length > 0 && (
                   <>
                     <ol className="mt-2 flex flex-col gap-2">
-                      {esperaDoSite.map(({ id: pedidoId, nome }) => (
+                      {esperaDoSite.map(({ id: pedidoId, nome, tipo }) => (
                         <li
                           key={pedidoId}
                           className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 px-3 py-2.5"
@@ -1566,7 +1566,7 @@ function Confirmados({
                           </span>
                           <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink-50">{nome}</span>
                           <span className="shrink-0 rounded-md bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-300">
-                            Visitante · site
+                            {tipo === 'membro' ? 'Membro · site' : tipo === 'mensalista' ? 'Mensalista · site' : tipo === 'visitante' ? 'Visitante · site' : 'Pelo site'}
                           </span>
                           <Suspense fallback={null}>
                             <AprovarDaEspera pedidoId={pedidoId} />
@@ -1575,7 +1575,7 @@ function Confirmados({
                       ))}
                     </ol>
                     <p className="mt-1.5 text-xs text-ink-400">
-                      Quem veio pelo site é chamado pelo próprio site para pagar, na ordem, quando abrir vaga. Aprovar chama na hora: a pessoa paga o Pix e, confirmado, entra com vaga garantida.
+                      Quem pediu pelo site é chamado pelo próprio site para pagar, na ordem, quando abrir vaga. Aprovar chama na hora: a pessoa paga o Pix e, confirmado, entra com vaga garantida. "Pelo site" é conta ainda não ligada ao cadastro do grupo: em Pedidos pelo site, toque em "É ele" para ligar.
                     </p>
                   </>
                 )}

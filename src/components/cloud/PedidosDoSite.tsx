@@ -63,7 +63,7 @@ const avisouQueNaoVai = (p: PedidoDoJogo) => p.situacao === 'cancelado' && !!p.n
 
 // Mensalista, Membro e Visitante (Guilherme, 30/12/2026): o convidado que o
 // site criou é visitante; o do cadastro do grupo, membro
-const tipoDe = (t: string, doSite?: boolean) => (t === 'convidado' ? (doSite ? 'visitante' : 'membro') : 'mensalista');
+const tipoDe = (t: string, doSite?: boolean): 'mensalista' | 'membro' | 'visitante' => (t === 'convidado' ? (doSite ? 'visitante' : 'membro') : 'mensalista');
 
 const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dia = (iso: string) =>
@@ -90,7 +90,13 @@ function naEspera(lista: PedidoDoJogo[]) {
   return lista
     .filter((p) => p.situacao === 'espera')
     .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm))
-    .map((p) => ({ id: p.id, nome: p.atleta ? p.atleta.apelido || p.atleta.nome : 'Atleta' }));
+    .map((p) => ({
+      id: p.id,
+      nome: p.atleta ? p.atleta.apelido || p.atleta.nome : 'Atleta',
+      // Conta ligada ao cadastro do grupo: membro (ou mensalista); o convidado
+      // que o site criou é visitante; sem ligação, ainda não se sabe
+      tipo: p.cadastro ? tipoDe(p.cadastro.tipo, p.cadastro.doSite) : null,
+    }));
 }
 
 /** Avisa as telas que leem os pedidos do site para lerem de novo */

@@ -29,7 +29,7 @@ export interface PedidosEmAberto {
   /** Nomes de quem está na espera do site, em ordem (Lista de espera da Confirmação) */
   esperaNomes?: string[];
   /** Os mesmos, com o id do pedido (para o "Aprovar" da 112) */
-  esperaPedidos?: { id: string; nome: string }[];
+  esperaPedidos?: { id: string; nome: string; tipo?: 'mensalista' | 'membro' | 'visitante' | null }[];
 }
 
 export const useVindosDoSite = create<VindosDoSite>((set, get) => ({
@@ -42,7 +42,7 @@ export const useVindosDoSite = create<VindosDoSite>((set, get) => ({
   abertos: {},
   guardarAbertos: (jogo, a) => {
     const antes = get().abertos[jogo];
-    if (antes && antes.espera === a.espera && antes.pagar === a.pagar && antes.conferir === a.conferir && antes.aprovar === a.aprovar && (antes.esperaPedidos ?? []).map((x) => x.id).join('|') === (a.esperaPedidos ?? []).map((x) => x.id).join('|') && (antes.esperaNomes ?? []).join('|') === (a.esperaNomes ?? []).join('|'))
+    if (antes && antes.espera === a.espera && antes.pagar === a.pagar && antes.conferir === a.conferir && antes.aprovar === a.aprovar && (antes.esperaPedidos ?? []).map((x) => x.id + (x.tipo ?? '')).join('|') === (a.esperaPedidos ?? []).map((x) => x.id + (x.tipo ?? '')).join('|') && (antes.esperaNomes ?? []).join('|') === (a.esperaNomes ?? []).join('|'))
       return;
     set((s) => ({ abertos: { ...s.abertos, [jogo]: a } }));
   },
