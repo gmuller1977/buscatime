@@ -24,6 +24,14 @@ produção, o link segue o endereço aberto. O `timecerto-theta` foi excluído
 em 27/12/2026. Fora do código, só o Guilherme muda: nome na tela de
 consentimento do Google, no Supabase e o remetente do Brevo.
 
+**Links curtos** (Guilherme, 31/12/2026: "Consegue fazer um link reduzido"): os
+links que saem para o WhatsApp vão sem o `#/` (`buscatime.com.br/c/CÓDIGO`, `/v/`,
+`/r/`, `/g/`) e o do jogo no site leva o uuid em 22 letras (base64url,
+`linkDoJogoNoSite`/`linkCurto` em `lib/linkCurto.ts`). Sem migração. Um script
+no alto do `index.html` troca o caminho pelo `#/…` (e o código pelo uuid) antes
+de o app carregar; o `vercel.json` serve o `index.html` nesses caminhos. Os
+links longos de antes seguem abrindo.
+
 ## Congelado — vôlei
 
 **O vôlei está fechado desde 08/10/2026** ("versão fechada", Guilherme). Só
