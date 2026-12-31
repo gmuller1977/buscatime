@@ -820,6 +820,16 @@ Da análise "telas que não conversam" (Guilherme, "Ok" às três decisões):
   que já tem o Vou/Não vou do mensalista; quem administra vê "Editar" e "Abrir
   no app" (`AbrirJogoNoApp`, grupo achado por `rede_jogos_dos_meus_grupos`).
   Jogo só do grupo, ou conta sem ficha completa, segue em `/agenda/jogo/:id`.
+- **Aprovar da espera do site** (migração 112, Guilherme: "Consigo liberar
+  manualmente jogadores da lista de espera?" / "Não tem opção"): na Lista de
+  espera da Confirmação, quem veio pelo site tem "Aprovar"
+  (`AprovarDaEspera`, `rede_chamar_da_espera`): chama NA HORA para pagar, fora
+  da ordem e mesmo na fase só dos mensalistas (`pedidos_de_vaga.chamado_a_mao_em`).
+  Confirmado o Pix, o gatilho `pedido_aprovado_a_mao` marca
+  `attendance.aprovado` (vaga garantida, 068) e, se passou das vagas, o jogo
+  ganha a vaga a mais. Sem a 112, o botão avisa para rodar a migração. Na fase
+  só dos mensalistas, "vagas sobrando" conta vagas − quem vai (como a Agenda e
+  o Resumo), não o 0 que a distribuição dá para quem é de fora.
 
 ### Dúvida antes de se inscrever (migração 110, 30/12/2026)
 

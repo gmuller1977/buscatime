@@ -81,11 +81,49 @@ function contarAbertos(lista: PedidoDoJogo[]): PedidosEmAberto {
     conferir: n('conferir'),
     aprovar: n('aprovacao'),
     // Ordem do pedido: é a ordem em que o site chama para pagar
-    esperaNomes: lista
-      .filter((p) => p.situacao === 'espera')
-      .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm))
-      .map((p) => (p.atleta ? p.atleta.apelido || p.atleta.nome : 'Atleta')),
+    esperaNomes: naEspera(lista).map((x) => x.nome),
+    esperaPedidos: naEspera(lista),
   };
+}
+
+function naEspera(lista: PedidoDoJogo[]) {
+  return lista
+    .filter((p) => p.situacao === 'espera')
+    .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm))
+    .map((p) => ({ id: p.id, nome: p.atleta ? p.atleta.apelido || p.atleta.nome : 'Atleta' }));
+}
+
+/** Avisa as telas que leem os pedidos do site para lerem de novo */
+const RELER = 'timecerto:reler-pedidos-do-site';
+
+/**
+ * "Aprovar" de quem está na espera do site (112, Guilherme, 31/12/2026: "Não
+ * tem opção"): chama a pessoa NA HORA para pagar, fora da ordem e mesmo na
+ * fase só dos mensalistas. Confirmado o Pix, entra com vaga garantida.
+ */
+export function AprovarDaEspera({ pedidoId }: { pedidoId: string }) {
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState('');
+  async function aprovar() {
+    if (!supabase) return;
+    setOcupado(true);
+    setErro('');
+    const { error } = await supabase.rpc('rede_chamar_da_espera', { p_id: pedidoId });
+    setOcupado(false);
+    if (error) {
+      setErro(error.code === 'PGRST202' ? 'Falta rodar a migração 112 no banco.' : error.message);
+      return;
+    }
+    window.dispatchEvent(new Event(RELER));
+  }
+  return (
+    <span className="flex shrink-0 flex-col items-end">
+      <Button size="sm" disabled={ocupado} onClick={() => void aprovar()}>
+        Aprovar
+      </Button>
+      {erro && <span className="mt-1 max-w-48 text-right text-xs text-red-300">{erro}</span>}
+    </span>
+  );
 }
 
 /**
@@ -105,7 +143,12 @@ export function LeitorDosPedidos({ jogo }: { jogo: Jogo }) {
     const t = setInterval(() => {
       if (!document.hidden) void ler();
     }, 30_000);
-    return () => clearInterval(t);
+    const reler = () => void ler();
+    window.addEventListener(RELER, reler);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener(RELER, reler);
+    };
   }, [id, guardarAbertos]);
   return null;
 }
@@ -162,7 +205,12 @@ export function PedidosDoSite({ jogo, esperaFora }: { jogo: Jogo; esperaFora?: b
     const t = setInterval(() => {
       if (!document.hidden) void ler();
     }, 30_000);
-    return () => clearInterval(t);
+    const reler = () => void ler();
+    window.addEventListener(RELER, reler);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener(RELER, reler);
+    };
   }, [ler]);
 
   if (!pedidos) return null;
@@ -251,7 +299,7 @@ export function PedidosDoSite({ jogo, esperaFora }: { jogo: Jogo; esperaFora?: b
             >
               {p.situacao === 'contato' && `Inscrito em ${dia(p.criadoEm)} · recebeu o seu WhatsApp`}
               {p.situacao === 'aprovacao' && 'Pediu a vaga · aprovar?'}
-              {p.situacao === 'espera' && 'Na lista de espera do site · é chamado para pagar quando abrir vaga'}
+              {p.situacao === 'espera' && 'Na lista de espera do site · Aprovar chama para pagar agora'}
               {p.situacao === 'pagar' && `Aprovado · pagando ${reais(p.valorCents)} até ${hora(p.pagarAte!)}`}
               {p.situacao === 'conferir' &&
                 (p.valorCents > 0 ? `Diz que pagou ${reais(p.valorCents)} · confira no extrato` : 'Jogo sem valor · confirmar?')}
@@ -420,6 +468,11 @@ export function PedidosDoSite({ jogo, esperaFora }: { jogo: Jogo; esperaFora?: b
             <div className="mt-2 grid grid-cols-2 gap-2">
               {p.situacao === 'aprovacao' && (
                 <Button disabled={ocupado === p.id} onClick={() => agir(p, 'rede_aprovar')}>
+                  Aprovar
+                </Button>
+              )}
+              {p.situacao === 'espera' && (
+                <Button disabled={ocupado === p.id} onClick={() => agir(p, 'rede_chamar_da_espera')}>
                   Aprovar
                 </Button>
               )}

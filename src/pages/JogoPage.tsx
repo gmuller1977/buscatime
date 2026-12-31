@@ -90,6 +90,9 @@ const LinksDoJogo = lazy(() =>
 const PedidosDoSite = lazy(() =>
   import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.PedidosDoSite })),
 );
+const AprovarDaEspera = lazy(() =>
+  import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.AprovarDaEspera })),
+);
 const DuvidasDoSite = lazy(() =>
   import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.DuvidasDoSite })),
 );
@@ -1254,7 +1257,7 @@ function Confirmados({
   // lista diz "Convidado · site" em vez de "Convidado · <nome do grupo>"
   const vindosIds = useVindosDoSite((s) => (jogo.remoteId ? s.porJogo[jogo.remoteId] : undefined));
   const doSite = useMemo(() => new Set(vindosIds ?? []), [vindosIds]);
-  const esperaDoSite = useVindosDoSite((s) => (jogo.remoteId ? s.abertos[jogo.remoteId]?.esperaNomes : undefined)) ?? [];
+  const esperaDoSite = useVindosDoSite((s) => (jogo.remoteId ? s.abertos[jogo.remoteId]?.esperaPedidos : undefined)) ?? [];
   // Marcados = disseram que vão, com vaga ou na fila
   const confirmados = players.filter((p) => ['confirmado', 'vaga', 'fila'].includes(sit(p)?.tipo ?? '')).length;
 
@@ -1553,9 +1556,9 @@ function Confirmados({
                 {esperaDoSite.length > 0 && (
                   <>
                     <ol className="mt-2 flex flex-col gap-2">
-                      {esperaDoSite.map((nome, i) => (
+                      {esperaDoSite.map(({ id: pedidoId, nome }) => (
                         <li
-                          key={`${nome}-${i}`}
+                          key={pedidoId}
                           className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 px-3 py-2.5"
                         >
                           <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed border-brand-500/50 text-brand-300">
@@ -1565,11 +1568,14 @@ function Confirmados({
                           <span className="shrink-0 rounded-md bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-300">
                             Visitante · site
                           </span>
+                          <Suspense fallback={null}>
+                            <AprovarDaEspera pedidoId={pedidoId} />
+                          </Suspense>
                         </li>
                       ))}
                     </ol>
                     <p className="mt-1.5 text-xs text-ink-400">
-                      Quem veio pelo site é chamado pelo próprio site para pagar, na ordem em que pediu, quando abrir vaga.
+                      Quem veio pelo site é chamado pelo próprio site para pagar, na ordem, quando abrir vaga. Aprovar chama na hora: a pessoa paga o Pix e, confirmado, entra com vaga garantida.
                     </p>
                   </>
                 )}
@@ -3703,10 +3709,14 @@ function PassoAPasso({
   const naEspera = naEsperaDoGrupo + (doSite?.espera ?? 0);
   // Amador: a mesma linha no cartão e no alto das páginas (31/12/2026: "1
   // confirmado · 0 vagas" se lia como jogo sem vaga), com a espera do site
+  // Na fase só dos mensalistas a distribuição dá 0 livres para quem é de
+  // fora, mas as vagas existem: conta como o cartão da Agenda e o Resumo
+  // (print do Guilherme, 31/12/2026: "0 vagas sobrando" aqui, 13 no Resumo)
+  const faseMensalistas =
+    !!jogo.promoverEm && !jogo.promovidoEm && new Date(jogo.promoverEm).getTime() > Date.now();
+  const sobram = faseMensalistas && jogo.vagas != null ? Math.max(0, jogo.vagas - jogam) : (dist.livres ?? 0);
   const vagasQueSobram =
-    jogo.vagas != null
-      ? ` · ${dist.livres ?? 0} ${dist.livres === 1 ? 'vaga sobrando' : 'vagas sobrando'}`
-      : ' · sem limite de vagas';
+    jogo.vagas != null ? ` · ${sobram} ${sobram === 1 ? 'vaga sobrando' : 'vagas sobrando'}` : ' · sem limite de vagas';
   const linhaDaLista = `${jogam} ${jogam === 1 ? 'vai' : 'vão'}${vagasQueSobram}${
     naEspera > 0 ? ` · ${naEspera} na lista de espera` : ''
   }${jogo.listaFechada ? ' · lista fechada' : ''}`;
