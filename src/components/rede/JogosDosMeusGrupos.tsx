@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Users } from 'lucide-react';
 import { isCloudAvailable } from '@/lib/sessao';
-import { quandoCurto } from '@/lib/rede/demo';
+import { fichaCompleta, quandoCurto, useRede } from '@/lib/rede/demo';
 import { SPORTS } from '@/lib/sports';
 import type { SportId } from '@/types';
 import type { JogoDoMeuGrupo } from '@/lib/rede/pedidosNuvem';
@@ -25,6 +25,17 @@ export function useJogosDosMeusGrupos() {
     };
   }, []);
   return [jogos, setJogos] as const;
+}
+
+/**
+ * Uma página só por jogo (31/12/2026): o jogo que também está no site abre
+ * em /j/:id, que já tem o Vou/Não vou do mensalista e as ações de quem
+ * administra. Só o jogo que é só do grupo (ou a conta sem ficha, que o
+ * /j/:id mandaria para o cadastro) fica em /agenda/jogo/:id.
+ */
+export function usePaginaDoJogo() {
+  const ficha = useRede((s) => fichaCompleta(s.conta));
+  return (j: JogoDoMeuGrupo) => (j.noSite && ficha ? `/j/${j.id}` : `/agenda/jogo/${j.id}`);
 }
 
 export function tituloDoJogoDoGrupo(j: JogoDoMeuGrupo) {
@@ -50,6 +61,7 @@ export function SituacaoNoJogo({ j }: { j: JogoDoMeuGrupo }) {
  */
 export function JogosDosMeusGrupos({ onIds }: { onIds?: (ids: string[]) => void }) {
   const [jogos] = useJogosDosMeusGrupos();
+  const paginaDoJogo = usePaginaDoJogo();
   useEffect(() => {
     if (jogos) onIds?.(jogos.map((j) => j.id));
   }, [jogos, onIds]);
@@ -62,7 +74,7 @@ export function JogosDosMeusGrupos({ onIds }: { onIds?: (ids: string[]) => void 
         {jogos.map((j) => (
           <Link
             key={j.id}
-            to={`/agenda/jogo/${j.id}`}
+            to={paginaDoJogo(j)}
             className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 p-4"
           >
             <span className="min-w-0 flex-1">

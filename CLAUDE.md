@@ -808,7 +808,18 @@ Da análise "telas que não conversam" (Guilherme, "Ok" às três decisões):
   Finalizar ("Finalizar o jogo", "Cancelar o jogo", "Começar a 1ª partida",
   "valor do jogo" no lugar de "valor avulso"). O profissional segue com Encerrar.
 - **Convite só convida**: Aumentar vagas, Pedidos e Dúvidas do site ficam na
-  Confirmação (os pedidos também no Resumo, pedido de 30/12).
+  Confirmação.
+- **Resumo como painel** ("Ok" do Guilherme): cartão do próximo jogo, quatro
+  números (vão, vagas sobrando, lista de espera com a do site, pedidos do site
+  para aprovar/conferir), cada um levando à Confirmação, e um botão com a ação
+  da vez (resolver pedidos, convidar, ver a confirmação, sortear, começar a 1ª
+  partida, continuar a partida). Sem nomes nem cartões de aprovar: os números
+  vêm do `LeitorDosPedidos`; aprovar fica só na Confirmação.
+- **Uma página por jogo no site**: o jogo de grupo que também está no site
+  abre em `/j/:id` pela Agenda (`usePaginaDoJogo`; `/agenda/jogo/:id` redireciona),
+  que já tem o Vou/Não vou do mensalista; quem administra vê "Editar" e "Abrir
+  no app" (`AbrirJogoNoApp`, grupo achado por `rede_jogos_dos_meus_grupos`).
+  Jogo só do grupo, ou conta sem ficha completa, segue em `/agenda/jogo/:id`.
 
 ### Dúvida antes de se inscrever (migração 110, 30/12/2026)
 

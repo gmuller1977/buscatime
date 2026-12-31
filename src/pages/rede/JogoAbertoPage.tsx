@@ -6,6 +6,7 @@ import { hasSavedSession, isCloudAvailable } from '@/lib/sessao';
 import { lerResumoDaConta, ouvirResumoDaConta } from '@/lib/rede/resumoDaConta';
 import { abrirWhatsappComTexto } from '@/lib/whatsapp';
 import { useJogoDaRede, useJogosDaRede } from '@/lib/rede/jogos';
+import { useJogosDosMeusGrupos } from '@/components/rede/JogosDosMeusGrupos';
 import { useMensalistaDoJogo, usePedidoDaNuvem } from '@/lib/rede/usePedidoDaNuvem';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -62,6 +63,34 @@ import { linkDoJogoNoSite } from '@/lib/linkCurto';
  * compartilha nas redes, então convence sozinha: o essencial, quem vai, o
  * organizador e um botão fixo que muda com a situação do pedido.
  */
+/**
+ * Quem administra o grupo do jogo (uma página só por jogo, 31/12/2026): abre
+ * ESTE jogo no app, já no grupo dele, ou o Editar. Sem achar o grupo (jogo de
+ * antes da 101), a lista de grupos, como antes.
+ */
+function AbrirJogoNoApp({ id }: { id: string }) {
+  const navigate = useNavigate();
+  const [jogos] = useJogosDosMeusGrupos();
+  const g = jogos?.find((x) => x.id === id && x.admin)?.grupoId;
+  if (!g) {
+    return (
+      <Button size="lg" className="w-full" onClick={() => navigate('/modo')}>
+        Abrir o grupo no app
+      </Button>
+    );
+  }
+  return (
+    <div className="flex gap-2">
+      <Button variant="secondary" size="lg" className="flex-1" onClick={() => navigate(`/pedido/${id}?g=${g}&etapa=editar`)}>
+        Editar
+      </Button>
+      <Button size="lg" className="flex-1" onClick={() => navigate(`/pedido/${id}?g=${g}`)}>
+        Abrir no app
+      </Button>
+    </div>
+  );
+}
+
 export function JogoAbertoPage() {
   const { id } = useParams();
   const jogo = useJogoDaRede(id);
@@ -207,11 +236,7 @@ function Conteudo({ jogo }: { jogo: JogoAberto }) {
       <>
         <p className="mb-2 text-center text-xs text-ink-300">Você organiza este jogo.</p>
         {/* No jogo do site as ações ficam no cartão "Seu jogo" desta página */}
-        {souOrganizador !== 'agenda' && (
-          <Button size="lg" className="w-full" onClick={() => navigate('/modo')}>
-            Abrir o grupo no app
-          </Button>
-        )}
+        {souOrganizador !== 'agenda' && <AbrirJogoNoApp id={jogo.id} />}
       </>
     );
   } else if (jaFoi) {

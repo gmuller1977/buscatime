@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { ExternalLink, Pencil, Users } from 'lucide-react';
 import { quandoCurto } from '@/lib/rede/demo';
 import type { JogoDoMeuGrupo } from '@/lib/rede/pedidosNuvem';
 import { Pagina, TopoDaRede } from '@/components/rede/Rede';
-import { SituacaoNoJogo, tituloDoJogoDoGrupo, useJogosDosMeusGrupos } from '@/components/rede/JogosDosMeusGrupos';
+import { SituacaoNoJogo, tituloDoJogoDoGrupo, useJogosDosMeusGrupos, usePaginaDoJogo } from '@/components/rede/JogosDosMeusGrupos';
 
 /**
  * Jogo de um grupo da conta, aberto pela Agenda (Guilherme, 26/12/2026: o
@@ -18,6 +18,7 @@ export function JogoDoMeuGrupoPage() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const j = jogos?.find((x) => x.id === id);
+  const paginaDoJogo = usePaginaDoJogo();
 
   async function responder(jogo: JogoDoMeuGrupo, status: 'vou' | 'nao_vou') {
     setEnviando(true);
@@ -37,6 +38,8 @@ export function JogoDoMeuGrupoPage() {
   }
 
   const r = j?.eu?.resposta;
+  // Jogo também no site: a página dele é a /j/:id (uma página só por jogo)
+  if (j && paginaDoJogo(j) !== `/agenda/jogo/${j.id}`) return <Navigate to={paginaDoJogo(j)} replace />;
   return (
     <Pagina>
       <TopoDaRede voltar="/meus-jogos" />
