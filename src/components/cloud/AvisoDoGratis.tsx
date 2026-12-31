@@ -56,7 +56,8 @@ export function SoNoAmador({ titulo, texto }: { titulo: string; texto?: string }
  * confirmar, vagas que lotam sozinhas, placar no fim); o grupo vencido tinha
  * menos que ela. Jogo novo vai para lá; os jogos do grupo ficam guardados.
  */
-export function PlanoVencidoDoGrupo() {
+/** `semPublicar`: na Agenda o "Novo jogo" já leva a publicar no site */
+export function PlanoVencidoDoGrupo({ semPublicar = false }: { semPublicar?: boolean }) {
   const navigate = useNavigate();
   return (
     <section className="mt-2 rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
@@ -68,10 +69,12 @@ export function PlanoVencidoDoGrupo() {
         os jogos de graça na sua agenda do site: lá você vê quem se inscreveu, confirma cada um, as vagas lotam sozinhas e
         o placar fica no fim.
       </p>
-      <Button className="mt-3 w-full" onClick={() => navigate('/publicar')}>
-        <CalendarPlus size={18} /> Publicar jogo no site
-      </Button>
-      <div className="mt-2 flex gap-2">
+      {!semPublicar && (
+        <Button className="mt-3 w-full" onClick={() => navigate('/publicar')}>
+          <CalendarPlus size={18} /> Publicar jogo no site
+        </Button>
+      )}
+      <div className={`${semPublicar ? 'mt-3' : 'mt-2'} flex gap-2`}>
         <Button variant="secondary" className="min-w-0 flex-1" onClick={() => navigate('/meus-jogos')}>
           Agenda do site
         </Button>

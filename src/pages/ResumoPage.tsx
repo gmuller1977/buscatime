@@ -16,7 +16,7 @@ import { faseNaTela } from '@/lib/promocao';
 import { vagasDoJogo } from '@/lib/vagas';
 import { nomeDeExibicao } from '@/lib/nome';
 import { useVindosDoSite } from '@/store/useVindosDoSite';
-import { useGratis } from '@/store/usePlano';
+import { useGratis, useGratisNoJogo } from '@/store/usePlano';
 import { PlanoVencidoDoGrupo } from '@/components/cloud/AvisoDoGratis';
 import type { Jogo } from '@/types';
 
@@ -59,6 +59,10 @@ export default function ResumoPage() {
 
   const esperaDoSite =
     useVindosDoSite((s) => (jogo?.remoteId ? s.abertos[jogo.remoteId]?.esperaNomes : undefined)) ?? [];
+
+  // Jogo do Grátis: no app não há lista (a gestão é pelo site). O jogo criado
+  // com o plano em dia segue com a lista até finalizar (089)
+  const jogoGratis = useGratisNoJogo(jogo);
 
   if (hydrated && pro) return <Navigate to="/profissional/jogo" replace />;
 
@@ -113,14 +117,20 @@ export default function ResumoPage() {
               </div>
               {status && <SeloStatus status={status} fase={faseNaTela(jogo)} />}
             </div>
-            <VagasDoJogo jogo={jogo} players={players} dist={dist} />
-            <Button variant="secondary" className="mt-3 w-full" onClick={() => navigate(`/jogo/${jogo.id}?etapa=confirmar`)}>
-              <ListChecks size={18} /> Confirmação e lista
-            </Button>
+            {jogoGratis ? (
+              <p className="mt-3 text-sm text-ink-400">Divulgação no site · os inscritos falam direto com você</p>
+            ) : (
+              <>
+                <VagasDoJogo jogo={jogo} players={players} dist={dist} />
+                <Button variant="secondary" className="mt-3 w-full" onClick={() => navigate(`/jogo/${jogo.id}?etapa=confirmar`)}>
+                  <ListChecks size={18} /> Confirmação e lista
+                </Button>
+              </>
+            )}
           </section>
 
           {/* Lista de espera: a do grupo e a do site, como na Confirmação */}
-          {naEspera > 0 && (
+          {!jogoGratis && naEspera > 0 && (
             <section className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4">
               <p className="flex items-center gap-1.5 font-semibold text-amber-200">
                 <Users size={16} /> Lista de espera · {naEspera}
@@ -155,7 +165,7 @@ export default function ResumoPage() {
           )}
 
           {/* Pedidos do site: aprovar, recebi o Pix, recusar, na própria tela */}
-          {comSessao && (
+          {comSessao && !jogoGratis && (
             <Suspense fallback={null}>
               <PedidosDoSite jogo={jogo} esperaFora />
             </Suspense>

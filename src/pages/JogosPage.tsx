@@ -275,7 +275,7 @@ export function JogosPage() {
           Pague no Menu ☰ › Assinatura.
         </p>
       )}
-      {gratis && !pro && <PlanoVencidoDoGrupo />}
+      {gratis && !pro && <PlanoVencidoDoGrupo semPublicar />}
 
       {!pro && semGrupo && (
         <CriarGrupoAviso motivo="Comece criando o grupo da turma: com ele você tem o link do WhatsApp para a lista, o financeiro e mais administradores." />
