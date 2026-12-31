@@ -55,7 +55,7 @@ export function AberturaPage() {
   if (!hydrated) return null;
   // Assinante (tem grupo) abre em Meus grupos (Guilherme, 25/12/2026); quem
   // não tem grupo, na página inicial do site
-  if (ativo || mode || comGrupos) return <Navigate to="/meus-grupos" replace />;
+  if (ativo || mode || comGrupos) return <Navigate to="/modo" replace />;
   if (!comSessao || semResposta) return <Navigate to="/buscar" replace />;
   return null;
 }

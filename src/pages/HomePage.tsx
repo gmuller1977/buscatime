@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, ClipboardList, LogOut, Plus, Radio, Search, Shuffle } from 'lucide-react';
+import { CalendarCheck, Check, ChevronRight, ClipboardList, LogOut, Plus, Radio, Search, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useMatchStore } from '@/store/useMatchStore';
 import { ativarGrupo, sairDoGrupo } from '@/store/trocarGrupo';
@@ -221,6 +221,28 @@ export function HomePage() {
             <Plus size={18} />
             Cadastrar novo grupo
           </Button>
+
+          {/* O lado de atleta fica no site (31/12/2026: a aba Grupos voltou a
+              ser do app); daqui, só os atalhos para ele */}
+          <p className="mt-8 mb-2 text-[11px] font-semibold tracking-wide text-ink-500 uppercase">Como atleta, no site</p>
+          <div className="flex flex-col gap-2">
+            <button
+              onClick={() => navigate('/jogos')}
+              className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-800 bg-ink-900 px-4 text-left text-sm font-semibold text-ink-100"
+            >
+              <Search size={17} className="shrink-0 text-brand-400" />
+              <span className="min-w-0 flex-1">Buscar jogos com vaga</span>
+              <ChevronRight size={18} className="shrink-0 text-ink-500" />
+            </button>
+            <button
+              onClick={() => navigate('/meus-jogos')}
+              className="flex min-h-12 items-center gap-3 rounded-xl border border-ink-800 bg-ink-900 px-4 text-left text-sm font-semibold text-ink-100"
+            >
+              <CalendarCheck size={17} className="shrink-0 text-brand-400" />
+              <span className="min-w-0 flex-1">Minha agenda de atleta</span>
+              <ChevronRight size={18} className="shrink-0 text-ink-500" />
+            </button>
+          </div>
         </>
       ) : primeiroGrupo ? (
         <div className="flex flex-col gap-3">

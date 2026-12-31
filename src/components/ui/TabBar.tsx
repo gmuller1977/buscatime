@@ -40,10 +40,11 @@ type Aba = {
  */
 /*
  * Desde 25/12/2026 (Guilherme: "para assinatura, o início volta a ser grupos")
- * a aba abre Meus grupos do site (/meus-grupos): a barra só aparece dentro de
- * um grupo, então quem a vê é assinante.
+ * a aba abria Meus grupos do site (/meus-grupos). Desde 31/12/2026 abre a
+ * lista de grupos do próprio app (/modo): a página do site tinha outra barra e
+ * outra Agenda, e o organizador não sabia onde estava (Guilherme, "Ok").
  */
-const INICIO_ABA: Aba = { id: 'inicio', label: 'Grupos', icon: House, root: '/meus-grupos', prefixes: ['/modo', '/meus-grupos'] };
+const INICIO_ABA: Aba = { id: 'inicio', label: 'Grupos', icon: House, root: '/modo', prefixes: ['/modo', '/meus-grupos'] };
 
 const AGENDA_AMADOR: Aba = {
   id: 'jogo',

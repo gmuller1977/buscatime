@@ -50,7 +50,7 @@ const assinante = hasSavedSession() && (Boolean(lerGrupoAtivo()) || lerGruposGua
 // A página inicial fica no endereço principal, sem #/buscar (27/12/2026);
 // #/buscar continua abrindo a mesma página
 if (!window.location.hash) {
-  if (instalado && assinante) window.location.replace('#/meus-grupos');
+  if (instalado && assinante) window.location.replace('#/modo');
   else inicioNoSite.agora = true;
 }
 
