@@ -164,18 +164,17 @@ export default function ResumoPage() {
         <div className="flex flex-col gap-4">
           {/* Próximo jogo */}
           <section className="rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold tracking-wide text-brand-300 uppercase">Próximo jogo</p>
-                <p className="mt-1 text-lg font-bold text-ink-50">{dia(jogo)}</p>
-                <p className="flex items-center gap-1.5 text-sm text-ink-300">
-                  <Clock size={14} /> {horarioDoJogo(jogo)}
-                  {jogo.place && <span className="text-ink-500">·</span>}
-                  {jogo.place && <LocalComMapa place={jogo.place} className="truncate" />}
-                </p>
-              </div>
+            {/* Selo numa linha própria: ao lado, apertava dia, hora e local
+                no celular (print do Guilherme, 31/12/2026) */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold tracking-wide text-brand-300 uppercase">Próximo jogo</p>
               {status && <SeloStatus status={status} fase={faseNaTela(jogo)} />}
             </div>
+            <p className="mt-1 text-lg font-bold text-ink-50">{dia(jogo)}</p>
+            <p className="flex items-center gap-1.5 text-sm whitespace-nowrap text-ink-300">
+              <Clock size={14} className="shrink-0" /> {horarioDoJogo(jogo)}
+            </p>
+            {jogo.place && <LocalComMapa place={jogo.place} className="mt-0.5 block truncate text-sm text-ink-300" />}
             {jogoGratis && (
               <p className="mt-3 text-sm text-ink-400">Divulgação no site · os inscritos falam direto com você</p>
             )}
