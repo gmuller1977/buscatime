@@ -785,6 +785,23 @@ continua "Convidado" ("convidado de X", "Incluir convidado"; escolha do
 Guilherme no cartão). A 111 troca os textos que o
 banco escreve (avisos e erros dos links) por `pg_get_functiondef`.
 
+### Simplificação do Grátis e do Amador (31/12/2026)
+
+Da análise "telas que não conversam" (Guilherme, "Ok" às três decisões):
+- **Lista de espera única** na Confirmação: chamados, fila e espera do grupo
+  numa lista só (`ListaDeEspera` sem subtítulo) com etiqueta Mensalista/Membro
+  · grupo ou Visitante · site, e a espera do site logo abaixo. O Resumo conta
+  a mesma coisa (com a do site). O alto das páginas diz "N vão · N vagas
+  sobrando · N na lista de espera" (`linhaDaLista`). A opção do Novo jogo que
+  era "Lista de espera" virou **"Mensalistas primeiro"** / "Aberta a todos"
+  ("Só mensalistas até"), também no convite. O profissional não mudou.
+- **Aba Grupos é do app** (`/modo`, `HomePage`), não mais `/meus-grupos` do
+  site; o app instalado também abre ali. Atalhos "Buscar jogos com vaga" e
+  "Minha agenda de atleta" levam ao site.
+- **Grupo vencido usa a agenda do site**: no Grátis, Agenda e Resumo mostram
+  `PlanoVencidoDoGrupo` (publicar no site, minha agenda, assinar) e o "Novo
+  jogo" (e `?novo=1`) abre `/publicar`. Os jogos do grupo ficam guardados.
+
 ### Dúvida antes de se inscrever (migração 110, 30/12/2026)
 
 Pedido do Guilherme: "poderia ter a opção de falar com o organizador antes de

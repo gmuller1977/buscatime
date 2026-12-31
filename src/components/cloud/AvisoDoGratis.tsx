@@ -1,4 +1,5 @@
-import { Lock, Sparkles } from 'lucide-react';
+import { CalendarPlus, Lock, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 
 /**
@@ -46,5 +47,38 @@ export function SoNoAmador({ titulo, texto }: { titulo: string; texto?: string }
         <span className="font-semibold text-brand-300">Ver a assinatura</span>
       </span>
     </button>
+  );
+}
+
+/**
+ * Grupo que venceu o plano (31/12/2026, Guilherme "Ok": "grupo vencido igual
+ * à agenda grátis"). A agenda do site tem o que o Grátis precisa (inscritos,
+ * confirmar, vagas que lotam sozinhas, placar no fim); o grupo vencido tinha
+ * menos que ela. Jogo novo vai para lá; os jogos do grupo ficam guardados.
+ */
+export function PlanoVencidoDoGrupo() {
+  const navigate = useNavigate();
+  return (
+    <section className="mt-2 rounded-2xl border border-brand-500/40 bg-ink-900 p-4">
+      <p className="flex items-center gap-1.5 text-[15px] font-bold text-ink-50">
+        <Sparkles size={16} className="text-brand-400" /> O plano do grupo venceu
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-ink-300">
+        Nada se perdeu: atletas, jogos e financeiro ficam guardados e voltam quando você assinar. Enquanto isso, divulgue
+        os jogos de graça na sua agenda do site: lá você vê quem se inscreveu, confirma cada um, as vagas lotam sozinhas e
+        o placar fica no fim.
+      </p>
+      <Button className="mt-3 w-full" onClick={() => navigate('/publicar')}>
+        <CalendarPlus size={18} /> Publicar jogo no site
+      </Button>
+      <div className="mt-2 flex gap-2">
+        <Button variant="secondary" className="min-w-0 flex-1" onClick={() => navigate('/meus-jogos')}>
+          Minha agenda no site
+        </Button>
+        <Button variant="secondary" className="min-w-0 flex-1" onClick={() => navigate('/ajustes/plano')}>
+          Assinar
+        </Button>
+      </div>
+    </section>
   );
 }

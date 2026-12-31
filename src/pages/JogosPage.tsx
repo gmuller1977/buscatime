@@ -28,7 +28,7 @@ import { vagasDoJogo } from '@/lib/vagas';
 import { VagasDoJogo } from '@/components/jogo/VagasDoJogo';
 import { cn } from '@/lib/utils';
 import { usePlano, useEdita, useGratis, useGratisNoJogo } from '@/store/usePlano';
-import { AvisoDoGratis } from '@/components/cloud/AvisoDoGratis';
+import { PlanoVencidoDoGrupo } from '@/components/cloud/AvisoDoGratis';
 import type { Jogo, Player, SportConfig, SportId } from '@/types';
 import { nomeDoLocal } from '@/lib/mapa';
 
@@ -101,6 +101,10 @@ export function JogosPage() {
   const soConsulta = !edita;
   const gratis = useGratis();
   const situacao = usePlano((s) => s.situacao);
+  // Grupo vencido: "Novo jogo" (também o ?novo=1) publica na agenda do site (31/12/2026)
+  useEffect(() => {
+    if (criando && gratis && !pro) navigate('/publicar', { replace: true });
+  }, [criando, gratis, pro, navigate]);
   const [verAnteriores, setVerAnteriores] = useState(false);
   const [filtros, setFiltrosState] = useState(filtrosGuardados);
   const setFiltros = (f: Partial<Filtros>) => {
@@ -218,7 +222,8 @@ export function JogosPage() {
             size="lg"
             className="w-full whitespace-nowrap px-3"
             disabled={soConsulta}
-            onClick={() => setCriando(true)}
+            // Grupo vencido: o jogo novo vai para a agenda do site (31/12/2026)
+            onClick={() => (gratis && !pro ? navigate('/publicar') : setCriando(true))}
           >
             <CalendarPlus size={19} />
             Novo jogo
@@ -270,7 +275,7 @@ export function JogosPage() {
           Pague no Menu ☰ › Assinatura.
         </p>
       )}
-      {gratis && <AvisoDoGratis />}
+      {gratis && !pro && <PlanoVencidoDoGrupo />}
 
       {!pro && semGrupo && (
         <CriarGrupoAviso motivo="Comece criando o grupo da turma: com ele você tem o link do WhatsApp para a lista, o financeiro e mais administradores." />

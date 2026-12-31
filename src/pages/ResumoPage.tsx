@@ -16,6 +16,8 @@ import { faseNaTela } from '@/lib/promocao';
 import { vagasDoJogo } from '@/lib/vagas';
 import { nomeDeExibicao } from '@/lib/nome';
 import { useVindosDoSite } from '@/store/useVindosDoSite';
+import { useGratis } from '@/store/usePlano';
+import { PlanoVencidoDoGrupo } from '@/components/cloud/AvisoDoGratis';
 import type { Jogo } from '@/types';
 
 const PedidosDoSite = lazy(() =>
@@ -45,6 +47,7 @@ export default function ResumoPage() {
   const live = useMatchStore((s) => s.live);
   const [agora] = useState(() => Date.now());
   const comSessao = useSessaoSalva();
+  const gratis = useGratis();
 
   const { jogo, outros } = useMemo(() => {
     const prox = proximoJogo(jogos, agora);
@@ -79,8 +82,14 @@ export default function ResumoPage() {
         <h1 className="text-2xl font-bold tracking-tight">Resumo</h1>
       </header>
 
+      {gratis && (
+        <div className="mb-4">
+          <PlanoVencidoDoGrupo />
+        </div>
+      )}
+
       {!jogo || !dist ? (
-        <section className="rounded-2xl border border-ink-800 bg-ink-900 p-5 text-center">
+        gratis ? null : <section className="rounded-2xl border border-ink-800 bg-ink-900 p-5 text-center">
           <CalendarDays className="mx-auto text-ink-500" size={28} />
           <p className="mt-2 font-semibold text-ink-100">Nenhum jogo marcado</p>
           <p className="mt-1 text-sm text-ink-400">Crie o próximo jogo para mandar o convite e receber as confirmações.</p>
