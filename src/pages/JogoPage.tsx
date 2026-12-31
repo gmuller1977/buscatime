@@ -347,13 +347,13 @@ function Pagina({
       window.alert(
         pro
           ? 'Há uma partida em andamento neste jogo. Encerre a partida antes.'
-          : 'Há um jogo em andamento neste dia. Finalize o jogo antes de encerrar o dia.',
+          : 'Há uma partida em andamento neste jogo. Finalize a partida antes de finalizar o jogo.',
       );
       return;
     }
     const pergunta = pro
       ? 'Encerrar este jogo? Ele sai dos links e fica em Anteriores, com times e partidas.'
-      : 'Encerrar o dia? Ele sai dos links e fica em Anteriores, com os times e os jogos.';
+      : 'Finalizar o jogo? Ele sai dos links e fica em Anteriores, com os times e as partidas.';
     if (!jaConfirmado && !window.confirm(pergunta)) return;
     editarJogo(jogo.id, { status: 'encerrado' });
     setEditando(false);
@@ -500,7 +500,7 @@ function Pagina({
       : raquete
         ? null
       : liveDoJogo
-        ? { etapas: ['jogos'], texto: 'Continuar o jogo', icone: <Radio size={19} />, acao: () => navigate('/placar'), desabilitado: false }
+        ? { etapas: ['jogos'], texto: 'Continuar a partida', icone: <Radio size={19} />, acao: () => navigate('/placar'), desabilitado: false }
       : // No passo a passo a próxima partida começa pelo cartão da página Partida
         // (com 3+ times "mesmos times" era o confronto errado) — Guilherme, 15/12/2026
         !sortearOk && passoAPasso
@@ -508,12 +508,12 @@ function Pagina({
       : !sortearOk
         ? {
             etapas: ['jogos', 'sorteio'],
-            texto: passoAPasso ? 'Próximo jogo, mesmos times' : 'Novo jogo',
+            texto: passoAPasso ? 'Próxima partida, mesmos times' : 'Nova partida',
             icone: <PlayCircle size={19} />,
             acao: () => comecarPartida(),
             desabilitado: Boolean(live) || !jogo.sorteio,
             // No passo a passo, "Encerrar o dia" é a etapa 5, logo acima
-            ...(passoAPasso ? {} : { segundo: { texto: 'Encerrar o dia', acao: encerrarODia } }),
+            ...(passoAPasso ? {} : { segundo: { texto: 'Finalizar o jogo', acao: encerrarODia } }),
           }
       : passoAPasso && jogo.sorteio && podePublicar && !jogo.timesPublicados
         ? {
@@ -539,7 +539,7 @@ function Pagina({
             acao: sortear,
             desabilitado: busy,
           }
-        : { etapas: ['sorteio', 'jogos'], texto: passoAPasso ? 'Começar o 1º jogo' : 'Começar jogo', icone: <PlayCircle size={19} />, acao: () => comecarPartida(), desabilitado: Boolean(live) };
+        : { etapas: ['sorteio', 'jogos'], texto: passoAPasso ? 'Começar a 1ª partida' : pro ? 'Começar jogo' : 'Começar partida', icone: <PlayCircle size={19} />, acao: () => comecarPartida(), desabilitado: Boolean(live) };
   // Na página de uma etapa, o rodapé só aparece se a ação for daquela etapa
   // Na página Jogos, antes de publicar, o botão é só o de começar (publicar é da etapa anterior)
   const rodape: Rodape | null =
@@ -552,7 +552,7 @@ function Pagina({
         pro && passoAPasso && !etapa
         ? null
       : etapa === 'jogos' && rodapeDoDia?.segundo?.antes
-      ? { texto: 'Começar o 1º jogo', icone: <PlayCircle size={19} />, acao: () => comecarPartida(), desabilitado: Boolean(live) }
+      ? { texto: 'Começar a 1ª partida', icone: <PlayCircle size={19} />, acao: () => comecarPartida(), desabilitado: Boolean(live) }
       : rodapeDoDia && etapa && !(rodapeDoDia.etapas ?? []).includes(etapa)
         ? null
         // Página do dia (pedido do Guilherme, 13/12/2026): "Publicar e mandar" e "Placar"
@@ -695,7 +695,7 @@ function Pagina({
           <FormJogo jogo={jogo} onCancel={fechar} onDone={fechar} />
           <div className="mt-4 border-t border-ink-800 pt-4">
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-500">
-              {pro ? 'Este jogo' : 'Este dia de jogo'}
+              Este jogo
             </p>
             <div className={cn('grid gap-2', passoAPasso ? 'grid-cols-1' : 'grid-cols-2')}>
               {!passoAPasso && <button
@@ -706,7 +706,7 @@ function Pagina({
                 className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-ink-700 text-sm font-medium text-ink-200 active:bg-ink-800"
               >
                 <Flag size={15} />
-                {pro ? 'Encerrar jogo' : 'Encerrar o dia'}
+                {pro ? 'Encerrar jogo' : 'Finalizar o jogo'}
               </button>}
               <button
                 onClick={() => {
@@ -716,7 +716,7 @@ function Pagina({
                 className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 text-sm font-medium text-amber-300 active:bg-ink-800"
               >
                 <Ban size={15} />
-                {pro ? 'Cancelar jogo' : 'Cancelar o dia'}
+                {pro ? 'Cancelar jogo' : 'Cancelar o jogo'}
               </button>
             </div>
           </div>
@@ -831,7 +831,7 @@ function Pagina({
           <div className="mt-2 rounded-2xl border border-ink-800 bg-ink-900 p-4">
             <div className="flex items-start gap-2">
               <h1 className="min-w-0 flex-1 text-xl leading-tight font-bold break-words text-ink-50">
-                {grupoAtivo?.name ?? (pro ? 'Jogo' : 'Dia de jogo')}
+                {grupoAtivo?.name ?? 'Jogo'}
               </h1>
               <span className="shrink-0 pt-0.5">
                 {/* Grátis (086): sem lista no app, o selo não fala de lista */}
@@ -931,7 +931,7 @@ function Pagina({
           className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink-800 py-2.5 text-sm text-ink-300"
         >
           <Flag size={14} />
-          Encerrar o dia
+          Finalizar o jogo
         </button>
       )}
 
@@ -943,7 +943,7 @@ function Pagina({
       {folhaFinalizar}
       {cancelando && (
         <CancelarJogoSheet
-          titulo={pro ? 'Cancelar jogo' : 'Cancelar o dia'}
+          titulo={pro ? 'Cancelar jogo' : 'Cancelar o jogo'}
           onFechar={() => setCancelando(false)}
           onConfirmar={(motivo) => {
             editarJogo(jogo.id, { status: 'cancelado', motivoCancelamento: motivo });
@@ -4506,12 +4506,12 @@ function PassoAPasso({
             ? jogo.cobraDiaria === false || gratis
               ? gratis ? 'Finalizar o jogo tira ele do site e guarda em Anteriores.' : 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores.'
               : jogo.avulso
-                ? 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores. Escolha se cobra o valor avulso de todos os confirmados.'
+                ? 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores. Escolha se cobra o valor do jogo de todos os confirmados.'
                 : 'Finalizar o jogo tira ele dos links e guarda a lista em Anteriores. Escolha se cobra a diária de membros e visitantes que jogaram.'
             : jogo.cobraDiaria === false
             ? 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores.'
             : jogo.avulso
-            ? 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores. Escolha se cobra o valor avulso de todos os confirmados.'
+            ? 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores. Escolha se cobra o valor do jogo de todos os confirmados.'
             : 'Finalizar o jogo tira ele dos links e guarda times e partidas em Anteriores. Escolha se cobra a diária de membros e visitantes que jogaram.'}
           {jogando && (pro ? ' Há uma partida em andamento: encerre a partida antes.' : ' Há uma partida em andamento: finalize o placar antes.')}
           {semPartida && !jogando && ' Libera depois que a primeira partida for finalizada em Partida.'}
@@ -4526,7 +4526,7 @@ function PassoAPasso({
           <>
             <Button className="w-full" size="lg" disabled={travado} onClick={() => onEncerrar(true, true)}>
               <Flag size={17} />
-              {pro ? 'Encerrar e cobrar a diária' : jogo.avulso ? 'Finalizar e cobrar o valor avulso' : 'Finalizar e cobrar a diária'}
+              {pro ? 'Encerrar e cobrar a diária' : jogo.avulso ? 'Finalizar e cobrar o valor do jogo' : 'Finalizar e cobrar a diária'}
             </Button>
             <Button variant="secondary" className="w-full" size="lg" disabled={travado} onClick={() => onEncerrar(false, true)}>
               {pro ? 'Encerrar sem cobrar' : 'Finalizar sem cobrar'}
@@ -4714,7 +4714,7 @@ function PassoAPasso({
             jogo.cobraDiaria === false
               ? 'Depois do jogo: tira o jogo dos links e guarda a lista'
               : jogo.avulso
-                ? 'Depois do jogo: com ou sem cobrar o valor avulso de todos'
+                ? 'Depois do jogo: com ou sem cobrar o valor do jogo de todos'
                 : 'Depois do jogo: com ou sem cobrar a diária de membros e visitantes'
           }
           estado={jogam ? 'agora' : 'depois'}
@@ -4779,7 +4779,7 @@ function PassoAPasso({
             : jogo.cobraDiaria === false
               ? 'Tira o jogo dos links e guarda as partidas'
               : jogo.avulso
-                ? 'Com ou sem cobrar o valor avulso de todos'
+                ? 'Com ou sem cobrar o valor do jogo de todos'
                 : 'Com ou sem cobrar a diária de membros e visitantes'
         }
         // Só com partida finalizada e nenhuma em andamento (Guilherme, 20/12/2026:

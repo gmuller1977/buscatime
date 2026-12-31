@@ -204,7 +204,7 @@ export function DrawPage() {
         <p className="mt-16 rounded-2xl border border-ink-800 bg-ink-900 p-4 text-sm leading-relaxed text-ink-300">
           {jogo.status !== 'aberto'
             ? 'Este dia já foi encerrado: não dá para sortear os times.'
-            : 'Este dia já teve jogo: os times não são sorteados de novo. Se a lista mudar, o ajuste aparece na página do dia.'}
+            : 'Este jogo já teve partida: os times não são sorteados de novo. Se a lista mudar, o ajuste aparece na página do jogo.'}
         </p>
         <Button className="mt-3" onClick={() => navigate(`/jogo/${jogo.id}`, { replace: true })}>
           Voltar ao dia

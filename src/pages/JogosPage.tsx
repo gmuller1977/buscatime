@@ -197,9 +197,9 @@ export function JogosPage() {
           key={j.id}
           className="mb-3 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3"
         >
-          <span className="min-w-0 flex-1 text-sm font-medium text-amber-100">{nomeDoDia(j)} não foi encerrado</span>
+          <span className="min-w-0 flex-1 text-sm font-medium text-amber-100">{nomeDoDia(j)} não foi finalizado</span>
           <Button size="sm" onClick={() => navigate(`/jogo/${j.id}?encerrar=1`)}>
-            Encerrar e cobrar
+            Finalizar o jogo
           </Button>
         </div>
       ))}
@@ -348,8 +348,8 @@ export function JogosPage() {
                       ? 'Nenhum jogo próximo com esses filtros.'
                       : 'Nenhum jogo marcado. Crie o próximo para convocar ou convidar os atletas.'
                     : filtrando
-                      ? 'Nenhum dia próximo com esses filtros.'
-                      : 'Nenhum dia de jogo marcado. Crie o próximo para marcar quem vem e sortear.'}
+                      ? 'Nenhum jogo próximo com esses filtros.'
+                      : 'Nenhum jogo marcado. Crie o próximo para marcar quem vem e sortear.'}
                 </p>
               )}
             </div>

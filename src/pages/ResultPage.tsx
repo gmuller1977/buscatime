@@ -340,7 +340,7 @@ export function ResultPage() {
       ) : alterado ? (
         <p className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm leading-relaxed text-amber-100">
           {jogo?.sorteio
-            ? 'Estes times ainda não foram salvos. "Salvar" troca os times do dia; "Voltar sem salvar" mantém os de antes.'
+            ? 'Estes times ainda não foram salvos. "Salvar" troca os times do jogo; "Voltar sem salvar" mantém os de antes.'
             : 'Estes times ainda não foram salvos. Confira, troque quem quiser e toque em "Salvar".'}
           {jogo?.timesPublicados && ' Depois de salvar, publique de novo para o link mostrar os times novos.'}
         </p>
