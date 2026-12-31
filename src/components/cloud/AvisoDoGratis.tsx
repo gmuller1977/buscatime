@@ -73,7 +73,7 @@ export function PlanoVencidoDoGrupo() {
       </Button>
       <div className="mt-2 flex gap-2">
         <Button variant="secondary" className="min-w-0 flex-1" onClick={() => navigate('/meus-jogos')}>
-          Minha agenda no site
+          Agenda do site
         </Button>
         <Button variant="secondary" className="min-w-0 flex-1" onClick={() => navigate('/ajustes/plano')}>
           Assinar
