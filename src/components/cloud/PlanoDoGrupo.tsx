@@ -102,7 +102,7 @@ export function PlanoDoGrupo() {
     { t: 'Atletas no app e pedido de vaga pelo site com aprovação, Pix e comprovante', ok: true },
     { t: 'Financeiro completo: mensalidades, diárias, Pix, cobranças, bloqueio de quem deve e caixa', ok: true },
     { t: 'Sorteio equilibrado, times no WhatsApp e placar', ok: true },
-    { t: 'Lista de espera com data para membros e visitantes', ok: true },
+    { t: 'Mensalistas primeiro, com data para membros e visitantes', ok: true },
     { t: 'Mais de um administrador, nota de membros e visitantes e logo do grupo', ok: true },
   ];
   // VIP (migração 037): tudo do Pago + o modo profissional

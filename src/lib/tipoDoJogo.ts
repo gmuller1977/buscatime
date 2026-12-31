@@ -82,7 +82,7 @@ export function detalhesParaALista(o: OpcoesDoJogo): string[] {
 /** "Lista de espera: convidados entram domingo (27/12) às 18h" ou "Lista aberta" */
 export function listaDoJogoEmPalavras(o: OpcoesDoJogo, agora = Date.now()): string {
   if (o.promoverEm && new Date(o.promoverEm).getTime() > agora) {
-    return `Lista de espera: membros e visitantes entram ${diaDaPromocao(o.promoverEm)}`;
+    return `Mensalistas primeiro: membros e visitantes entram ${diaDaPromocao(o.promoverEm)}`;
   }
   return 'Lista aberta';
 }

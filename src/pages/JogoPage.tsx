@@ -38,6 +38,7 @@ import {
   ClipboardCheck,
   Users,
   X,
+  Globe,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { StarRating } from '@/components/ui/StarRating';
@@ -639,7 +640,7 @@ function Pagina({
       className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 px-3 py-3 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold text-ink-50">Lista de espera</span>
+        <span className="block text-[15px] font-semibold text-ink-50">Mensalistas primeiro</span>
         <span className="mt-0.5 block text-xs leading-snug text-ink-400">
           {esperaLigada
             ? fase.tipo === 'mensalistas' && jogo.promoverEm && new Date(jogo.promoverEm).getTime() < inicioDo(jogo)
@@ -1538,41 +1539,59 @@ function Confirmados({
                 <p className="flex items-center gap-1.5 font-semibold text-amber-200">
                   <Clock size={16} /> Lista de espera ({naEspera})
                 </p>
-                <ListaDeEspera jogo={jogo} titulo="Chamados da espera" onToggle={onToggle} players={grupos.chamados} sit={sit} dist={dist} />
-                <ListaDeEspera jogo={jogo} titulo="Fila" onToggle={onToggle} players={grupos.fila} sit={sit} dist={dist} />
-                <ListaDeEspera jogo={jogo} titulo="Fila de espera" onToggle={onToggle} players={grupos.espera} sit={sit} dist={dist} />
+                {/* Uma lista só (Guilherme, 31/12/2026, "Ok" à lista única): os
+                    chamados, depois a ordem do grupo e por fim a espera do site,
+                    cada um com a etiqueta de onde veio */}
+                <ListaDeEspera
+                  jogo={jogo}
+                  onToggle={onToggle}
+                  players={[...grupos.chamados, ...grupos.fila, ...grupos.espera]}
+                  sit={sit}
+                  dist={dist}
+                  doSite={doSite}
+                />
                 {esperaDoSite.length > 0 && (
-                  <section className="mt-4">
-                    <p className="mb-2 text-[11px] font-semibold tracking-wide text-ink-500 uppercase">
-                      Pelo site ({esperaDoSite.length})
-                    </p>
-                    <ol className="flex flex-col gap-1.5">
+                  <>
+                    <ol className="mt-2 flex flex-col gap-2">
                       {esperaDoSite.map((nome, i) => (
                         <li
                           key={`${nome}-${i}`}
-                          className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 px-3 py-2.5 text-sm"
+                          className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 px-3 py-2.5"
                         >
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-500/50 text-xs font-bold text-brand-300">
-                            {i + 1}º
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed border-brand-500/50 text-brand-300">
+                            <Globe size={16} />
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-ink-100">{nome}</span>
-                          <span className="shrink-0 text-xs text-ink-400">Visitante · site</span>
+                          <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-ink-50">{nome}</span>
+                          <span className="shrink-0 rounded-md bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-300">
+                            Visitante · site
+                          </span>
                         </li>
                       ))}
                     </ol>
                     <p className="mt-1.5 text-xs text-ink-400">
-                      O site chama para pagar, nesta ordem, quando abrir vaga.
+                      Quem veio pelo site é chamado pelo próprio site para pagar, na ordem em que pediu, quando abrir vaga.
                     </p>
-                  </section>
+                  </>
                 )}
               </section>
             )
           ) : (
-            <>
-              <Grupo sport={jogo.sport} titulo="Fila" players={grupos.fila} sit={sit} onToggle={onToggle} dividas={dividas} />
-              <Grupo sport={jogo.sport} titulo="Chamados da espera" players={grupos.chamados} sit={sit} onToggle={onToggle} dividas={dividas} />
-              <Grupo sport={jogo.sport} titulo="Fila de espera" players={grupos.espera} sit={sit} onToggle={onToggle} dividas={dividas} />
-            </>
+            pro ? (
+              <>
+                <Grupo sport={jogo.sport} titulo="Fila" players={grupos.fila} sit={sit} onToggle={onToggle} dividas={dividas} />
+                <Grupo sport={jogo.sport} titulo="Chamados da espera" players={grupos.chamados} sit={sit} onToggle={onToggle} dividas={dividas} />
+                <Grupo sport={jogo.sport} titulo="Fila de espera" players={grupos.espera} sit={sit} onToggle={onToggle} dividas={dividas} />
+              </>
+            ) : (
+              <Grupo
+                sport={jogo.sport}
+                titulo="Lista de espera"
+                players={[...grupos.chamados, ...grupos.fila, ...grupos.espera]}
+                sit={sit}
+                onToggle={onToggle}
+                dividas={dividas}
+              />
+            )
           )}
         </>
       )}
@@ -1784,14 +1803,17 @@ function ListaDeEspera({
   sit,
   dist,
   onToggle,
+  doSite,
 }: {
   jogo: Jogo;
-  titulo: string;
+  titulo?: string;
   players: Player[];
   sit: (p: Player) => Situacao | undefined;
   dist: ReturnType<typeof vagasDoJogo>;
   /** Tocar no nome tira da lista, como nas outras linhas */
   onToggle: (id: string) => void;
+  /** Ids da nuvem de quem o site criou, para a etiqueta "Visitante · site" */
+  doSite?: Set<string>;
 }) {
   const aprovarLocal = useJogoStore((s) => s.aprovar);
   const editarJogo = useJogoStore((s) => s.editarJogo);
@@ -1841,10 +1863,12 @@ function ListaDeEspera({
   };
 
   return (
-    <section className="mt-4">
-      <p className="mb-2 text-[11px] font-semibold tracking-wide text-ink-500 uppercase">
-        {titulo} ({players.length})
-      </p>
+    <section className={titulo ? 'mt-4' : 'mt-2'}>
+      {titulo && (
+        <p className="mb-2 text-[11px] font-semibold tracking-wide text-ink-500 uppercase">
+          {titulo} ({players.length})
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-3">
         {players.map((p) => {
           const x = sit(p);
@@ -1874,6 +1898,29 @@ function ListaDeEspera({
                   <span className="flex min-w-0 items-center gap-1 text-xs text-ink-400">
                     {nivel ? <StarRating value={nivel} readOnly size={12} /> : <span>Sem nível</span>}
                     {posicao && <span className="truncate">· {posicao}</span>}
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {x?.tipo === 'chamado' && (
+                      <span className="rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                        Chamado: vaga reservada
+                      </span>
+                    )}
+                    <span
+                      className={cn(
+                        'rounded-md px-1.5 py-0.5 text-[10px] font-semibold',
+                        p.kind !== 'convidado'
+                          ? 'bg-ink-800 text-ink-300'
+                          : p.remoteId && doSite?.has(p.remoteId)
+                            ? 'bg-brand-500/15 text-brand-300'
+                            : 'bg-amber-400/15 text-amber-200',
+                      )}
+                    >
+                      {p.kind !== 'convidado'
+                        ? 'Mensalista · grupo'
+                        : p.remoteId && doSite?.has(p.remoteId)
+                          ? 'Visitante · site'
+                          : 'Membro · grupo'}
+                    </span>
                   </span>
                   {p.kind === 'convidado' && <SeloDaNota remoteId={p.remoteId} className="mt-0.5" />}
                 </button>
@@ -3650,14 +3697,22 @@ function PassoAPasso({
 
   const vagas =
     jogo.vagas != null ? ` · ${dist.livres ?? 0} ${dist.livres === 1 ? 'vaga' : 'vagas'}` : ' · sem limite de vagas';
-  const resumo1 = `${jogam} ${jogam === 1 ? 'confirmado' : 'confirmados'}${vagas}${dist.naFila > 0 ? ` · ${dist.naFila} na fila` : ''}${jogo.listaFechada ? ' · lista fechada' : ''}`;
   // Cartão Confirmação (Guilherme, 30/12/2026): quantos na lista de espera
   // (grupo e site) e aviso dos pagamentos que faltam para confirmar a entrada
   const naEsperaDoGrupo = dist.naFila + dist.naEspera + dist.chamados;
   const naEspera = naEsperaDoGrupo + (doSite?.espera ?? 0);
-  const linhaDaLista = `${jogam} ${jogam === 1 ? 'confirmado' : 'confirmados'}${vagas}${
+  // Amador: a mesma linha no cartão e no alto das páginas (31/12/2026: "1
+  // confirmado · 0 vagas" se lia como jogo sem vaga), com a espera do site
+  const vagasQueSobram =
+    jogo.vagas != null
+      ? ` · ${dist.livres ?? 0} ${dist.livres === 1 ? 'vaga sobrando' : 'vagas sobrando'}`
+      : ' · sem limite de vagas';
+  const linhaDaLista = `${jogam} ${jogam === 1 ? 'vai' : 'vão'}${vagasQueSobram}${
     naEspera > 0 ? ` · ${naEspera} na lista de espera` : ''
   }${jogo.listaFechada ? ' · lista fechada' : ''}`;
+  const resumo1 = pro
+    ? `${jogam} ${jogam === 1 ? 'confirmado' : 'confirmados'}${vagas}${dist.naFila > 0 ? ` · ${dist.naFila} na fila` : ''}${jogo.listaFechada ? ' · lista fechada' : ''}`
+    : linhaDaLista;
   const avisosDePagamento = [
     doSite?.conferir
       ? `${doSite.conferir} Pix para conferir: confirme a entrada`

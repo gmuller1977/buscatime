@@ -15,13 +15,13 @@ import { horarioDoJogo, proximoJogo, statusDoJogo } from '@/lib/jogo';
 import { faseNaTela } from '@/lib/promocao';
 import { vagasDoJogo } from '@/lib/vagas';
 import { nomeDeExibicao } from '@/lib/nome';
+import { useVindosDoSite } from '@/store/useVindosDoSite';
 import type { Jogo } from '@/types';
 
 const PedidosDoSite = lazy(() =>
   import('@/components/cloud/PedidosDoSite').then((m) => ({ default: m.PedidosDoSite })),
 );
 
-const ROTULO_ESPERA = { fila: 'na fila', espera: 'na espera', chamado: 'chamado' } as const;
 
 const dia = (j: Jogo) => {
   const t = new Date(`${j.date}T${j.time}`)
@@ -54,6 +54,9 @@ export default function ResumoPage() {
     return { jogo: prox, outros };
   }, [jogos, agora]);
 
+  const esperaDoSite =
+    useVindosDoSite((s) => (jogo?.remoteId ? s.abertos[jogo.remoteId]?.esperaNomes : undefined)) ?? [];
+
   if (hydrated && pro) return <Navigate to="/profissional/jogo" replace />;
 
   const dist = jogo ? vagasDoJogo(jogo, players) : null;
@@ -64,7 +67,10 @@ export default function ResumoPage() {
     const posicao = 'posicao' in s ? (s.posicao as number) : 0;
     return [{ p, tipo: s.tipo, posicao }];
   });
-  esperando.sort((a, b) => a.posicao - b.posicao);
+  // Chamados primeiro, depois a ordem do grupo: a mesma lista da Confirmação
+  esperando.sort((a, b) => (a.tipo === 'chamado' ? 0 : 1) - (b.tipo === 'chamado' ? 0 : 1) || a.posicao - b.posicao);
+  // A espera do site também conta (31/12/2026: o Resumo não batia com a Confirmação)
+  const naEspera = esperando.length + esperaDoSite.length;
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-lg flex-col px-4 pb-10 md:max-w-3xl md:px-8">
@@ -104,20 +110,29 @@ export default function ResumoPage() {
             </Button>
           </section>
 
-          {/* Lista de espera do grupo */}
-          {esperando.length > 0 && (
+          {/* Lista de espera: a do grupo e a do site, como na Confirmação */}
+          {naEspera > 0 && (
             <section className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4">
               <p className="flex items-center gap-1.5 font-semibold text-amber-200">
-                <Users size={16} /> Lista de espera · {esperando.length}
+                <Users size={16} /> Lista de espera · {naEspera}
               </p>
               <ol className="mt-2 flex flex-col gap-1 text-sm">
                 {esperando.map(({ p, tipo, posicao }) => (
                   <li key={p.id} className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-ink-100">
-                      {posicao ? `${posicao}. ` : ''}
+                      {tipo === 'chamado' ? '🔔 ' : posicao ? `${posicao}. ` : ''}
                       {nomeDeExibicao(p)}
                     </span>
-                    <span className="shrink-0 text-xs text-ink-400">{ROTULO_ESPERA[tipo]}</span>
+                    <span className="shrink-0 text-xs text-ink-400">
+                      {tipo === 'chamado' ? 'chamado · ' : ''}
+                      {p.kind === 'convidado' ? 'membro' : 'mensalista'}
+                    </span>
+                  </li>
+                ))}
+                {esperaDoSite.map((nome, i) => (
+                  <li key={`site-${nome}-${i}`} className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-ink-100">{nome}</span>
+                    <span className="shrink-0 text-xs text-brand-300">visitante · site</span>
                   </li>
                 ))}
               </ol>
@@ -125,7 +140,7 @@ export default function ResumoPage() {
                 onClick={() => navigate(`/jogo/${jogo.id}?etapa=confirmar`)}
                 className="mt-3 flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-amber-400/40 text-sm font-semibold text-amber-200"
               >
-                Aprovar da espera <ChevronRight size={16} />
+                Ver a lista de espera <ChevronRight size={16} />
               </button>
             </section>
           )}
@@ -133,7 +148,7 @@ export default function ResumoPage() {
           {/* Pedidos do site: aprovar, recebi o Pix, recusar, na própria tela */}
           {comSessao && (
             <Suspense fallback={null}>
-              <PedidosDoSite jogo={jogo} />
+              <PedidosDoSite jogo={jogo} esperaFora />
             </Suspense>
           )}
 

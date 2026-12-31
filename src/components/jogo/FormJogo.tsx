@@ -744,8 +744,8 @@ export function FormJogo({
             <Escolha
               rotulo="Lista"
               opcoes={[
-                ['Lista de espera', comEspera, () => escolherEspera(true)],
-                ['Aberta', !comEspera, () => escolherEspera(false)],
+                ['Mensalistas primeiro', comEspera, () => escolherEspera(true)],
+                ['Aberta a todos', !comEspera, () => escolherEspera(false)],
               ]}
             />
             <span className="mt-1 block text-[13px] leading-snug text-ink-300">
@@ -754,7 +754,7 @@ export function FormJogo({
                   ? 'O site mostra quantas vagas o jogo tem. Quem entra você combina direto com a pessoa: a lista de presença no app é do plano Amador.'
                   : 'O site mostra "Vagas abertas", sem limite. Quem entra você combina direto com a pessoa.'
                 : comEspera
-                ? 'Mensalista confirma primeiro; membro e visitante entram na espera até a data abaixo.'
+                ? 'Até a data abaixo só mensalista confirma; membro e visitante entram depois, nas vagas que sobrarem.'
                 : 'Todos entram pela ordem de inscrição, sem limite de vagas.'}
             </span>
           </div>}
@@ -763,7 +763,7 @@ export function FormJogo({
       {comPromocao && (
         <div className="mt-1 rounded-xl bg-ink-800 px-3 py-3">
           <div className="block">
-            <span className="block text-[15px] text-ink-50">Lista de espera até</span>
+            <span className="block text-[15px] text-ink-50">Só mensalistas até</span>
             <div className="mt-2">
               <CampoDataHora
                 value={promoverEm}
