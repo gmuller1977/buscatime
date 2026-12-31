@@ -3742,12 +3742,10 @@ function PassoAPasso({
     return (
       <div className="mt-2 flex flex-col gap-2">
         <p className="text-sm text-ink-300">{resumo1}</p>
-        <AumentarVagas jogo={jogo} dist={dist} />
+        {/* Convite só convida (31/12/2026, "telas que não conversam"): vagas a
+            mais, pedidos e dúvidas do site ficam na Confirmação */}
         {comSessao ? (
           <Suspense fallback={null}>
-            {/* Pedidos de vaga pela busca do site (067) */}
-            <PedidosDoSite jogo={jogo} />
-            <DuvidasDoSite jogo={jogo} />
             <LinksDoJogo jogo={jogo} proximo={proximo} />
           </Suspense>
         ) : (
@@ -3869,6 +3867,7 @@ function PassoAPasso({
         {hasSavedSession() && isCloudAvailable && (
           <Suspense fallback={null}>
             <PedidosDoSite jogo={jogo} esperaFora />
+            <DuvidasDoSite jogo={jogo} />
           </Suspense>
         )}
       </div>
