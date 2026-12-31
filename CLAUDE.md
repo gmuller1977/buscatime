@@ -801,6 +801,14 @@ Da análise "telas que não conversam" (Guilherme, "Ok" às três decisões):
 - **Grupo vencido usa a agenda do site**: no Grátis, Agenda e Resumo mostram
   `PlanoVencidoDoGrupo` (publicar no site, minha agenda, assinar) e o "Novo
   jogo" (e `?novo=1`) abre `/publicar`. Os jogos do grupo ficam guardados.
+- Depois (mesmo dia): na Agenda o cartão vem sem o "Publicar jogo no site"
+  (o "Novo jogo" já leva lá); o Resumo do jogo do Grátis (`useGratisNoJogo`)
+  não mostra lista, espera nem pedidos.
+- **Um vocabulário** no amador: jogo = evento, partida = placar, verbo
+  Finalizar ("Finalizar o jogo", "Cancelar o jogo", "Começar a 1ª partida",
+  "valor do jogo" no lugar de "valor avulso"). O profissional segue com Encerrar.
+- **Convite só convida**: Aumentar vagas, Pedidos e Dúvidas do site ficam na
+  Confirmação (os pedidos também no Resumo, pedido de 30/12).
 
 ### Dúvida antes de se inscrever (migração 110, 30/12/2026)
 
