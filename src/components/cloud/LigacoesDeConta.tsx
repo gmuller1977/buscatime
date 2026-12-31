@@ -6,7 +6,7 @@ import { abrirWhatsappComTexto } from '@/lib/whatsapp';
 import { useAppStore } from '@/store/useAppStore';
 import { nomeDeExibicao } from '@/lib/nome';
 import { Button } from '@/components/ui/Button';
-import { enderecoDoSite } from '@/lib/endereco';
+import { linkCurto } from '@/lib/linkCurto';
 
 /**
  * Convite do mensalista (migração 072). Em Atletas, os pedidos de quem tocou
@@ -121,7 +121,7 @@ export function LinkDasContas() {
   }, []);
 
   if (!code) return null;
-  const link = `${enderecoDoSite()}#/g/${code}`;
+  const link = linkCurto(`g/${code}`);
   const texto =
     `Oi, pessoal! Para o site do BuscaTime reconhecer vocês nos jogos do grupo, ` +
     `entrem neste link com a conta Google e toquem no seu nome:\n${link}`;

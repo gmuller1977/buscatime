@@ -44,7 +44,8 @@ import { abrirWhatsappComTexto, ehAndroid, lembrarWhatsapp, whatsappPreferido } 
 import { LogoIcon } from '@/components/ui/Logo';
 import { BotaoLocalizacao } from '@/components/jogo/CampoLocal';
 import { nomeDoLocal } from '@/lib/mapa';
-import { enderecoDoSite, enderecoDaTela } from '@/lib/endereco';
+import { enderecoDaTela } from '@/lib/endereco';
+import { linkCurto } from '@/lib/linkCurto';
 
 /** Quem este aparelho é, por link. Conveniência — errar custa um toque. */
 const meKey = (code: string) => `timecerto:guest:${code.toUpperCase()}`;
@@ -342,7 +343,7 @@ export function GuestGroupPage() {
   const tipoDe = (id: string) => sit(id)?.tipo;
   const listaParaOGrupo: DadosDaLista | null = dadosDaListaDoLink(
     data,
-    `${enderecoDoSite()}#/${viaConvidados ? 'v' : 'c'}/${code.toUpperCase()}`,
+    linkCurto(`${viaConvidados ? 'v' : 'c'}/${code.toUpperCase()}`),
   );
 
   // No link de convidados, "eu" só pode ser um convidado; no do jogo, qualquer um
@@ -1272,7 +1273,7 @@ function MeuPagamento({
             nome: m.name,
             ok: m.pago || Boolean(m.informadoEm) || Boolean(m.isento),
           })),
-          link: `${enderecoDoSite()}#/c/${code.toUpperCase()}?aba=pagamento`,
+          link: linkCurto(`c/${code.toUpperCase()}?aba=pagamento`),
         })
       : null;
 

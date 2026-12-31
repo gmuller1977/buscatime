@@ -29,6 +29,7 @@ import type {
   Naipe,
 } from '@/types';
 import { enderecoDoSite } from '@/lib/endereco';
+import { linkCurto } from '@/lib/linkCurto';
 
 /**
  * Tudo o que fala com o banco em nome do ORGANIZADOR (logado, sob RLS).
@@ -1173,11 +1174,11 @@ function base(): string {
   return enderecoDoSite();
 }
 /** Link dos mensalistas */
-export const groupLink = (code: string) => `${base()}#/c/${code}`;
+export const groupLink = (code: string) => linkCurto(`c/${code}`);
 /** Link de convidados — se inscrevem na fila */
-export const guestLink = (code: string) => `${base()}#/v/${code}`;
+export const guestLink = (code: string) => linkCurto(`v/${code}`);
 /** Link de cadastro de mensalistas — o pedido fica pendente até aprovar */
-export const registerLink = (code: string) => `${base()}#/r/${code}`;
+export const registerLink = (code: string) => linkCurto(`r/${code}`);
 export const athleteLink = (token: string) => `${base()}#/a/${token}`;
 
 /** Abre o WhatsApp com a mensagem pronta; a pessoa escolhe o contato ou grupo */

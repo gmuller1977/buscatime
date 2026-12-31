@@ -40,7 +40,7 @@ import { cidadeDoLocal } from '@/lib/redeDoJogo';
 import { compartilharImagemDoJogo, prepararImagemDoJogo } from '@/lib/rede/imagemDoJogo';
 import { chamadaDoConvidado, detalhesParaALista, linhasDasOpcoes, tipoDoJogo } from '@/lib/tipoDoJogo';
 import { formatPhone, isValidPhone, maskPhoneInput, onlyDigits } from '@/lib/phone';
-import { enderecoDoSite } from '@/lib/endereco';
+import { linkDoJogoNoSite } from '@/lib/linkCurto';
 
 const fmtData = (jogo: Jogo) =>
   new Date(`${jogo.date}T${jogo.time}`).toLocaleString('pt-BR', {
@@ -219,7 +219,7 @@ function useLinkDoSite(jogo: Jogo): string | null {
       .then((m) => m.lerJogoNaRede(jogo.remoteId!))
       .then((r) => {
         if (vivo && r && r !== 'sem' && r.aberto)
-          setLink(`${enderecoDoSite()}#/j/${jogo.remoteId}`);
+          setLink(linkDoJogoNoSite(jogo.remoteId!));
       })
       .catch(() => {});
     return () => {

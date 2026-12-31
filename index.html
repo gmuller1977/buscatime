@@ -2,6 +2,25 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Link curto (31/12/2026, src/lib/linkCurto.ts): buscatime.com.br/c/ABC
+      // vira #/c/ABC, e /j/<22 letras> vira #/j/<uuid>, antes de o app ler o
+      // endereço e antes dos links relativos abaixo (manifest, ícones).
+      (function () {
+        var m = location.pathname.match(/^\/(j|c|v|r|g)\/([^/]+)\/?$/);
+        if (!m || location.hash) return;
+        var cod = decodeURIComponent(m[2]);
+        if (m[1] === 'j' && /^[A-Za-z0-9_-]{22}$/.test(cod)) {
+          try {
+            var b = atob(cod.replace(/-/g, '+').replace(/_/g, '/') + '==');
+            var h = '';
+            for (var i = 0; i < b.length; i++) h += ('0' + b.charCodeAt(i).toString(16)).slice(-2);
+            cod = h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+          } catch (e) {}
+        }
+        history.replaceState(null, '', '/#/' + m[1] + '/' + cod + location.search);
+      })();
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
