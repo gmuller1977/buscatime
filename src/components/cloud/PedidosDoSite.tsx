@@ -61,7 +61,9 @@ interface PedidoDoJogo {
 /** Avisou que não vai depois de pagar, e o organizador ainda não viu */
 const avisouQueNaoVai = (p: PedidoDoJogo) => p.situacao === 'cancelado' && !!p.naoVaiEm && !p.cienteEm;
 
-const tipoDe = (t: string) => (t === 'convidado' ? 'convidado' : 'mensalista');
+// Mensalista, Membro e Visitante (Guilherme, 30/12/2026): o convidado que o
+// site criou é visitante; o do cadastro do grupo, membro
+const tipoDe = (t: string, doSite?: boolean) => (t === 'convidado' ? (doSite ? 'visitante' : 'membro') : 'mensalista');
 
 const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dia = (iso: string) =>
@@ -284,7 +286,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
             {p.cadastro && !p.cadastro.doSite ? (
               <>
               <p className="text-xs text-ink-300">
-                No grupo: <strong className="text-ink-100">{p.cadastro.nome}</strong> ({tipoDe(p.cadastro.tipo)})
+                No grupo: <strong className="text-ink-100">{p.cadastro.nome}</strong> ({tipoDe(p.cadastro.tipo, p.cadastro.doSite)})
               </p>
               <SeloDaNota remoteId={p.cadastro.id} mostrarSemNota={p.cadastro.tipo === 'convidado'} className="mt-0.5" />
               </>
