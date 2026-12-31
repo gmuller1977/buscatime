@@ -26,6 +26,8 @@ export interface PedidosEmAberto {
   conferir: number;
   /** Pediram a vaga: falta aprovar */
   aprovar: number;
+  /** Nomes de quem está na espera do site, em ordem (Lista de espera da Confirmação) */
+  esperaNomes?: string[];
 }
 
 export const useVindosDoSite = create<VindosDoSite>((set, get) => ({
@@ -38,7 +40,7 @@ export const useVindosDoSite = create<VindosDoSite>((set, get) => ({
   abertos: {},
   guardarAbertos: (jogo, a) => {
     const antes = get().abertos[jogo];
-    if (antes && antes.espera === a.espera && antes.pagar === a.pagar && antes.conferir === a.conferir && antes.aprovar === a.aprovar)
+    if (antes && antes.espera === a.espera && antes.pagar === a.pagar && antes.conferir === a.conferir && antes.aprovar === a.aprovar && (antes.esperaNomes ?? []).join('|') === (a.esperaNomes ?? []).join('|'))
       return;
     set((s) => ({ abertos: { ...s.abertos, [jogo]: a } }));
   },

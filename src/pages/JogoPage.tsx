@@ -1253,6 +1253,7 @@ function Confirmados({
   // lista diz "Convidado · site" em vez de "Convidado · <nome do grupo>"
   const vindosIds = useVindosDoSite((s) => (jogo.remoteId ? s.porJogo[jogo.remoteId] : undefined));
   const doSite = useMemo(() => new Set(vindosIds ?? []), [vindosIds]);
+  const esperaDoSite = useVindosDoSite((s) => (jogo.remoteId ? s.abertos[jogo.remoteId]?.esperaNomes : undefined)) ?? [];
   // Marcados = disseram que vão, com vaga ou na fila
   const confirmados = players.filter((p) => ['confirmado', 'vaga', 'fila'].includes(sit(p)?.tipo ?? '')).length;
 
@@ -1288,6 +1289,7 @@ function Confirmados({
       ),
     };
   }, [players, query, comBusca, dist, jogo.confirmations]);
+  const naEspera = grupos.fila.length + grupos.chamados.length + grupos.espera.length + esperaDoSite.length;
 
   const ausentesConvidados = grupos.ausentes.filter((p) => p.kind === 'convidado');
   const ausentesMensalistas = grupos.ausentes.filter((p) => p.kind !== 'convidado');
@@ -1529,11 +1531,42 @@ function Confirmados({
           {/* Amador (Guilherme, 22/12/2026): quem espera mostra nível, "Aprovar"
               (entra na hora, fora da ordem) e WhatsApp */}
           {!pro && editavel ? (
-            <>
-              <ListaDeEspera jogo={jogo} titulo="Fila" onToggle={onToggle} players={grupos.fila} sit={sit} dist={dist} />
-              <ListaDeEspera jogo={jogo} titulo="Chamados da espera" onToggle={onToggle} players={grupos.chamados} sit={sit} dist={dist} />
-              <ListaDeEspera jogo={jogo} titulo="Fila de espera" onToggle={onToggle} players={grupos.espera} sit={sit} dist={dist} />
-            </>
+            /* Um bloco só, logo abaixo dos confirmados (Guilherme, 31/12/2026:
+               "Onde encontro a lista de espera?"): a do grupo e a do site */
+            naEspera > 0 && (
+              <section className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
+                <p className="flex items-center gap-1.5 font-semibold text-amber-200">
+                  <Clock size={16} /> Lista de espera ({naEspera})
+                </p>
+                <ListaDeEspera jogo={jogo} titulo="Chamados da espera" onToggle={onToggle} players={grupos.chamados} sit={sit} dist={dist} />
+                <ListaDeEspera jogo={jogo} titulo="Fila" onToggle={onToggle} players={grupos.fila} sit={sit} dist={dist} />
+                <ListaDeEspera jogo={jogo} titulo="Fila de espera" onToggle={onToggle} players={grupos.espera} sit={sit} dist={dist} />
+                {esperaDoSite.length > 0 && (
+                  <section className="mt-4">
+                    <p className="mb-2 text-[11px] font-semibold tracking-wide text-ink-500 uppercase">
+                      Pelo site ({esperaDoSite.length})
+                    </p>
+                    <ol className="flex flex-col gap-1.5">
+                      {esperaDoSite.map((nome, i) => (
+                        <li
+                          key={`${nome}-${i}`}
+                          className="flex items-center gap-3 rounded-2xl border border-ink-800 bg-ink-900 px-3 py-2.5 text-sm"
+                        >
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-500/50 text-xs font-bold text-brand-300">
+                            {i + 1}º
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-ink-100">{nome}</span>
+                          <span className="shrink-0 text-xs text-ink-400">Visitante · site</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="mt-1.5 text-xs text-ink-400">
+                      O site chama para pagar, nesta ordem, quando abrir vaga.
+                    </p>
+                  </section>
+                )}
+              </section>
+            )
           ) : (
             <>
               <Grupo sport={jogo.sport} titulo="Fila" players={grupos.fila} sit={sit} onToggle={onToggle} dividas={dividas} />
@@ -3761,7 +3794,6 @@ function PassoAPasso({
         </div>
         {hasSavedSession() && isCloudAvailable && (
           <Suspense fallback={null}>
-            <PedidosDoSite jogo={jogo} />
             <CompartilharALista jogo={jogo} />
           </Suspense>
         )}
@@ -3776,7 +3808,14 @@ function PassoAPasso({
           )}
           <FecharALista jogo={jogo} />
         </div>
+        {/* Confirmados, a Lista de espera e só então os pedidos do site
+            (Guilherme, 31/12/2026); a espera do site fica na Lista de espera */}
         <Confirmados jogo={jogo} players={players} dist={dist} dividas={dividas} secao="lista" />
+        {hasSavedSession() && isCloudAvailable && (
+          <Suspense fallback={null}>
+            <PedidosDoSite jogo={jogo} esperaFora />
+          </Suspense>
+        )}
       </div>
     );
 

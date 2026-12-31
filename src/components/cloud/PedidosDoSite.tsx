@@ -75,7 +75,17 @@ const sincronizar = () => window.dispatchEvent(new Event('timecerto:sincronizar'
 
 function contarAbertos(lista: PedidoDoJogo[]): PedidosEmAberto {
   const n = (sit: PedidoDoJogo['situacao']) => lista.filter((p) => p.situacao === sit).length;
-  return { espera: n('espera'), pagar: n('pagar'), conferir: n('conferir'), aprovar: n('aprovacao') };
+  return {
+    espera: n('espera'),
+    pagar: n('pagar'),
+    conferir: n('conferir'),
+    aprovar: n('aprovacao'),
+    // Ordem do pedido: é a ordem em que o site chama para pagar
+    esperaNomes: lista
+      .filter((p) => p.situacao === 'espera')
+      .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm))
+      .map((p) => (p.atleta ? p.atleta.apelido || p.atleta.nome : 'Atleta')),
+  };
 }
 
 /**
@@ -100,7 +110,7 @@ export function LeitorDosPedidos({ jogo }: { jogo: Jogo }) {
   return null;
 }
 
-export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
+export function PedidosDoSite({ jogo, esperaFora }: { jogo: Jogo; esperaFora?: boolean }) {
   const id = jogo.remoteId;
   const [pedidos, setPedidos] = useState<PedidoDoJogo[] | null>(null);
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -112,6 +122,7 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
   const [escolhendo, setEscolhendo] = useState<string | null>(null);
   const [escolhido, setEscolhido] = useState('');
   const [verConfirmados, setVerConfirmados] = useState(false);
+  const [verFechados, setVerFechados] = useState(false);
   const elenco = useAppStore((s) => s.players);
   const guardarVindos = useVindosDoSite((s) => s.guardar);
   const guardarAbertos = useVindosDoSite((s) => s.guardarAbertos);
@@ -158,7 +169,13 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
   const vivos = pedidos.filter((p) => p.situacao !== 'cancelado' || avisouQueNaoVai(p));
   if (vivos.length === 0 && !gratis) return null;
   const confirmados = vivos.filter((p) => p.situacao === 'confirmado');
-  const abertos = vivos.filter((p) => p.situacao !== 'confirmado');
+  // Recusados e vencidos recolhidos no fim (Guilherme, 31/12/2026); na
+  // Confirmação a espera do site vai para o bloco "Lista de espera"
+  const fechadoDeVez = (p: PedidoDoJogo) => p.situacao === 'recusado' || p.situacao === 'vencido';
+  const abertos = vivos.filter(
+    (p) => p.situacao !== 'confirmado' && !fechadoDeVez(p) && !(esperaFora && p.situacao === 'espera'),
+  );
+  const fechados = vivos.filter(fechadoDeVez);
   const esperando = vivos.filter((p) => p.situacao === 'aprovacao' || p.situacao === 'conferir' || avisouQueNaoVai(p)).length;
 
   async function agir(p: PedidoDoJogo, fn: string, args: Record<string, unknown> = {}) {
@@ -474,6 +491,22 @@ export function PedidosDoSite({ jogo }: { jogo: Jogo }) {
             <ChevronDown size={16} className={cn('shrink-0 text-ink-500 transition-transform', verConfirmados && 'rotate-180')} />
           </button>
           {verConfirmados && <ul className="mt-2 flex flex-col gap-2">{confirmados.map(cartao)}</ul>}
+        </div>
+      )}
+      {fechados.length > 0 && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={() => setVerFechados((v) => !v)}
+            aria-expanded={verFechados}
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-ink-800 px-3 text-left"
+          >
+            <span className="min-w-0 flex-1 text-sm text-ink-400">
+              {fechados.length === 1 ? '1 recusado ou vencido' : `${fechados.length} recusados ou vencidos`}
+            </span>
+            <ChevronDown size={16} className={cn('shrink-0 text-ink-500 transition-transform', verFechados && 'rotate-180')} />
+          </button>
+          {verFechados && <ul className="mt-2 flex flex-col gap-2">{fechados.map(cartao)}</ul>}
         </div>
       )}
     </section>
